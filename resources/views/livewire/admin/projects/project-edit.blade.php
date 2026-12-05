@@ -167,7 +167,7 @@
                         </div>
                         @elseif ($project->featured_image)
                         <div class="relative">
-                            <img src="{{ asset('storage/' . $project->featured_image) }}"
+                            <img src="{{ $project->featured_image_url }}"
                                 class="w-full h-48 object-cover rounded-lg">
                             <button type="button" wire:click="removeFeaturedImage"
                                 class="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600">

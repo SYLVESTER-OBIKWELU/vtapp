@@ -13,7 +13,7 @@
             'category' => $p->category,
             'short_description' => $p->short_description,
             'tags' => $p->technologies ?? [],
-            'image' => $p->featured_image ? asset('storage/' . $p->featured_image) : null,
+            'image' => $p->featured_image_url,
             'link' => $p->live_url,
             'github' => $p->github_url,
         ]);

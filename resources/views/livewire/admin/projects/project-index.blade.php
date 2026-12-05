@@ -101,7 +101,7 @@
                                 <div
                                     class="w-16 h-12 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-700 flex-shrink-0">
                                     @if ($project->featured_image)
-                                    <img src="{{ asset('storage/' . $project->featured_image) }}"
+                                    <img src="{{ $project->featured_image_url }}"
                                         alt="{{ $project->title }}" class="w-full h-full object-cover">
                                     @else
                                     <div class="w-full h-full flex items-center justify-center text-slate-400">
@@ -444,7 +444,7 @@
                                 <p class="text-sm text-gray-500 mt-1">New image selected</p>
                                 @elseif($editingProject->featured_image)
                                 <div class="mt-2">
-                                    <img src="{{ asset('storage/' . $editingProject->featured_image) }}" alt="Current"
+                                    <img src="{{ $editingProject->featured_image_url }}" alt="Current"
                                         class="h-20 rounded">
                                 </div>
                                 @endif

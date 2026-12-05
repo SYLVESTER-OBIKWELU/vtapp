@@ -145,14 +145,23 @@ class Project extends Model
     }
 
     /**
-     * Get the featured image URL.
+     * Public URL of the featured image. Accepts an uploaded file on the public
+     * disk ("projects/featured/x.jpg"), a path shipped with the site
+     * ("/home/img/projects/x.jpg") or a full URL.
      */
-    public function getFeaturedImageUrlAttribute()
+    public function getFeaturedImageUrlAttribute(): ?string
     {
-        if ($this->featured_image) {
-            return asset('storage/' . $this->featured_image);
+        $path = $this->featured_image;
+
+        if (! $path) {
+            return null;
         }
-        return asset('home/img/placeholder.jpg');
+
+        if (preg_match('#^https?://#i', $path)) {
+            return $path;
+        }
+
+        return str_starts_with($path, '/') ? asset(ltrim($path, '/')) : asset('storage/' . $path);
     }
 
     /**
