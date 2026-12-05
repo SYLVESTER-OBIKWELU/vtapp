@@ -1,108 +1,156 @@
-<!-- Services Section -->
-<section id="features" class="relative py-24 lg:py-32 bg-gradient-to-b from-slate-800 to-slate-900 overflow-hidden">
-  <!-- Background Elements -->
-  <div
-    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-cyan-500/5 to-purple-500/5 rounded-full blur-3xl">
-  </div>
-
-  <!-- Grid Pattern -->
-  <div class="absolute inset-0 opacity-5"
-    style="background-image: url('data:image/svg+xml,%3Csvg width=&quot;60&quot; height=&quot;60&quot; viewBox=&quot;0 0 60 60&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;%3E%3Cg fill=&quot;none&quot; fill-rule=&quot;evenodd&quot;%3E%3Cg fill=&quot;%23ffffff&quot; fill-opacity=&quot;1&quot;%3E%3Cpath d=&quot;M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z&quot;/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');">
-  </div>
-
-  <div class="container mx-auto px-4 lg:px-8 relative z-10">
-    <!-- Section Header -->
-    <div class="text-center max-w-3xl mx-auto mb-16" data-scroll-reveal>
-      <div
-        class="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/10 rounded-full border border-purple-500/20 mb-6">
-        <span class="text-sm font-medium text-purple-400">Our Services</span>
-      </div>
-      <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
-        Full-Service <span class="bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">Digital
-          Solutions</span>
-      </h2>
-      <p class="text-lg text-gray-400">
-        From concept to launch and beyond — we handle every aspect of your digital presence so you can focus on growing
-        your business.
-      </p>
-    </div>
-
-    <!-- Services Grid -->
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-      @php
-      $features = [
-      ['icon' => 'bi-globe', 'title' => 'Website Development', 'desc' => 'Custom responsive websites built with modern
-      frameworks. From corporate sites to e-commerce platforms.', 'color' => 'from-cyan-400 to-blue-500', 'delay' =>
-      '0'],
-      ['icon' => 'bi-phone', 'title' => 'Mobile App Development', 'desc' => 'Native & cross-platform mobile apps for iOS
-      and Android. Flutter, React Native, and more.', 'color' => 'from-purple-400 to-pink-500', 'delay' => '0.1'],
-      ['icon' => 'bi-search', 'title' => 'SEO Optimization', 'desc' => 'Boost your search engine rankings with our
-      proven SEO strategies, keyword research, and on-page optimization.', 'color' => 'from-emerald-400 to-teal-500',
-      'delay' => '0.2'],
-      ['icon' => 'bi-wordpress', 'title' => 'CMS Solutions', 'desc' => 'WordPress, custom CMS, and headless solutions
-      that give you full control over your content.', 'color' => 'from-blue-400 to-indigo-500', 'delay' => '0.3'],
-      ['icon' => 'bi-wrench-adjustable', 'title' => 'Website Maintenance', 'desc' => 'Keep your site running at peak
-      performance with our 24/7 monitoring, updates, and security patches.', 'color' => 'from-orange-400 to-red-500',
-      'delay' => '0.4'],
-      ['icon' => 'bi-speedometer2', 'title' => 'Performance Optimization', 'desc' => 'Page speed audits, caching, code
-      optimization, and CDN setup for lightning-fast load times.', 'color' => 'from-yellow-400 to-orange-500', 'delay'
-      => '0.5'],
-      ['icon' => 'bi-palette', 'title' => 'UI/UX Design', 'desc' => 'Beautiful, intuitive interfaces designed with your
-      users in mind. Wireframes to high-fidelity mockups.', 'color' => 'from-pink-400 to-rose-500', 'delay' => '0.6'],
-      ['icon' => 'bi-shield-check', 'title' => 'Security & Compliance', 'desc' => 'SSL certificates, malware scanning,
-      GDPR compliance, and secure hosting configurations.', 'color' => 'from-teal-400 to-cyan-500', 'delay' => '0.7'],
-      ];
-      @endphp
-
-      @foreach ($features as $feature)
-      <div class="group" data-scroll-reveal style="transition-delay: {{ $feature['delay'] }}s;">
-        <div
-          class="relative p-6 lg:p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-white/20 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-cyan-500/10 h-full"
-          data-tilt>
-          <!-- Glow on hover -->
-          <div
-            class="absolute inset-0 rounded-2xl bg-gradient-to-br {{ $feature['color'] }} opacity-0 group-hover:opacity-10 transition-opacity duration-500">
-          </div>
-
-          <!-- Icon -->
-          <div class="relative mb-4 lg:mb-6">
-            <div
-              class="w-14 h-14 lg:w-16 lg:h-16 rounded-xl bg-gradient-to-br {{ $feature['color'] }} flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
-              <i class="{{ $feature['icon'] }} text-2xl lg:text-3xl text-white"></i>
+<section id="services" class="section relative">
+    <div class="container-site">
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+            <div class="lg:col-span-6" data-reveal>
+                <p class="eyebrow">Services</p>
+                <h2 class="h-section">End-to-end delivery, from first brief to long-term support.</h2>
             </div>
-          </div>
-
-          <!-- Title -->
-          <h3
-            class="relative text-base lg:text-lg font-semibold text-white group-hover:text-cyan-400 transition-colors duration-300 mb-3">
-            {{ $feature['title'] }}
-          </h3>
-
-          <!-- Description -->
-          <p class="relative text-sm text-gray-400 leading-relaxed">
-            {{ $feature['desc'] }}
-          </p>
-
-          <!-- Arrow indicator -->
-          <div
-            class="absolute bottom-6 right-6 w-8 h-8 rounded-full bg-white/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0 transition-all duration-300">
-            <i class="bi bi-arrow-right text-sm text-cyan-400"></i>
-          </div>
+            <p class="lead lg:col-span-5 lg:col-start-8" data-reveal style="--reveal-delay:.08s">
+                One accountable team covers strategy, design, engineering and operations, giving you a single point of
+                contact and a consistent standard across your entire digital presence.
+            </p>
         </div>
-      </div>
-      @endforeach
-    </div>
 
-    <!-- Bottom CTA -->
-    <div class="text-center mt-16" data-scroll-reveal>
-      <p class="text-gray-400 mb-6">Need something custom? We'll tailor a solution to match your exact requirements.</p>
-      <a href="#contact"
-        class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white font-semibold hover:shadow-lg hover:shadow-purple-500/25 hover:-translate-y-1 transition-all duration-300"
-        data-magnetic data-ripple>
-        <span>Request a Free Quote</span>
-        <i class="bi bi-arrow-right"></i>
-      </a>
+        <div class="mt-14 grid gap-4 md:grid-cols-6">
+            {{-- Website development (featured) --}}
+            <article class="card spotlight lift flex flex-col overflow-hidden md:col-span-4" data-reveal>
+                <div class="grid flex-1 gap-6 p-7 sm:grid-cols-2">
+                    <div>
+                        <span class="icon-tile"><i class="bi bi-window" aria-hidden="true"></i></span>
+                        <h3 class="mt-5 text-lg font-semibold text-fg">Website development</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-muted">
+                            Corporate websites, landing pages and e-commerce stores, built on maintainable code and
+                            optimised for speed, accessibility and search from day one.
+                        </p>
+                        <ul class="mt-5 flex flex-wrap gap-1.5">
+                            @foreach (['Laravel', 'Next.js', 'Vue.js', 'Livewire', 'Tailwind CSS'] as $t)
+                                <li class="tag">{{ $t }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <div class="relative -mb-7 -mr-7 hidden self-end overflow-hidden rounded-tl-xl border-l border-t border-line bg-ink sm:block" aria-hidden="true">
+                        <div class="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
+                            <span class="size-2 rounded-full bg-white/20"></span><span class="size-2 rounded-full bg-white/20"></span><span class="size-2 rounded-full bg-white/20"></span>
+                            <span class="ml-2 font-mono text-[10px] text-white/50">routes/web.php</span>
+                        </div>
+<pre class="overflow-hidden p-4 font-mono text-[11px] leading-relaxed text-white/70"><span class="text-[#8fa2ff]">Route</span>::<span class="text-[#7ee0b8]">get</span>(<span class="text-[#ffcf8a]">'/'</span>, <span class="text-[#8fa2ff]">HomeController</span>::<span class="text-white">class</span>)
+    -><span class="text-[#7ee0b8]">name</span>(<span class="text-[#ffcf8a]">'home'</span>);
+
+<span class="text-[#8fa2ff]">Route</span>::<span class="text-[#7ee0b8]">resource</span>(<span class="text-[#ffcf8a]">'products'</span>,
+    <span class="text-[#8fa2ff]">ProductController</span>::<span class="text-white">class</span>)
+    -><span class="text-[#7ee0b8]">middleware</span>(<span class="text-[#ffcf8a]">'cache.headers'</span>);
+<span class="text-white/35">// 98 Lighthouse · 0.8s LCP</span></pre>
+                    </div>
+                </div>
+            </article>
+
+            {{-- Mobile apps --}}
+            <article class="card spotlight lift flex flex-col overflow-hidden p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
+                <span class="icon-tile"><i class="bi bi-phone" aria-hidden="true"></i></span>
+                <h3 class="mt-5 text-lg font-semibold text-fg">Mobile app development</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    Cross-platform iOS and Android apps in Flutter and React Native, from MVP to store release.
+                </p>
+                <div class="mt-6 flex items-end justify-center gap-3" aria-hidden="true">
+                    <div class="h-24 w-14 rounded-xl border border-line-strong bg-surface p-1.5">
+                        <div class="h-3 rounded bg-accent/30"></div>
+                        <div class="mt-1.5 h-1.5 w-3/4 rounded bg-line-strong"></div>
+                        <div class="mt-1 h-1.5 w-1/2 rounded bg-line-strong"></div>
+                    </div>
+                    <div class="h-32 w-16 rounded-xl border border-line-strong bg-raised p-1.5" style="box-shadow: var(--shadow-lg)">
+                        <div class="h-8 rounded-md bg-ink"></div>
+                        <div class="mt-1.5 space-y-1">
+                            <div class="h-1.5 rounded bg-line-strong"></div>
+                            <div class="h-1.5 w-2/3 rounded bg-line-strong"></div>
+                            <div class="mt-2 h-4 rounded bg-accent"></div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            {{-- Web applications --}}
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal>
+                <span class="icon-tile"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+                <h3 class="mt-5 text-lg font-semibold text-fg">Web applications</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    Portals, dashboards and SaaS platforms with secure authentication, role-based access and
+                    third-party integrations.
+                </p>
+            </article>
+
+            {{-- UI/UX --}}
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
+                <span class="icon-tile"><i class="bi bi-bezier2" aria-hidden="true"></i></span>
+                <h3 class="mt-5 text-lg font-semibold text-fg">UI/UX design</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    User research, information architecture, wireframes and interactive Figma prototypes, delivered
+                    as production-ready design systems.
+                </p>
+            </article>
+
+            {{-- SEO with search-result visual --}}
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.12s">
+                <span class="icon-tile"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <h3 class="mt-5 text-lg font-semibold text-fg">Search engine optimisation</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    Technical audits, keyword research, on-page optimisation and monthly performance reporting.
+                </p>
+                <div class="mt-5 rounded-lg border border-line bg-surface p-3" aria-hidden="true">
+                    <div class="flex items-center gap-2">
+                        <span class="flex size-5 items-center justify-center rounded-full bg-raised text-[9px] font-bold text-brand ring-1 ring-line">V</span>
+                        <span class="text-[10px] text-subtle">yourbrand.com › services</span>
+                        <span class="ml-auto rounded bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-600 dark:text-emerald-400">#1</span>
+                    </div>
+                    <p class="mt-1.5 text-xs font-medium text-accent">Your Brand · Services that convert</p>
+                    <div class="mt-1.5 h-1.5 w-full rounded bg-line"></div>
+                    <div class="mt-1 h-1.5 w-2/3 rounded bg-line"></div>
+                </div>
+            </article>
+
+            {{-- CMS --}}
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal>
+                <span class="icon-tile"><i class="bi bi-layout-text-window" aria-hidden="true"></i></span>
+                <h3 class="mt-5 text-lg font-semibold text-fg">CMS implementation</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    WordPress, headless and custom Laravel content management systems your team can run without
+                    developer support.
+                </p>
+            </article>
+
+            {{-- Maintenance with uptime visual --}}
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
+                <span class="icon-tile"><i class="bi bi-activity" aria-hidden="true"></i></span>
+                <h3 class="mt-5 text-lg font-semibold text-fg">Maintenance &amp; support</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    Managed updates, uptime monitoring, scheduled backups and defined response times.
+                </p>
+                <div class="mt-5" aria-hidden="true">
+                    <div class="flex items-center justify-between text-[10px]">
+                        <span class="flex items-center gap-1.5 font-medium text-fg"><span class="pulse-dot size-1.5 rounded-full bg-emerald-500"></span>All systems operational</span>
+                        <span class="text-subtle">30 days</span>
+                    </div>
+                    <div class="mt-2 flex h-6 gap-[3px]">
+                        @for ($i = 0; $i < 30; $i++)
+                            <span class="flex-1 rounded-sm {{ $i === 17 ? 'bg-amber-400' : 'bg-emerald-500/70' }}"></span>
+                        @endfor
+                    </div>
+                </div>
+            </article>
+
+            {{-- Performance & security --}}
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.12s">
+                <span class="icon-tile"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+                <h3 class="mt-5 text-lg font-semibold text-fg">Performance &amp; security</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    Core Web Vitals optimisation, caching and CDN configuration, SSL, malware scanning and hardened
+                    hosting.
+                </p>
+            </article>
+        </div>
+
+        <div class="mt-10 flex flex-col items-start justify-between gap-4 rounded-xl border border-dashed border-line-strong px-6 py-5 sm:flex-row sm:items-center" data-reveal>
+            <p class="text-sm text-muted"><span class="font-medium text-fg">Have requirements outside this list?</span> We scope bespoke engagements on request.</p>
+            <a href="#contact" class="link shrink-0">Discuss your requirements <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
     </div>
-  </div>
 </section>
-<!-- /Services Section -->

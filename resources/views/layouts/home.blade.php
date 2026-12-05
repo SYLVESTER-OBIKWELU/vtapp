@@ -2,156 +2,46 @@
 <html lang="en">
 
 <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>{{env('APP_NAME')}}</title>
-    <meta name="description" content="" />
-    <meta name="keywords" content="" />
+    @include('partials.site.head')
 
-    <!-- Favicons -->
-    <link rel="apple-touch-icon" sizes="180x180" href="{{asset('home/img/apple-touch-icon.png')}}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{asset('home/img/favicon-32x32.png')}}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{asset('home/img/favicon-16x16.png')}}">
-    <link rel="manifest" href="{{asset('home/img/site.webmanifest')}}">
-
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-        rel="stylesheet" />
-
-    <!-- Inter font for modern look -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link href="{{asset('home/vendor/bootstrap-icons/bootstrap-icons.css')}}" rel="stylesheet" />
-
-    <!-- Swiper CSS -->
-    <link href="{{asset('home/vendor/swiper/swiper-bundle.min.css')}}" rel="stylesheet" />
-
-    <!-- Vite Assets (Tailwind CSS & JS) -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <!-- =======================================================
-  * Template Name: Bootslander
-  * Template URL: https://bootstrapmade.com/bootslander-free-bootstrap-landing-page-template/
-  * Updated: Aug 07 2024 with Bootstrap v5.3.3
-  * Author: BootstrapMade.com
-  * License: https://bootstrapmade.com/license/
-  ======================================================== -->
+    @include('partials.site.meta', [
+        'title' => 'VTAPP | Web Development, App Development & SEO Agency in Nigeria',
+        'ogTitle' => 'VTAPP: Digital products that move your business forward',
+        'description' => 'VTAPP designs, builds and maintains websites, web applications, desktop and mobile apps for growing businesses, with search engine optimisation and technical support included. Based in Awka and Abuja, Nigeria.',
+        'image' => asset('og/vtapp.jpg'),
+        'imageAlt' => 'VTAPP: we design and engineer digital products that move your business forward.',
+        'schema' => [
+            '@context' => 'https://schema.org',
+            '@type' => 'ProfessionalService',
+            '@id' => url('/') . '#organization',
+            'name' => 'VTAPP',
+            'legalName' => 'Virtual Tech Applications',
+            'url' => url('/'),
+            'logo' => asset('home/img/logo_vtapp.png'),
+            'image' => asset('og/vtapp.jpg'),
+            'description' => 'Digital product agency providing website development, web and desktop applications, UI/UX design, search engine optimisation, CMS implementation and maintenance.',
+            'email' => 'hello@vtapp.com.ng',
+            'telephone' => '+2347018508896',
+            'priceRange' => '$$',
+            'areaServed' => ['@type' => 'Country', 'name' => 'Nigeria'],
+            'address' => [
+                ['@type' => 'PostalAddress', 'addressLocality' => 'Awka', 'addressRegion' => 'Anambra', 'postalCode' => '420102', 'addressCountry' => 'NG'],
+                ['@type' => 'PostalAddress', 'addressLocality' => 'Abuja', 'addressRegion' => 'FCT', 'addressCountry' => 'NG'],
+            ],
+            'openingHours' => 'Mo-Sa 09:00-18:00',
+            'founder' => ['@type' => 'Person', 'name' => 'Sylvester Obikwelu', 'url' => route('portfolio')],
+            'knowsAbout' => ['Web development', 'Laravel', 'Next.js', 'React', 'Vue.js', 'UI/UX design', 'Search engine optimisation', 'WordPress', 'Infrastructure engineering'],
+        ],
+    ])
 </head>
 
-<body class="font-['Inter'] bg-slate-900 text-white antialiased">
-
+<body>
     @include('layouts.preloader')
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] btn btn-primary">Skip to content</a>
 
     {{ $slot }}
 
-    <!-- Scroll Top -->
-    <a href="#" id="scroll-top" class="scroll-top-btn"><i class="bi bi-arrow-up-short text-white text-2xl"></i></a>
-
-    {{-- Recaptchata --}}
-    <script src="https://www.google.com/recaptcha/enterprise.js" async defer></script>
-
-    <!-- Swiper JS -->
-    <script src="{{asset('home/vendor/swiper/swiper-bundle.min.js')}}"></script>
-
-    {{-- Sweet Alert --}}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    @if (session('message'))
-    @foreach (session('message') as $msg)
-    <script>
-        window.onload = function(){
-        const Toast = Swal.mixin({
-            toast: true,
-            position: "top-end",
-            showConfirmButton: false,
-            timer: 4000,
-            timerProgressBar: true,
-            didOpen: (toast) => {
-                toast.onmouseenter = Swal.stopTimer;
-                toast.onmouseleave = Swal.resumeTimer;
-            },
-        });
-        Toast.fire({
-            icon: "{{$msg[2]}}",
-            title: "{{$msg[1]}}",
-        });
-        }
-    </script>
-    @endforeach
-    @endif
-
-    <script>
-        window.addEventListener('alert', (event) => {
-            const Toast = Swal.mixin({
-                toast: true,
-                position: "top-end",
-                showConfirmButton: false,
-                timer: 4000,
-                timerProgressBar: true,
-                didOpen: (toast) => {
-                    toast.onmouseenter = Swal.stopTimer;
-                    toast.onmouseleave = Swal.resumeTimer;
-                }
-            });
-            Toast.fire({
-                icon: event.detail.icon,
-                title: event.detail.text
-            });
-        });
-
-        function deletion(event){
-            Swal.fire({
-                title: "Are you sure?",
-                text: "This action will removed all product and orders associated with this category!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Yes, delete it!"
-            }).then((result) => {
-                if (result.isConfirmed) {
-
-                    document.getElementById('deleteBtn').click()
-
-                    const Toast = Swal.mixin({
-                    toast: true,
-                    position: "top-end",
-                    showConfirmButton: false,
-                    timer: 3000,
-                    timerProgressBar: true,
-                    didOpen: (toast) => {
-                    toast.onmouseenter = Swal.stopTimer;
-                    toast.onmouseleave = Swal.resumeTimer;
-                }
-            });
-                }
-                });
-        }
-
-        // document.addEventListener('livewire:navigated', () => {
-        //     initFlowbite();
-        // });
-
-    </script>
-
-    <!--Start of Tawk.to Script-->
-    <script type="text/javascript">
-        var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-        (function(){
-        var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-        s1.async=true;
-        s1.src='https://embed.tawk.to/683203cffa3c1f19045d9f8c/1is1ltpds';
-        s1.charset='UTF-8';
-        s1.setAttribute('crossorigin','*');
-        s0.parentNode.insertBefore(s1,s0);
-        })();
-    </script>
-    <!--End of Tawk.to Script-->
+    @include('partials.site.scripts')
 </body>
 
 </html>

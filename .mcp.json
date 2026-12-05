@@ -1,0 +1,19 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "php",
+            "args": [
+                "artisan",
+                "boost:mcp"
+            ]
+        },
+        "vtapp-production": {
+            "type": "http",
+            "url": "https://vtapp.com.ng/mcp"
+        },
+        "vtapp-staging": {
+            "type": "http",
+            "url": "https://staging.vtapp.com.ng/mcp"
+        }
+    }
+}

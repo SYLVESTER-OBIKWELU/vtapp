@@ -1,209 +1,100 @@
-<!-- Resume Section -->
-<section id="resume" class="relative py-24 xl:ml-72 overflow-hidden">
-    <!-- Background -->
-    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"></div>
+@php
+    $experience = [
+        [
+            'title' => 'Founder & Lead Engineer',
+            'org' => 'VTAPP Digital Agency',
+            'period' => '2022 – Present',
+            'desc' => 'Founded and lead a digital agency delivering web development, desktop and mobile applications, SEO, CMS solutions and managed maintenance. Responsible for client engagement, technical architecture and end-to-end delivery.',
+            'tags' => ['Laravel', 'Next.js', 'Vue.js', 'Livewire', 'PostgreSQL'],
+        ],
+        [
+            'title' => 'Full-Stack Developer',
+            'org' => 'Freelance & Contract',
+            'period' => '2020 – 2022',
+            'desc' => 'Delivered more than 30 web and application projects for clients in Nigeria and internationally, specialising in Laravel back ends and React and Vue.js front ends.',
+            'tags' => ['PHP', 'Laravel', 'React', 'Vue.js'],
+        ],
+        [
+            'title' => 'Junior Developer & Designer',
+            'org' => 'Independent & Community Projects',
+            'period' => '2019 – 2020',
+            'desc' => 'Built a foundation in web engineering through independent study, open-source contributions and community technology projects, focusing on HTML/CSS, JavaScript, PHP and WordPress.',
+            'tags' => ['HTML/CSS', 'JavaScript', 'PHP', 'WordPress'],
+        ],
+    ];
 
-    <!-- Decorative Elements -->
-    <div
-        class="absolute top-0 left-1/4 w-96 h-96 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-full blur-3xl">
-    </div>
-    <div
-        class="absolute bottom-0 right-1/4 w-80 h-80 bg-gradient-to-tr from-blue-500/10 to-cyan-500/10 rounded-full blur-3xl">
-    </div>
+    $education = [
+        [
+            'title' => 'B.Sc. Computer Science',
+            'org' => 'Nnamdi Azikiwe University, Awka',
+            'period' => '2017 – 2022',
+            'desc' => 'Coursework in software engineering, algorithms, data structures and web technologies, with several applied academic and personal projects.',
+        ],
+        [
+            'title' => 'Full-Stack Web Development',
+            'org' => 'Independent study & online programmes',
+            'period' => '2019 – 2021',
+            'desc' => 'Structured self-directed training in modern web engineering, covering PHP, Laravel, JavaScript, React and Vue.js.',
+        ],
+        [
+            'title' => 'Mobile Application Development',
+            'org' => 'Flutter & React Native courses',
+            'period' => '2021 – 2022',
+            'desc' => 'Specialist training in cross-platform application development, covering state management, API integration and release management.',
+        ],
+    ];
+@endphp
 
-    <!-- Spiral Decoration -->
-    <div class="spiral-decoration absolute bottom-20 left-10 w-24 h-24 opacity-10"></div>
-
-    <div class="container relative mx-auto px-6 lg:px-12">
-        <!-- Section Header -->
-        <div class="text-center mb-16" data-scroll-reveal>
-            <span
-                class="inline-block px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-400 text-sm font-semibold tracking-wider uppercase mb-4">
-                My Resume
-            </span>
-            <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">
-                Experience & <span
-                    class="bg-gradient-to-r from-emerald-400 to-teal-500 bg-clip-text text-transparent">Education</span>
-            </h2>
-            <p class="text-gray-400 max-w-2xl mx-auto">My professional journey and academic background</p>
-            <div class="w-24 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 mx-auto rounded-full mt-4"></div>
+<section id="experience" class="section border-t border-line bg-surface">
+    <div class="container-site">
+        <div class="max-w-2xl" data-reveal>
+            <p class="eyebrow">Experience</p>
+            <h2 class="h-section">Professional background.</h2>
+            <p class="lead">Roles, responsibilities and training that shape how I deliver projects today.</p>
         </div>
 
-        <div class="grid lg:grid-cols-2 gap-12">
-            <!-- Experience Column -->
-            <div data-scroll-reveal>
-                <h3 class="text-2xl font-bold text-white mb-8 flex items-center gap-3">
-                    <div
-                        class="w-12 h-12 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center">
-                        <i class="bi bi-briefcase text-white text-xl"></i>
-                    </div>
-                    Work Experience
+        <div class="mt-14 grid gap-12 lg:grid-cols-12">
+            {{-- Experience --}}
+            <div class="lg:col-span-7">
+                <h3 class="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[0.12em] text-subtle" data-reveal>
+                    <i class="bi bi-briefcase text-accent" aria-hidden="true"></i> Work experience
                 </h3>
+                <ol class="relative mt-6 space-y-5 border-l border-line-strong pl-8">
+                    @foreach ($experience as $i => $item)
+                        <li class="relative" data-reveal style="--reveal-delay: {{ $i * 0.06 }}s">
+                            <span class="absolute -left-[2.35rem] top-7 flex size-3 items-center justify-center rounded-full bg-accent ring-4 ring-surface {{ $i === 0 ? 'pulse-dot' : '' }}" aria-hidden="true"></span>
+                            <article class="card spotlight lift p-6">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h4 class="text-lg font-semibold text-fg">{{ $item['title'] }}</h4>
+                                    <span class="rounded-full border border-line bg-surface px-2.5 py-0.5 font-mono text-xs text-muted">{{ $item['period'] }}</span>
+                                </div>
+                                <p class="mt-1 text-sm font-medium text-accent">{{ $item['org'] }}</p>
+                                <p class="mt-3 text-sm leading-relaxed text-muted">{{ $item['desc'] }}</p>
+                                <ul class="mt-4 flex flex-wrap gap-1.5">
+                                    @foreach ($item['tags'] as $tag)<li class="tag">{{ $tag }}</li>@endforeach
+                                </ul>
+                            </article>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
 
-                <!-- Timeline -->
-                <div class="relative pl-8 border-l-2 border-cyan-500/30 space-y-8">
-                    @php
-                    $experiences = [
-                    [
-                    'title' => 'Founder & Lead Developer',
-                    'company' => 'VTAPP Digital Agency',
-                    'period' => '2022 - Present',
-                    'description' => 'Founded and lead a full-service digital agency specializing in custom web
-                    development, mobile apps, SEO, CMS solutions, and maintenance. Managing client projects end-to-end
-                    using Laravel, Vue.js, React, and Flutter.',
-                    'color' => 'from-cyan-500 to-blue-500'
-                    ],
-                    [
-                    'title' => 'Full-Stack Developer',
-                    'company' => 'Freelance & Contract Work',
-                    'period' => '2020 - 2022',
-                    'description' => 'Delivered 30+ web and mobile projects for clients across Nigeria and
-                    internationally. Specialized in Laravel backends, Vue.js/React frontends, and Flutter mobile
-                    applications.',
-                    'color' => 'from-blue-500 to-purple-500'
-                    ],
-                    [
-                    'title' => 'Junior Developer & Designer',
-                    'company' => 'Self-taught & Community Projects',
-                    'period' => '2019 - 2020',
-                    'description' => 'Built foundational skills through self-directed learning, open-source
-                    contributions, and local community tech projects. Focused on HTML/CSS, JavaScript, PHP, and
-                    WordPress.',
-                    'color' => 'from-purple-500 to-pink-500'
-                    ],
-                    ];
-                    @endphp
-
-                    @foreach($experiences as $exp)
-                    <div class="relative group">
-                        <!-- Timeline Dot -->
-                        <div
-                            class="absolute -left-[41px] top-0 w-5 h-5 rounded-full bg-gradient-to-r {{ $exp['color'] }} border-4 border-slate-900 group-hover:scale-125 transition-transform duration-300">
+            {{-- Education --}}
+            <div class="lg:col-span-5">
+                <h3 class="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[0.12em] text-subtle" data-reveal>
+                    <i class="bi bi-mortarboard text-accent" aria-hidden="true"></i> Education &amp; training
+                </h3>
+                <div class="card mt-6 divide-y divide-line" data-reveal style="--reveal-delay:.08s">
+                    @foreach ($education as $item)
+                        <div class="p-6">
+                            <p class="font-mono text-xs text-subtle">{{ $item['period'] }}</p>
+                            <h4 class="mt-2 text-base font-semibold text-fg">{{ $item['title'] }}</h4>
+                            <p class="text-sm font-medium text-accent">{{ $item['org'] }}</p>
+                            <p class="mt-2 text-sm leading-relaxed text-muted">{{ $item['desc'] }}</p>
                         </div>
-
-                        <!-- Card -->
-                        <div class="glass rounded-2xl p-6 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-1"
-                            data-tilt>
-                            <div class="flex flex-wrap items-center gap-3 mb-3">
-                                <span
-                                    class="px-3 py-1 rounded-full bg-gradient-to-r {{ $exp['color'] }} text-white text-xs font-semibold">
-                                    {{ $exp['period'] }}
-                                </span>
-                            </div>
-                            <h4 class="text-xl font-bold text-white mb-1">{{ $exp['title'] }}</h4>
-                            <p class="text-cyan-400 font-medium mb-3">{{ $exp['company'] }}</p>
-                            <p class="text-gray-400 text-sm leading-relaxed">{{ $exp['description'] }}</p>
-                        </div>
-                    </div>
                     @endforeach
                 </div>
             </div>
-
-            <!-- Education Column -->
-            <div data-scroll-reveal>
-                <h3 class="text-2xl font-bold text-white mb-8 flex items-center gap-3">
-                    <div
-                        class="w-12 h-12 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 flex items-center justify-center">
-                        <i class="bi bi-mortarboard text-white text-xl"></i>
-                    </div>
-                    Education
-                </h3>
-
-                <!-- Timeline -->
-                <div class="relative pl-8 border-l-2 border-emerald-500/30 space-y-8">
-                    @php
-                    $education = [
-                    [
-                    'degree' => 'B.Sc. Computer Science',
-                    'school' => 'Nnamdi Azikiwe University, Awka',
-                    'period' => '2017 - 2022',
-                    'description' => 'Studied computer science with focus on software engineering, algorithms, and web
-                    technologies. Developed several academic and personal projects during this period.',
-                    'color' => 'from-emerald-500 to-teal-500'
-                    ],
-                    [
-                    'degree' => 'Full-Stack Web Development',
-                    'school' => 'Self-Taught & Online Platforms',
-                    'period' => '2019 - 2021',
-                    'description' => 'Intensive self-directed training in modern web development using platforms like
-                    Udemy, freeCodeCamp, and Laravel documentation. Mastered PHP, Laravel, JavaScript, React, and
-                    Vue.js.',
-                    'color' => 'from-teal-500 to-cyan-500'
-                    ],
-                    [
-                    'degree' => 'Mobile App Development',
-                    'school' => 'Flutter & React Native Courses',
-                    'period' => '2021 - 2022',
-                    'description' => 'Specialized training in cross-platform mobile development with Flutter and React
-                    Native, including state management, API integration, and app deployment.',
-                    'color' => 'from-cyan-500 to-blue-500'
-                    ],
-                    ];
-                    @endphp
-
-                    @foreach($education as $edu)
-                    <div class="relative group">
-                        <!-- Timeline Dot -->
-                        <div
-                            class="absolute -left-[41px] top-0 w-5 h-5 rounded-full bg-gradient-to-r {{ $edu['color'] }} border-4 border-slate-900 group-hover:scale-125 transition-transform duration-300">
-                        </div>
-
-                        <!-- Card -->
-                        <div class="glass rounded-2xl p-6 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-1"
-                            data-tilt>
-                            <div class="flex flex-wrap items-center gap-3 mb-3">
-                                <span
-                                    class="px-3 py-1 rounded-full bg-gradient-to-r {{ $edu['color'] }} text-white text-xs font-semibold">
-                                    {{ $edu['period'] }}
-                                </span>
-                            </div>
-                            <h4 class="text-xl font-bold text-white mb-1">{{ $edu['degree'] }}</h4>
-                            <p class="text-emerald-400 font-medium mb-3">{{ $edu['school'] }}</p>
-                            <p class="text-gray-400 text-sm leading-relaxed">{{ $edu['description'] }}</p>
-                        </div>
-                    </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-        <!-- Certifications -->
-        <div class="mt-20" data-scroll-reveal>
-            <h3 class="text-2xl font-bold text-white text-center mb-10">Certifications & Awards</h3>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                @php
-                $certs = [
-                ['icon' => 'bi-patch-check-fill', 'title' => 'Laravel Expert', 'org' => 'Laravel Ecosystem', 'color' =>
-                'from-red-500 to-pink-500'],
-                ['icon' => 'bi-phone-fill', 'title' => 'Flutter Developer', 'org' => 'Google Flutter', 'color' =>
-                'from-blue-500 to-cyan-500'],
-                ['icon' => 'bi-trophy-fill', 'title' => 'SEO Specialist', 'org' => 'Digital Marketing', 'color' =>
-                'from-yellow-500 to-orange-500'],
-                ['icon' => 'bi-award-fill', 'title' => 'WordPress Expert', 'org' => 'CMS Development', 'color' =>
-                'from-blue-600 to-indigo-500'],
-                ];
-                @endphp
-
-                @foreach($certs as $cert)
-                <div class="glass rounded-2xl p-6 text-center hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2 group"
-                    data-tilt>
-                    <div
-                        class="w-16 h-16 rounded-full bg-gradient-to-r {{ $cert['color'] }} flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                        <i class="{{ $cert['icon'] }} text-white text-2xl"></i>
-                    </div>
-                    <h4 class="text-white font-bold mb-1">{{ $cert['title'] }}</h4>
-                    <p class="text-gray-400 text-sm">{{ $cert['org'] }}</p>
-                </div>
-                @endforeach
-            </div>
-        </div>
-
-        <!-- Download CV Button -->
-        <div class="text-center mt-12" data-scroll-reveal>
-            <a href="#" class="btn-modern magnetic-btn inline-flex items-center gap-3">
-                <i class="bi bi-download text-lg"></i>
-                <span>Download Full Resume</span>
-            </a>
         </div>
     </div>
 </section>

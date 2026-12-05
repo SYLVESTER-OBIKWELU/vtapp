@@ -1,189 +1,65 @@
-<!-- Skills Section -->
-<section id="skills" class="relative py-24 xl:ml-72 overflow-hidden">
-    <!-- Background -->
-    <div class="absolute inset-0 bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800"></div>
+@php
+    $groups = [
+        ['icon' => 'bi-window', 'title' => 'Front-end engineering',
+         'desc' => 'Accessible, performant interfaces and component systems.',
+         'items' => [['bi-filetype-jsx', 'React'], ['bi-triangle', 'Next.js'], ['bi-filetype-js', 'Vue.js'], ['bi-lightning-charge', 'Livewire'], ['bi-filetype-html', 'HTML/CSS'], ['bi-wind', 'Tailwind CSS']]],
+        ['icon' => 'bi-server', 'title' => 'Back-end & data',
+         'desc' => 'APIs, business logic and relational data modelling.',
+         'items' => [['bi-filetype-php', 'PHP'], ['bi-boxes', 'Laravel'], ['bi-hdd-stack', 'PostgreSQL'], ['bi-database', 'SQL']]],
+        ['icon' => 'bi-pc-display', 'title' => 'Desktop & content platforms',
+         'desc' => 'Cross-platform desktop software and managed content.',
+         'items' => [['bi-pc-display', 'NativePHP / Electron'], ['bi-layout-text-window', 'CMS development'], ['bi-wordpress', 'WordPress']]],
+        ['icon' => 'bi-bezier2', 'title' => 'Product design',
+         'desc' => 'Research-led UX and production-ready interface design.',
+         'items' => [['bi-bezier2', 'UI/UX design'], ['bi-diagram-2', 'Information architecture'], ['bi-phone', 'Responsive design']]],
+        ['icon' => 'bi-diagram-3', 'title' => 'Infrastructure & delivery',
+         'desc' => 'Reliable environments, deployments and version control.',
+         'items' => [['bi-diagram-3', 'Infrastructure engineering'], ['bi-hdd-network', 'Hostinger'], ['bi-git', 'Git']]],
+        ['icon' => 'bi-cpu', 'title' => 'Modern workflow',
+         'desc' => 'Faster, well-reviewed delivery with current tooling.',
+         'items' => [['bi-cpu', 'AI-assisted development'], ['bi-check2-circle', 'Code review & QA'], ['bi-speedometer2', 'Performance optimisation']]],
+    ];
+@endphp
 
-    <!-- Grid Pattern -->
-    <div class="absolute inset-0 opacity-5">
-        <div class="absolute inset-0"
-            style="background-image: linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px); background-size: 50px 50px;">
-        </div>
-    </div>
+<section id="skills" class="relative overflow-hidden bg-ink text-white">
+    <div class="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full opacity-60"
+        style="background: radial-gradient(closest-side, rgb(47 91 255 / .35), transparent)" aria-hidden="true"></div>
 
-    <!-- Floating Orbs -->
-    <div class="absolute top-1/4 left-10 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl animate-pulse"></div>
-    <div class="absolute bottom-1/4 right-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl animate-pulse"
-        style="animation-delay: 1s;"></div>
-
-    <div class="container relative mx-auto px-6 lg:px-12">
-        <!-- Section Header -->
-        <div class="text-center mb-16" data-scroll-reveal>
-            <span
-                class="inline-block px-4 py-2 rounded-full bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-400 text-sm font-semibold tracking-wider uppercase mb-4">
-                My Skills
-            </span>
-            <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">
-                Technical <span
-                    class="bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">Expertise</span>
-            </h2>
-            <p class="text-gray-400 max-w-2xl mx-auto">Technologies and tools I work with to bring ideas to life</p>
-            <div class="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto rounded-full mt-4"></div>
-        </div>
-
-        <div class="grid lg:grid-cols-2 gap-12">
-            <!-- Technical Skills -->
-            <div class="space-y-6" data-scroll-reveal>
-                <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
-                    <div
-                        class="w-10 h-10 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center">
-                        <i class="bi bi-code-slash text-white"></i>
-                    </div>
-                    Development Skills
-                </h3>
-
-                <!-- Skill Bars -->
-                @php
-                $devSkills = [
-                ['name' => 'PHP / Laravel', 'level' => 95, 'color' => 'from-red-500 to-pink-500'],
-                ['name' => 'JavaScript / Vue.js / React', 'level' => 90, 'color' => 'from-cyan-500 to-blue-500'],
-                ['name' => 'HTML5 / CSS3 / Tailwind CSS', 'level' => 95, 'color' => 'from-orange-500 to-red-500'],
-                ['name' => 'Flutter / Dart', 'level' => 80, 'color' => 'from-blue-400 to-cyan-400'],
-                ['name' => 'WordPress / CMS', 'level' => 85, 'color' => 'from-blue-600 to-indigo-500'],
-                ['name' => 'MySQL / PostgreSQL', 'level' => 88, 'color' => 'from-yellow-500 to-orange-500'],
-                ];
-                @endphp
-
-                @foreach($devSkills as $skill)
-                <div class="skill-item group">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-gray-300 font-medium group-hover:text-white transition-colors">{{
-                            $skill['name'] }}</span>
-                        <span class="text-cyan-400 font-semibold">{{ $skill['level'] }}%</span>
-                    </div>
-                    <div class="h-3 bg-slate-700/50 rounded-full overflow-hidden">
-                        <div class="skill-bar h-full bg-gradient-to-r {{ $skill['color'] }} rounded-full relative"
-                            style="width: 0%;" data-width="{{ $skill['level'] }}%">
-                            <div class="absolute inset-0 bg-white/20 animate-shimmer"></div>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
+    <div class="container-site relative py-20 lg:py-28">
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-end" data-reveal>
+            <div class="lg:col-span-6">
+                <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/70">
+                    <span class="size-1.5 rounded-full bg-[#6d8bff]"></span> Skills
+                </p>
+                <h2 class="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]" style="text-wrap: balance">
+                    Technical expertise across the full stack.
+                </h2>
             </div>
-
-            <!-- Design Skills -->
-            <div class="space-y-6" data-scroll-reveal>
-                <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
-                    <div
-                        class="w-10 h-10 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
-                        <i class="bi bi-palette text-white"></i>
-                    </div>
-                    Design & Other Skills
-                </h3>
-
-                @php
-                $designSkills = [
-                ['name' => 'UI/UX Design', 'level' => 88, 'color' => 'from-purple-500 to-pink-500'],
-                ['name' => 'Figma', 'level' => 90, 'color' => 'from-pink-500 to-rose-500'],
-                ['name' => 'SEO Optimization', 'level' => 85, 'color' => 'from-emerald-500 to-teal-500'],
-                ['name' => 'Performance Optimization', 'level' => 82, 'color' => 'from-amber-500 to-orange-500'],
-                ['name' => 'DevOps & Deployment', 'level' => 78, 'color' => 'from-blue-500 to-indigo-500'],
-                ];
-                @endphp
-
-                @foreach($designSkills as $skill)
-                <div class="skill-item group">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-gray-300 font-medium group-hover:text-white transition-colors">{{
-                            $skill['name'] }}</span>
-                        <span class="text-purple-400 font-semibold">{{ $skill['level'] }}%</span>
-                    </div>
-                    <div class="h-3 bg-slate-700/50 rounded-full overflow-hidden">
-                        <div class="skill-bar h-full bg-gradient-to-r {{ $skill['color'] }} rounded-full relative"
-                            style="width: 0%;" data-width="{{ $skill['level'] }}%">
-                            <div class="absolute inset-0 bg-white/20 animate-shimmer"></div>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
+            <p class="text-lg leading-relaxed text-white/65 lg:col-span-5 lg:col-start-8">
+                The languages, frameworks and platforms I use in production, grouped by discipline.
+            </p>
         </div>
 
-        <!-- Tech Stack Icons -->
-        <div class="mt-20" data-scroll-reveal>
-            <h3 class="text-center text-xl font-bold text-white mb-10">Technologies I Work With</h3>
-            <div class="flex flex-wrap justify-center gap-6">
-                @php
-                $techIcons = [
-                ['icon' => 'bi-filetype-html', 'name' => 'HTML5', 'color' => 'from-orange-500 to-red-500'],
-                ['icon' => 'bi-filetype-css', 'name' => 'CSS3', 'color' => 'from-blue-500 to-cyan-500'],
-                ['icon' => 'bi-filetype-js', 'name' => 'JavaScript', 'color' => 'from-yellow-400 to-orange-400'],
-                ['icon' => 'bi-filetype-php', 'name' => 'PHP', 'color' => 'from-indigo-500 to-purple-500'],
-                ['icon' => 'bi-bootstrap', 'name' => 'Tailwind', 'color' => 'from-cyan-400 to-blue-500'],
-                ['icon' => 'bi-phone', 'name' => 'Flutter', 'color' => 'from-blue-400 to-cyan-400'],
-                ['icon' => 'bi-wordpress', 'name' => 'WordPress', 'color' => 'from-blue-600 to-indigo-500'],
-                ['icon' => 'bi-git', 'name' => 'Git', 'color' => 'from-orange-500 to-red-600'],
-                ['icon' => 'bi-database', 'name' => 'MySQL', 'color' => 'from-blue-600 to-cyan-500'],
-                ['icon' => 'bi-cloud', 'name' => 'DigitalOcean', 'color' => 'from-blue-500 to-cyan-400'],
-                ];
-                @endphp
-
-                @foreach($techIcons as $tech)
-                <div class="group relative" data-tilt>
-                    <div
-                        class="glass rounded-2xl p-6 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2">
-                        <div
-                            class="w-16 h-16 rounded-xl bg-gradient-to-r {{ $tech['color'] }} flex items-center justify-center mb-3 mx-auto group-hover:scale-110 transition-transform duration-300">
-                            <i class="{{ $tech['icon'] }} text-white text-3xl"></i>
-                        </div>
-                        <p class="text-gray-400 text-sm text-center group-hover:text-white transition-colors">{{
-                            $tech['name'] }}</p>
+        <div class="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            @foreach ($groups as $i => $group)
+                <article class="spotlight group rounded-xl border border-white/10 bg-white/[0.03] p-6 transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.06]"
+                    data-reveal style="--reveal-delay: {{ ($i % 3) * 0.06 }}s">
+                    <div class="flex items-center gap-3">
+                        <span class="flex size-10 items-center justify-center rounded-lg border border-white/15 bg-ink-2 text-lg text-[#8fa2ff]">
+                            <i class="bi {{ $group['icon'] }}" aria-hidden="true"></i>
+                        </span>
+                        <h3 class="text-base font-semibold">{{ $group['title'] }}</h3>
                     </div>
-                </div>
-                @endforeach
-            </div>
+                    <p class="mt-3 text-sm text-white/55">{{ $group['desc'] }}</p>
+                    <ul class="mt-5 flex flex-wrap gap-2">
+                        @foreach ($group['items'] as [$icon, $name])
+                            <li class="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-white/85">
+                                <i class="bi {{ $icon }} text-[#8fa2ff]" aria-hidden="true"></i>{{ $name }}
+                            </li>
+                        @endforeach
+                    </ul>
+                </article>
+            @endforeach
         </div>
     </div>
 </section>
-
-<style>
-    @keyframes shimmer {
-        0% {
-            transform: translateX(-100%);
-        }
-
-        100% {
-            transform: translateX(100%);
-        }
-    }
-
-    .animate-shimmer {
-        animation: shimmer 2s infinite;
-    }
-
-    .skill-bar {
-        transition: width 1.5s ease-out;
-    }
-</style>
-
-<script>
-    // Animate skill bars on scroll
-    document.addEventListener('DOMContentLoaded', function() {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const bars = entry.target.querySelectorAll('.skill-bar');
-                    bars.forEach(bar => {
-                        const width = bar.getAttribute('data-width');
-                        setTimeout(() => {
-                            bar.style.width = width;
-                        }, 200);
-                    });
-                }
-            });
-        }, { threshold: 0.3 });
-
-        document.querySelectorAll('#skills').forEach(section => {
-            observer.observe(section);
-        });
-    });
-</script>
