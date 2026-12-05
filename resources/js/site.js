@@ -1,7 +1,12 @@
 /**
- * Public site behaviour: theme switching, header state, mobile navigation,
- * and project filtering. Kept deliberately small and dependency-free.
+ * Public site behaviour: smooth scrolling (Lenis), theme switching with
+ * animated transitions, header state, mobile navigation, reveals and filters.
  */
+
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+
+let lenis = null;
 
 const STORAGE_KEY = "vtapp-theme";
 const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -23,19 +28,66 @@ function applyTheme(theme) {
     });
 }
 
+/** Cross-fade colours briefly (fallback, and for system-driven changes). */
+function fadeTheme(theme) {
+    const root = document.documentElement;
+    root.classList.add("theme-fading");
+    applyTheme(theme);
+    clearTimeout(fadeTheme.timer);
+    fadeTheme.timer = setTimeout(() => root.classList.remove("theme-fading"), 500);
+}
+
+/** Circular reveal from the clicked control, via the View Transitions API. */
+function switchTheme(theme, origin) {
+    const willBeDark = theme === "dark" || (theme === "system" && media.matches);
+    const changes = willBeDark !== document.documentElement.classList.contains("dark");
+
+    if (!changes) return applyTheme(theme);
+    if (!document.startViewTransition || prefersReducedMotion()) return fadeTheme(theme);
+
+    const rect = origin.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    const transition = document.startViewTransition(() => applyTheme(theme));
+    transition.ready.then(() => {
+        document.documentElement.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+        );
+    });
+}
+
+function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function initTheme() {
     applyTheme(storedTheme());
 
     document.querySelectorAll("[data-theme-set]").forEach((button) => {
         button.addEventListener("click", () => {
             localStorage.setItem(STORAGE_KEY, button.dataset.themeSet);
-            applyTheme(button.dataset.themeSet);
+            switchTheme(button.dataset.themeSet, button);
         });
     });
 
     media.addEventListener("change", () => {
-        if (storedTheme() === "system") applyTheme("system");
+        if (storedTheme() === "system") fadeTheme("system");
     });
+}
+
+function initSmoothScroll() {
+    if (prefersReducedMotion()) return;
+    lenis = new Lenis({
+        autoRaf: true,
+        lerp: 0.1,
+        smoothWheel: true,
+        anchors: { offset: -72 },
+        prevent: (node) => node.closest?.("[data-lenis-prevent], .swal2-container") != null,
+    });
+    window.lenis = lenis;
 }
 
 function updateHeader() {
@@ -67,6 +119,7 @@ function initMobileNav() {
         toggle.querySelector("[data-icon-open]").hidden = open;
         toggle.querySelector("[data-icon-close]").hidden = !open;
         document.body.style.overflow = open ? "hidden" : "";
+        if (lenis) open ? lenis.stop() : lenis.start();
         updateHeader();
     };
 
@@ -187,6 +240,7 @@ function initTilt() {
 }
 
 initTheme();
+initSmoothScroll();
 
 document.addEventListener("DOMContentLoaded", () => {
     applyTheme(storedTheme());

@@ -99,7 +99,6 @@
     }
 
     html {
-        scroll-behavior: smooth;
         scroll-padding-top: 5rem;
         -webkit-tap-highlight-color: transparent;
     }
@@ -249,6 +248,23 @@
     .faq-item[open] summary .faq-icon {
         transform: rotate(45deg);
     }
+}
+
+/* ---------- Theme change transitions ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-new(root) { z-index: 2; }
+::view-transition-old(root) { z-index: 1; }
+
+html.theme-fading,
+html.theme-fading *,
+html.theme-fading *::before,
+html.theme-fading *::after {
+    transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease,
+        fill 0.45s ease, stroke 0.45s ease, box-shadow 0.45s ease !important;
 }
 
 /* ---------- Logo variants ---------- */
