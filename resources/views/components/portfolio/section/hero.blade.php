@@ -38,9 +38,15 @@
                 <a href="#contact" class="btn bg-white px-6 py-3.5 text-[15px] text-[#0c0f17] shadow-lg shadow-black/20 hover:-translate-y-px hover:bg-white/90">
                     Work with me <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
-                <a href="#work" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
-                    <i class="bi bi-grid-1x2" aria-hidden="true"></i> View selected work
-                </a>
+                @if ($hasPortfolioWork ?? false)
+                    <a href="#work" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
+                        <i class="bi bi-grid-1x2" aria-hidden="true"></i> View selected work
+                    </a>
+                @else
+                    <a href="#experience" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
+                        <i class="bi bi-briefcase" aria-hidden="true"></i> View experience
+                    </a>
+                @endif
             </div>
 
             <ul class="mt-10 flex items-center gap-2" data-reveal style="--reveal-delay:.2s">

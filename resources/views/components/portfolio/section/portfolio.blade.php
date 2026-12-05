@@ -7,18 +7,8 @@
         $dbProjects = collect();
     }
 
-    // Shown only until projects are added in the admin panel.
-    $fallback = [
-        ['title' => 'E-commerce platform', 'category' => 'web', 'image' => asset('portfolio/img/portfolio/app-1.png'),
-         'short_description' => 'Online store with inventory management, payment processing and sales reporting.', 'tags' => ['Laravel', 'Vue.js']],
-        ['title' => 'Wallet & payments app', 'category' => 'mobile', 'image' => asset('portfolio/img/portfolio/app-2.png'),
-         'short_description' => 'Payments client with secure sign-in, transfers and bill payments.', 'tags' => ['React', 'Laravel']],
-        ['title' => 'Operations dashboard', 'category' => 'web', 'image' => asset('portfolio/img/portfolio/app-3.png'),
-         'short_description' => 'Internal reporting dashboard with real-time data and configurable exports.', 'tags' => ['Next.js', 'PostgreSQL']],
-    ];
 
-    $items = $dbProjects->isNotEmpty()
-        ? $dbProjects->map(fn ($p) => [
+    $items = $dbProjects->map(fn ($p) => [
             'title' => $p->title,
             'category' => $p->category,
             'short_description' => $p->short_description,
@@ -26,12 +16,12 @@
             'image' => $p->featured_image ? asset('storage/' . $p->featured_image) : null,
             'link' => $p->live_url,
             'github' => $p->github_url,
-        ])
-        : collect($fallback);
+        ]);
 
     $categories = $items->pluck('category')->filter()->unique()->values();
 @endphp
 
+@if ($items->isNotEmpty())
 <section id="work" class="section">
     <div class="container-site">
         <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -106,3 +96,4 @@
         </div>
     </div>
 </section>
+@endif

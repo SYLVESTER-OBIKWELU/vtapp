@@ -2,11 +2,13 @@
     $links = [
         ['href' => '#services', 'label' => 'Services'],
         ['href' => '#process', 'label' => 'Process'],
-        ['href' => '#work', 'label' => 'Work'],
         ['href' => '#about', 'label' => 'About'],
         ['href' => '#faq', 'label' => 'FAQ'],
         ['href' => route('portfolio'), 'label' => 'Founder'],
     ];
+    if ($hasHomepageWork ?? false) {
+        array_splice($links, 2, 0, [['href' => '#work', 'label' => 'Work']]);
+    }
 @endphp
 
 <header class="site-header is-over sticky top-0 z-50 border-b border-transparent bg-bg transition-colors duration-300" data-overlay>

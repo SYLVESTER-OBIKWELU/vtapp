@@ -3,9 +3,11 @@
         ['href' => '#about', 'label' => 'About'],
         ['href' => '#experience', 'label' => 'Experience'],
         ['href' => '#skills', 'label' => 'Skills'],
-        ['href' => '#work', 'label' => 'Work'],
         ['href' => '#services', 'label' => 'Services'],
     ];
+    if ($hasPortfolioWork ?? false) {
+        array_splice($links, 3, 0, [['href' => '#work', 'label' => 'Work']]);
+    }
 @endphp
 
 <header class="site-header is-over sticky top-0 z-50 border-b border-transparent bg-bg transition-colors duration-300" data-overlay>

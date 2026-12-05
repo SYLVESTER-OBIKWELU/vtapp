@@ -32,9 +32,15 @@
                 <a href="#contact" class="btn px-6 py-3.5 text-[15px] bg-white text-[#0c0f17] shadow-lg shadow-black/20 hover:-translate-y-px hover:bg-white/90">
                     Start a project <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
-                <a href="#work" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
-                    <i class="bi bi-grid-1x2" aria-hidden="true"></i> View our work
-                </a>
+                @if ($hasHomepageWork ?? false)
+                    <a href="#work" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
+                        <i class="bi bi-grid-1x2" aria-hidden="true"></i> View our work
+                    </a>
+                @else
+                    <a href="#services" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
+                        <i class="bi bi-grid-1x2" aria-hidden="true"></i> Explore our services
+                    </a>
+                @endif
             </div>
 
             <div class="mt-10 flex items-center gap-4" data-reveal style="--reveal-delay:.2s">
