@@ -1,0 +1,59 @@
+name: Deploy to production (vtapp.com.ng)
+
+# Merging dev into master (pull request or direct push) deploys the site.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# Never run two deployments at the same time.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy master to Hostinger
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://vtapp.com.ng
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${SSH_PORT:-65002}" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Deploy over SSH
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.HOSTINGER_DEPLOY_PATH }}
+          PHP_BIN: ${{ vars.HOSTINGER_PHP_BIN || 'php' }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-65002}" -o BatchMode=yes \
+            "$SSH_USER@$SSH_HOST" \
+            "bash -s -- '$DEPLOY_PATH' master '$PHP_BIN'" < .github/deploy/remote-deploy.sh
+
+      - name: Check the live site responds
+        run: |
+          sleep 5
+          code=$(curl -s -o /dev/null -w '%{http_code}' -L https://vtapp.com.ng)
+          echo "vtapp.com.ng returned HTTP $code"
+          test "$code" -lt 500
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

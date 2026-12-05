@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Runs ON the Hostinger server (piped over SSH by .github/workflows/deploy.yml).
+# Usage: bash -s -- <deploy_path> <branch> <php_bin>
+set -euo pipefail
+
+DEPLOY_PATH="${1:?deploy path required}"
+BRANCH="${2:-master}"
+PHP="${3:-php}"
+
+cd "$DEPLOY_PATH"
+echo "→ Deploying '$BRANCH' to $DEPLOY_PATH with $($PHP -r 'echo PHP_VERSION;')"
+
+# Always bring the site back up, even if a step fails.
+trap '$PHP artisan up >/dev/null 2>&1 || true' EXIT
+
+$PHP artisan down --retry=15 || true
+
+echo "→ Updating code"
+git fetch --prune origin "$BRANCH"
+git reset --hard "origin/$BRANCH"
+
+echo "→ Running database migrations"
+$PHP artisan migrate --force
+
+echo "→ Refreshing caches"
+$PHP artisan optimize:clear
+$PHP artisan optimize
+$PHP artisan storage:link >/dev/null 2>&1 || true
+
+$PHP artisan up
+echo "✓ Deployed $(git rev-parse --short HEAD): $(git log -1 --pretty=%s)"
