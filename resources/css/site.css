@@ -141,7 +141,7 @@
     }
 
     .section {
-        @apply py-20 lg:py-28;
+        @apply py-16 sm:py-20 lg:py-28;
     }
 
     .eyebrow {
@@ -228,9 +228,11 @@
         @apply bg-raised text-fg shadow-sm;
     }
 
-    /* Header state after scrolling */
+    /* Header state after scrolling: solid (backdrop blur on sticky headers
+       flickers/vanishes in mobile Safari and costs a repaint every frame). */
     .site-header[data-scrolled="true"] {
-        @apply border-line bg-bg/85 backdrop-blur-md;
+        @apply border-line bg-bg;
+        box-shadow: 0 1px 0 var(--line), 0 8px 24px -16px rgb(12 15 23 / 0.25);
     }
 
     /* FAQ disclosure (native <details>) */
@@ -249,6 +251,13 @@
     .faq-item[open] summary .faq-icon {
         transform: rotate(45deg);
     }
+}
+
+/* ---------- Mobile navigation ---------- */
+/* Lock only <html>: hiding body overflow too would make <body> the sticky
+   header's scroll container and push the header off-screen. */
+html.nav-open {
+    overflow: hidden;
 }
 
 /* ---------- Theme change transitions ---------- */

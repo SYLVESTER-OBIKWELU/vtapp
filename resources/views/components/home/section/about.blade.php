@@ -16,7 +16,7 @@
                 </p>
             </div>
             <a href="{{ route('portfolio') }}" class="card spotlight lift group mt-10 flex items-center gap-4 p-4 pr-5 sm:inline-flex">
-                <img src="{{ asset('portfolio/img/Portfolio_zoom.jpg') }}" alt="Sylvester Obikwelu" class="size-14 rounded-lg object-cover">
+                <img decoding="async" src="{{ asset('portfolio/img/Portfolio_zoom.jpg') }}" alt="Sylvester Obikwelu" class="size-14 rounded-lg object-cover">
                 <div>
                     <p class="text-sm font-semibold text-fg">Sylvester Obikwelu</p>
                     <p class="text-sm text-muted">Founder &amp; Lead Engineer</p>

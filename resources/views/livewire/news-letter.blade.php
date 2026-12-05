@@ -21,7 +21,7 @@
         <div class="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
             <div class="lg:col-span-5">
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5" aria-label="VTAPP home">
-                    <img src="{{ asset('home/img/logo.png') }}" alt="" class="h-7 w-auto" />
+                    <img decoding="async" src="{{ asset('home/img/logo.png') }}" alt="" class="h-7 w-auto" />
                     <span class="text-[15px] font-semibold tracking-tight">VTAPP</span>
                 </a>
                 <p class="mt-4 max-w-sm text-sm leading-relaxed text-white/60">

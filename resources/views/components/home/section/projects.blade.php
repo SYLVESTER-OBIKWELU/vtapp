@@ -58,7 +58,7 @@
                         </div>
                         <div class="relative aspect-[16/10] overflow-hidden">
                             @if (!empty($project['image']))
-                                <img src="{{ $project['image'] }}" alt="{{ $project['title'] }}" loading="lazy"
+                                <img decoding="async" src="{{ $project['image'] }}" alt="{{ $project['title'] }}" loading="lazy"
                                     class="size-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]">
                             @else
                                 <div class="relative flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-surface to-bg">
@@ -69,7 +69,7 @@
                                 </div>
                             @endif
                             @if ($link && $link !== '#')
-                                <div class="absolute inset-0 flex items-center justify-center bg-ink/60 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
+                                <div class="absolute inset-0 flex items-center justify-center bg-ink/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                                     <span class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-[#0c0f17]">
                                         View live site <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                                     </span>

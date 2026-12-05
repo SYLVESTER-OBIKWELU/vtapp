@@ -31,7 +31,7 @@
 
         <div class="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             @foreach ($services as $i => $service)
-                <article class="card spotlight lift flex flex-col p-7" data-reveal style="--reveal-delay: {{ ($i % 3) * 0.06 }}s">
+                <article class="card spotlight lift flex flex-col p-5 sm:p-7" data-reveal style="--reveal-delay: {{ ($i % 3) * 0.06 }}s">
                     <span class="icon-tile"><i class="bi {{ $service['icon'] }}" aria-hidden="true"></i></span>
                     <h3 class="mt-5 text-lg font-semibold text-fg">{{ $service['title'] }}</h3>
                     <p class="mt-2 text-sm leading-relaxed text-muted">{{ $service['desc'] }}</p>

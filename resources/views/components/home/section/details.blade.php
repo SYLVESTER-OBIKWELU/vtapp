@@ -74,7 +74,7 @@
             <span class="pointer-events-none absolute left-0 right-0 top-[2.15rem] hidden h-px bg-gradient-to-r from-transparent via-white/20 to-transparent lg:block" aria-hidden="true"></span>
 
             @foreach ($steps as $i => $step)
-                <li class="group relative rounded-xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.06]"
+                <li class="group relative rounded-xl border border-white/10 bg-white/[0.03] p-6 transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.06]"
                     data-reveal style="--reveal-delay: {{ $i * 0.08 }}s">
                     <div class="flex items-center justify-between">
                         <span class="relative flex size-11 items-center justify-center rounded-lg border border-white/15 bg-ink-2 text-lg text-[#8fa2ff] transition-colors group-hover:border-[#6d8bff]/60">

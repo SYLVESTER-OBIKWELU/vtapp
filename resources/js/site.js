@@ -82,10 +82,14 @@ function initSmoothScroll() {
     if (prefersReducedMotion()) return;
     lenis = new Lenis({
         autoRaf: true,
-        lerp: 0.1,
+        // Responsive rather than floaty; touch devices keep native scrolling.
+        lerp: 0.16,
         smoothWheel: true,
+        syncTouch: false,
         anchors: { offset: -72 },
-        prevent: (node) => node.closest?.("[data-lenis-prevent], .swal2-container") != null,
+        prevent: (node) =>
+            document.documentElement.classList.contains("nav-open") ||
+            node.closest?.("[data-lenis-prevent], .swal2-container") != null,
     });
     window.lenis = lenis;
 }
@@ -118,8 +122,9 @@ function initMobileNav() {
         toggle.setAttribute("aria-expanded", String(open));
         toggle.querySelector("[data-icon-open]").hidden = open;
         toggle.querySelector("[data-icon-close]").hidden = !open;
-        document.body.style.overflow = open ? "hidden" : "";
-        if (lenis) open ? lenis.stop() : lenis.start();
+        // Lock the page behind the menu. overflow:hidden (not Lenis' stop(), which
+        // uses overflow:clip) keeps the scroll position and the sticky header intact.
+        document.documentElement.classList.toggle("nav-open", open);
         updateHeader();
     };
 

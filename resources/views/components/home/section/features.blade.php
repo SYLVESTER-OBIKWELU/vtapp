@@ -45,7 +45,7 @@
             </article>
 
             {{-- Mobile apps --}}
-            <article class="card spotlight lift flex flex-col overflow-hidden p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
+            <article class="card spotlight lift flex flex-col overflow-hidden p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
                 <span class="icon-tile"><i class="bi bi-phone" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Mobile app development</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
@@ -69,7 +69,7 @@
             </article>
 
             {{-- Web applications --}}
-            <article class="card spotlight lift p-7 md:col-span-2" data-reveal>
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal>
                 <span class="icon-tile"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Web applications</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
@@ -79,7 +79,7 @@
             </article>
 
             {{-- UI/UX --}}
-            <article class="card spotlight lift p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
                 <span class="icon-tile"><i class="bi bi-bezier2" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">UI/UX design</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
@@ -89,7 +89,7 @@
             </article>
 
             {{-- SEO with search-result visual --}}
-            <article class="card spotlight lift p-7 md:col-span-2" data-reveal style="--reveal-delay:.12s">
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.12s">
                 <span class="icon-tile"><i class="bi bi-search" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Search engine optimisation</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
@@ -108,7 +108,7 @@
             </article>
 
             {{-- CMS --}}
-            <article class="card spotlight lift p-7 md:col-span-2" data-reveal>
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal>
                 <span class="icon-tile"><i class="bi bi-layout-text-window" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">CMS implementation</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
@@ -118,7 +118,7 @@
             </article>
 
             {{-- Maintenance with uptime visual --}}
-            <article class="card spotlight lift p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
                 <span class="icon-tile"><i class="bi bi-activity" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Maintenance &amp; support</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
@@ -138,7 +138,7 @@
             </article>
 
             {{-- Performance & security --}}
-            <article class="card spotlight lift p-7 md:col-span-2" data-reveal style="--reveal-delay:.12s">
+            <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.12s">
                 <span class="icon-tile"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Performance &amp; security</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">

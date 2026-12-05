@@ -68,7 +68,7 @@
                         </div>
                         <div class="relative aspect-[16/10] overflow-hidden">
                             @if (!empty($project['image']))
-                                <img src="{{ $project['image'] }}" alt="{{ $project['title'] }}" loading="lazy"
+                                <img decoding="async" src="{{ $project['image'] }}" alt="{{ $project['title'] }}" loading="lazy"
                                     class="size-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]">
                             @else
                                 <div class="flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-surface to-bg">

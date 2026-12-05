@@ -11,7 +11,7 @@
 <header class="site-header is-over sticky top-0 z-50 border-b border-transparent bg-bg transition-colors duration-300" data-overlay>
     <div class="container-site flex h-16 items-center justify-between gap-6">
         <a href="#top" class="flex items-center gap-3" aria-label="Sylvester Obikwelu, back to top">
-            <img src="{{ asset('portfolio/img/Portfolio_zoom.jpg') }}" alt="" class="size-8 rounded-full object-cover ring-2 ring-white/20">
+            <img decoding="async" src="{{ asset('portfolio/img/Portfolio_zoom.jpg') }}" alt="" class="size-8 rounded-full object-cover ring-2 ring-white/20">
             <span class="text-[15px] font-semibold tracking-tight">Sylvester Obikwelu</span>
         </a>
 
@@ -37,8 +37,8 @@
         </div>
     </div>
 
-    <div id="mobile-nav" class="border-t border-line bg-bg text-fg lg:hidden" data-nav-panel data-lenis-prevent hidden>
-        <nav class="container-site flex h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto py-4" aria-label="Mobile">
+    <div id="mobile-nav" class="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain border-t border-line bg-bg text-fg lg:hidden" data-nav-panel data-lenis-prevent hidden>
+        <nav class="container-site flex min-h-full flex-col gap-1 py-4 pb-10" aria-label="Mobile">
             @foreach ($links as $link)
                 <a href="{{ $link['href'] }}" class="rounded-md px-3 py-3 text-base font-medium hover:bg-surface">{{ $link['label'] }}</a>
             @endforeach

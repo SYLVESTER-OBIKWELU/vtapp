@@ -37,8 +37,8 @@
         </div>
     </div>
 
-    <div id="mobile-nav" class="border-t border-line bg-bg lg:hidden" data-nav-panel data-lenis-prevent hidden>
-        <nav class="container-site flex h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto py-4" aria-label="Mobile">
+    <div id="mobile-nav" class="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain border-t border-line bg-bg text-fg lg:hidden" data-nav-panel data-lenis-prevent hidden>
+        <nav class="container-site flex min-h-full flex-col gap-1 py-4 pb-10" aria-label="Mobile">
             @foreach ($links as $link)
                 <a href="{{ $link['href'] }}" class="rounded-md px-3 py-3 text-base font-medium text-fg hover:bg-surface">{{ $link['label'] }}</a>
             @endforeach

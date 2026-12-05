@@ -12,7 +12,7 @@
 
             <div class="card mt-14 grid overflow-hidden lg:grid-cols-5" style="box-shadow: var(--shadow-xl)" data-reveal>
                 {{-- Information panel --}}
-                <div class="relative overflow-hidden bg-ink p-8 text-white sm:p-10 lg:col-span-2" wire:ignore>
+                <div class="relative overflow-hidden bg-ink p-6 text-white sm:p-10 lg:col-span-2" wire:ignore>
                     <div class="pointer-events-none absolute -bottom-24 -right-24 size-72 rounded-full"
                         style="background: radial-gradient(closest-side, rgb(47 91 255 / .45), transparent)" aria-hidden="true"></div>
 
@@ -55,7 +55,7 @@
                 </div>
 
                 {{-- Form --}}
-                <form wire:submit.prevent="sendMessage" class="space-y-5 p-8 sm:p-10 lg:col-span-3" novalidate>
+                <form wire:submit.prevent="sendMessage" class="space-y-5 p-5 sm:p-10 lg:col-span-3" novalidate>
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="pc-name" class="field-label">Full name</label>

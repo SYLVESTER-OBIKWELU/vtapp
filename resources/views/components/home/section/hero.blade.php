@@ -4,26 +4,26 @@
 
 <section id="top" class="relative isolate -mt-16 overflow-hidden bg-ink pt-16 text-white">
     {{-- Background: brand photograph under a navy overlay --}}
-    <img src="{{ asset('home/img/hero-bg-2.jpg') }}" alt="" aria-hidden="true"
-        class="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-[0.22] mix-blend-luminosity">
+    <img src="{{ asset('home/img/hero-bg-2-1600.jpg') }}" alt="" aria-hidden="true" fetchpriority="high" decoding="async"
+        class="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-[0.14] grayscale">
     <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true"
         style="background:
             radial-gradient(60rem 36rem at 85% 30%, rgb(47 91 255 / .28), transparent 60%),
             linear-gradient(180deg, rgb(7 11 36 / .55) 0%, rgb(7 11 36 / .85) 70%, #070b24 100%);"></div>
 
-    <div class="container-site grid items-center gap-16 pb-24 pt-14 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-32 lg:pt-24">
+    <div class="container-site grid items-center gap-12 pb-16 pt-10 sm:gap-16 sm:pb-24 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-32 lg:pt-24">
         {{-- Copy --}}
         <div class="lg:col-span-6">
-            <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/80 backdrop-blur" data-reveal>
+            <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/80" data-reveal>
                 <span class="pulse-dot size-1.5 rounded-full bg-emerald-400"></span> Digital product agency · Awka / Abuja, Nigeria
             </p>
 
-            <h1 class="mt-6 text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.03em] text-white sm:text-[3.4rem] xl:text-[3.6rem]"
+            <h1 class="mt-6 text-[2.15rem] font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-[3.4rem] xl:text-[3.6rem]"
                 style="text-wrap: balance; --reveal-delay:.05s" data-reveal>
                 We design and engineer <span class="mark-underline !text-[#8fa2ff]">digital products</span> that move your business forward.
             </h1>
 
-            <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/70" style="text-wrap: pretty; --reveal-delay:.1s" data-reveal>
+            <p class="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:mt-6 sm:text-lg" style="text-wrap: pretty; --reveal-delay:.1s" data-reveal>
                 VTAPP plans, designs, builds and maintains websites, web applications and mobile apps for startups,
                 SMEs and established organisations, with search engine optimisation and technical support built in.
             </p>
@@ -32,7 +32,7 @@
                 <a href="#contact" class="btn px-6 py-3.5 text-[15px] bg-white text-[#0c0f17] shadow-lg shadow-black/20 hover:-translate-y-px hover:bg-white/90">
                     Start a project <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
-                <a href="#work" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white backdrop-blur hover:bg-white/10">
+                <a href="#work" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
                     <i class="bi bi-grid-1x2" aria-hidden="true"></i> View our work
                 </a>
             </div>
@@ -69,7 +69,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-[auto_1fr]">
+                    <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr]">
                         <aside class="hidden w-28 space-y-1 border-r border-line p-3 sm:block" aria-hidden="true">
                             <div class="mb-3 flex items-center gap-1.5">
                                 <span class="size-4 rounded bg-brand"></span>
@@ -83,7 +83,7 @@
                         </aside>
 
                         <div class="p-4 sm:p-5" aria-hidden="true">
-                            <div class="flex items-center justify-between">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <p class="text-[11px] text-subtle">Overview</p>
                                     <p class="text-sm font-semibold text-fg">Performance this quarter</p>
