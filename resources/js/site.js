@@ -244,6 +244,52 @@ function initTilt() {
     });
 }
 
+/**
+ * Project carousels: one card per view on phones, two on tablets, three on
+ * desktop; the rest scroll horizontally (swipe, trackpad or chevrons).
+ */
+function initCarousels() {
+    document.querySelectorAll("[data-carousel]").forEach((root) => {
+        const track = root.querySelector("[data-carousel-track]");
+        const prev = root.querySelector("[data-carousel-prev]");
+        const next = root.querySelector("[data-carousel-next]");
+        const current = root.querySelector("[data-carousel-current]");
+        const total = root.querySelector("[data-carousel-total]");
+        if (!track || !prev || !next) return;
+
+        const items = () => [...track.children].filter((el) => !el.hidden);
+        const step = () => {
+            const [first, second] = items();
+            if (!first) return track.clientWidth;
+            return second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
+        };
+        const update = () => {
+            const list = items();
+            const max = track.scrollWidth - track.clientWidth - 2;
+            prev.disabled = track.scrollLeft <= 2;
+            next.disabled = track.scrollLeft >= max;
+            const perView = Math.max(1, Math.round((track.clientWidth + 1) / Math.max(step(), 1)));
+            let first = Math.round(track.scrollLeft / Math.max(step(), 1)) + 1;
+            if (track.scrollLeft >= max) first = Math.max(1, list.length - perView + 1);
+            first = Math.min(Math.max(first, 1), Math.max(list.length, 1));
+            const last = Math.min(list.length, first + perView - 1);
+            if (current) current.textContent = last > first ? `${first}–${last}` : String(first);
+            if (total) total.textContent = String(list.length);
+            const controls = prev.closest(".flex.items-center.justify-between");
+            controls?.classList.toggle("invisible", track.scrollWidth <= track.clientWidth + 2);
+        };
+
+        prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+        next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+        track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+        window.addEventListener("resize", update);
+        // Re-evaluate when the project filter hides or shows items.
+        new MutationObserver(() => { track.scrollTo({ left: 0 }); update(); })
+            .observe(track, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
+        update();
+    });
+}
+
 initTheme();
 initSmoothScroll();
 
@@ -256,4 +302,5 @@ document.addEventListener("DOMContentLoaded", () => {
     initCounters();
     initSpotlight();
     initTilt();
+    initCarousels();
 });
