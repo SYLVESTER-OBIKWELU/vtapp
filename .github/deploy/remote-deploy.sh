@@ -27,6 +27,8 @@ fi
 chmod 600 storage/oauth-private.key 2>/dev/null || true
 
 echo "→ Running database migrations"
+# Record migrations whose tables already exist (databases built outside `migrate`).
+$PHP artisan migrate:baseline --force
 $PHP artisan migrate --force
 
 echo "→ Refreshing caches"
