@@ -1,93 +1,89 @@
-<!-- Portfolio Hero Section -->
-<section id="hero"
-    class="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 xl:ml-72">
-    <!-- Background Image -->
-    <div class="absolute inset-0">
-        <img src="{{asset('portfolio/img/Portfolio.jpg')}}" alt=""
-            class="absolute inset-0 w-full h-full object-cover opacity-30" data-parallax="0.3" />
-        <div class="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-slate-800/70 to-cyan-900/50"></div>
-    </div>
+@php
+    $socials = [
+        ['bi-linkedin', 'LinkedIn', 'https://www.linkedin.com/in/sylvester-obikwelu-997aa9241/'],
+        ['bi-github', 'GitHub', 'https://github.com/SYLVESTER-OBIKWELU'],
+        ['bi-twitter-x', 'X', 'https://x.com/Donvestar'],
+        ['bi-instagram', 'Instagram', 'https://www.instagram.com/iam_donvest/'],
+        ['bi-facebook', 'Facebook', 'https://web.facebook.com/DONVESTER1'],
+    ];
+@endphp
 
-    <!-- Floating Particles -->
-    <div class="particles">
-        @for ($i = 0; $i < 15; $i++) <div class="particle"
-            style="left: {{ rand(0, 100) }}%; animation-delay: {{ $i * 0.7 }}s; animation-duration: {{ rand(12, 20) }}s;">
-    </div>
-    @endfor
-    </div>
+<section id="top" class="relative isolate -mt-16 overflow-hidden bg-ink pt-16 text-white">
+    <img src="{{ asset('portfolio/img/Portfolio.jpg') }}" alt="" aria-hidden="true"
+        class="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-[0.16] mix-blend-luminosity">
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true"
+        style="background:
+            radial-gradient(50rem 34rem at 80% 40%, rgb(47 91 255 / .30), transparent 60%),
+            linear-gradient(180deg, rgb(7 11 36 / .6) 0%, rgb(7 11 36 / .88) 70%, #070b24 100%);"></div>
 
-    <!-- Glowing Orbs -->
-    <div class="absolute top-1/3 left-1/4 w-80 h-80 bg-cyan-500/20 rounded-full blur-3xl animate-pulse"></div>
-    <div class="absolute bottom-1/3 right-1/4 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl animate-pulse"
-        style="animation-delay: 1.5s;"></div>
+    <div class="container-site grid items-center gap-16 pb-24 pt-14 sm:pt-20 lg:grid-cols-12 lg:gap-12 lg:pb-32 lg:pt-24">
+        <div class="lg:col-span-7">
+            <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/80 backdrop-blur" data-reveal>
+                <span class="pulse-dot size-1.5 rounded-full bg-emerald-400"></span> Available for new engagements
+            </p>
 
-    <div class="container mx-auto px-4 lg:px-8 relative z-10 text-center">
-        <div data-scroll-reveal>
-            <!-- Badge -->
-            <div
-                class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-sm rounded-full border border-white/10 mb-8">
-                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                <span class="text-sm text-gray-300">Available for projects & collaboration</span>
-            </div>
-
-            <!-- Name -->
-            <h1 class="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-white mb-6">
-                <span class="block">Hi, I'm</span>
-                <span
-                    class="bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent gradient-animate"
-                    data-scramble>
-                    Sylvester Obikwelu
-                </span>
+            <h1 class="mt-6 text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.03em] sm:text-6xl xl:text-[4.25rem]" data-reveal style="--reveal-delay:.05s">
+                Sylvester Obikwelu
             </h1>
+            <p class="mt-4 text-xl font-medium text-[#8fa2ff] sm:text-2xl" data-reveal style="--reveal-delay:.08s">
+                Full-stack engineer &amp; founder of VTAPP
+            </p>
 
-            <!-- Typed Text -->
-            <div class="text-xl md:text-2xl lg:text-3xl text-gray-300 mb-10">
-                <span>I'm a </span>
-                <span class="typed text-cyan-400 font-semibold"
-                    data-typed-items="Full-Stack Developer,Agency Founder,Laravel Expert,Mobile App Developer,SEO Specialist,UI/UX Designer"></span>
-                <span class="typed-cursor text-cyan-400">|</span>
-            </div>
+            <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/70" style="text-wrap: pretty; --reveal-delay:.1s" data-reveal>
+                I design and build web applications, desktop software and content-managed platforms, from technical
+                architecture and interface design through to deployment, infrastructure and long-term maintenance.
+            </p>
 
-            <!-- CTA Buttons -->
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="#contact" class="btn-modern group" data-magnetic data-ripple>
-                    <span class="relative z-10 flex items-center justify-center gap-2">
-                        Hire Me
-                        <i class="bi bi-send transform group-hover:translate-x-1 transition-transform duration-300"></i>
-                    </span>
+            <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-reveal style="--reveal-delay:.15s">
+                <a href="#contact" class="btn bg-white px-6 py-3.5 text-[15px] text-[#0c0f17] shadow-lg shadow-black/20 hover:-translate-y-px hover:bg-white/90">
+                    Work with me <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
-                <a href="#portfolio" class="btn-outline-modern group" data-magnetic>
-                    <span class="flex items-center justify-center gap-2">
-                        <i class="bi bi-folder"></i>
-                        View My Work
-                    </span>
+                <a href="#work" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white backdrop-blur hover:bg-white/10">
+                    <i class="bi bi-grid-1x2" aria-hidden="true"></i> View selected work
                 </a>
             </div>
 
-            <!-- Scroll Indicator -->
-            <div class="mt-16 animate-bounce">
-                <a href="#about"
-                    class="inline-flex flex-col items-center gap-2 text-gray-400 hover:text-cyan-400 transition-colors duration-300">
-                    <span class="text-sm">Scroll Down</span>
-                    <i class="bi bi-chevron-double-down"></i>
-                </a>
+            <ul class="mt-10 flex items-center gap-2" data-reveal style="--reveal-delay:.2s">
+                @foreach ($socials as [$icon, $label, $url])
+                    <li>
+                        <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $label }}"
+                            class="flex size-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/70 transition-colors hover:border-white/40 hover:text-white">
+                            <i class="bi {{ $icon }}" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+
+        {{-- Portrait composition --}}
+        <div class="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none" data-reveal style="--reveal-delay:.12s">
+            <div class="relative" data-tilt="4">
+                <div class="overflow-hidden rounded-2xl border border-white/15 bg-white/5 p-2 backdrop-blur" style="box-shadow: 0 40px 80px -20px rgb(0 0 0 / .6)">
+                    <img src="{{ asset('portfolio/img/Portfolio_zoom.jpg') }}" alt="Portrait of Sylvester Obikwelu"
+                        class="aspect-[4/5] w-full rounded-xl object-cover object-top">
+                </div>
+
+                <div class="float-a absolute -left-6 top-10 flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-3 text-fg sm:-left-10" style="box-shadow: var(--shadow-xl)" aria-hidden="true">
+                    <span class="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent"><i class="bi bi-briefcase"></i></span>
+                    <div>
+                        <p class="text-lg font-semibold leading-none">5+ years</p>
+                        <p class="mt-1 text-[11px] text-muted">Professional experience</p>
+                    </div>
+                </div>
+
+                <div class="float-b absolute -right-4 bottom-24 flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-3 text-fg sm:-right-8" style="box-shadow: var(--shadow-xl)" aria-hidden="true">
+                    <span class="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent"><i class="bi bi-rocket-takeoff"></i></span>
+                    <div>
+                        <p class="text-lg font-semibold leading-none">50+</p>
+                        <p class="mt-1 text-[11px] text-muted">Projects delivered</p>
+                    </div>
+                </div>
+
+                <div class="float-c absolute -bottom-5 left-6 right-6 rounded-xl border border-line bg-raised px-4 py-3 text-fg" style="box-shadow: var(--shadow-xl)" aria-hidden="true">
+                    <p class="text-[11px] text-muted">Core stack</p>
+                    <p class="mt-0.5 font-mono text-xs font-medium">Laravel · Next.js · Vue.js · PostgreSQL</p>
+                </div>
             </div>
         </div>
     </div>
-
-    <!-- Wave Decoration -->
-    {{-- <div class="wave-container">
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
-            <path
-                d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z"
-                opacity=".25" class="fill-slate-800"></path>
-            <path
-                d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z"
-                opacity=".5" class="fill-slate-800"></path>
-            <path
-                d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z"
-                class="fill-slate-800"></path>
-        </svg>
-    </div> --}}
 </section>
-<!-- /Portfolio Hero Section -->
