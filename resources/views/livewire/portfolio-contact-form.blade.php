@@ -24,7 +24,7 @@
                             @foreach ([
                                 ['bi-envelope', 'Email', 'theopensly@gmail.com', 'mailto:theopensly@gmail.com'],
                                 ['bi-telephone', 'Phone', '+234 701 850 8896', 'tel:+2347018508896'],
-                                ['bi-geo-alt', 'Location', 'Awka, Anambra State, Nigeria', null],
+                                ['bi-geo-alt', 'Location', 'Awka / Abuja, Nigeria', null],
                                 ['bi-linkedin', 'LinkedIn', 'Sylvester Obikwelu', 'https://www.linkedin.com/in/sylvester-obikwelu-997aa9241/'],
                             ] as [$icon, $label, $value, $href])
                                 <li class="flex items-start gap-4">

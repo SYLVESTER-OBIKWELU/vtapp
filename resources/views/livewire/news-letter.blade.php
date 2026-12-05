@@ -57,7 +57,7 @@
                 <ul class="mt-4 space-y-3 text-sm text-white/60">
                     <li><a href="mailto:hello@vtapp.com.ng" class="hover:text-white">hello@vtapp.com.ng</a></li>
                     <li><a href="tel:+2347018508896" class="hover:text-white">+234 701 850 8896</a></li>
-                    <li>Awka, Anambra State, Nigeria</li>
+                    <li>Awka / Abuja, Nigeria</li>
                 </ul>
             </div>
         </div>

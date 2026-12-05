@@ -25,7 +25,7 @@
                             @foreach ([
                                 ['bi-envelope', 'Email', 'hello@vtapp.com.ng', 'mailto:hello@vtapp.com.ng'],
                                 ['bi-telephone', 'Phone', '+234 701 850 8896', 'tel:+2347018508896'],
-                                ['bi-geo-alt', 'Office', 'Awka, Anambra State, Nigeria', null],
+                                ['bi-geo-alt', 'Offices', 'Awka / Abuja, Nigeria', null],
                                 ['bi-clock', 'Business hours', 'Mon – Sat, 9:00 – 18:00 WAT', null],
                             ] as [$icon, $label, $value, $href])
                                 <li class="flex items-start gap-4">

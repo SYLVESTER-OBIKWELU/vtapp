@@ -15,7 +15,7 @@
         {{-- Copy --}}
         <div class="lg:col-span-6">
             <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/80 backdrop-blur" data-reveal>
-                <span class="pulse-dot size-1.5 rounded-full bg-emerald-400"></span> Digital product agency · Awka, Nigeria
+                <span class="pulse-dot size-1.5 rounded-full bg-emerald-400"></span> Digital product agency · Awka / Abuja, Nigeria
             </p>
 
             <h1 class="mt-6 text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.03em] text-white sm:text-[3.4rem] xl:text-[3.6rem]"

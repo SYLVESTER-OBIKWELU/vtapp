@@ -32,7 +32,7 @@
                 ['Mission', 'To give businesses of every size access to well-engineered, well-designed technology, and to support it for the long term.'],
                 ['Vision', 'To be the technology partner of choice for growing brands in Africa and internationally.'],
                 ['Approach', 'Technical expertise combined with commercial strategy, so that every website and application is built to rank, convert and scale.'],
-                ['Location', 'Awka, Anambra State, Nigeria. Serving clients locally and remotely.'],
+                ['Location', 'Awka and Abuja, Nigeria. Serving clients nationwide and remotely.'],
             ] as [$term, $desc])
                 <div class="grid gap-1 py-5 sm:grid-cols-3 sm:gap-4">
                     <dt class="flex items-center gap-2 text-sm font-semibold text-fg"><span class="size-1.5 rounded-full bg-accent"></span>{{ $term }}</dt>

@@ -6,7 +6,7 @@
                     class="aspect-[4/5] w-full object-cover">
                 <div class="absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl border border-white/15 bg-ink/70 px-4 py-3 text-white backdrop-blur-md">
                     <div>
-                        <p class="text-sm font-semibold">Based in Awka, Nigeria</p>
+                        <p class="text-sm font-semibold">Based in Awka / Abuja, Nigeria</p>
                         <p class="text-xs text-white/60">Working with clients locally and remotely</p>
                     </div>
                     <i class="bi bi-geo-alt text-lg text-[#8fa2ff]" aria-hidden="true"></i>
@@ -35,7 +35,7 @@
             <dl class="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2" data-reveal style="--reveal-delay:.08s">
                 @foreach ([
                     ['bi-person', 'Name', 'Sylvester Obikwelu', null],
-                    ['bi-geo-alt', 'Location', 'Awka, Nigeria', null],
+                    ['bi-geo-alt', 'Location', 'Awka / Abuja, Nigeria', null],
                     ['bi-envelope', 'Email', 'theopensly@gmail.com', 'mailto:theopensly@gmail.com'],
                     ['bi-circle-fill', 'Availability', 'Open to new engagements', null],
                 ] as [$icon, $label, $value, $href])
