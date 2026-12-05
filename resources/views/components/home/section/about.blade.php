@@ -19,7 +19,7 @@
                 <img decoding="async" src="{{ asset('portfolio/img/Portfolio_zoom.jpg') }}" alt="Sylvester Obikwelu" class="size-14 rounded-lg object-cover">
                 <div>
                     <p class="text-sm font-semibold text-fg">Sylvester Obikwelu</p>
-                    <p class="text-sm text-muted">Founder &amp; Lead Engineer</p>
+                    <p class="text-sm text-muted">Founder &amp; Lead System Architect</p>
                 </div>
                 <span class="ml-auto flex size-9 items-center justify-center rounded-full border border-line text-fg transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white sm:ml-6">
                     <i class="bi bi-arrow-up-right" aria-hidden="true"></i>

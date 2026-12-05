@@ -1,25 +1,25 @@
 @php
     $experience = [
         [
-            'title' => 'Founder & Lead Engineer',
+            'title' => 'Founder & Lead System Architect',
             'org' => 'VTAPP Digital Agency',
             'period' => '2022 – Present',
-            'desc' => 'Founded and lead a digital agency delivering web development, desktop and mobile applications, SEO, CMS solutions and managed maintenance. Responsible for client engagement, technical architecture and end-to-end delivery.',
-            'tags' => ['Laravel', 'Next.js', 'Vue.js', 'Livewire', 'PostgreSQL'],
+            'desc' => 'Lead the architecture and delivery of every VTAPP engagement, from AI-assisted trading and fintech platforms to sports, e-commerce and content systems. Own system design, technical direction, code quality and infrastructure, and act as project lead and system architect for client platforms.',
+            'tags' => ['System architecture', 'Laravel', 'React / Next.js', 'NativePHP', 'Infrastructure'],
         ],
         [
-            'title' => 'Full-Stack Developer',
+            'title' => 'Frontend Lead',
+            'org' => 'NetApps Technologies',
+            'period' => 'Current',
+            'desc' => 'Manage all of NetApps\' frontend applications: the netapps.ng fintech platform, the NetappsPAY merchant payment gateway and the KYC Insight verification and compliance dashboard, built with Next.js and React.',
+            'tags' => ['Next.js', 'React', 'Fintech', 'Payments', 'KYC / AML'],
+        ],
+        [
+            'title' => 'Senior Full-Stack Developer',
             'org' => 'Freelance & Contract',
-            'period' => '2020 – 2022',
-            'desc' => 'Delivered more than 30 web and application projects for clients in Nigeria and internationally, specialising in Laravel back ends and React and Vue.js front ends.',
-            'tags' => ['PHP', 'Laravel', 'React', 'Vue.js'],
-        ],
-        [
-            'title' => 'Junior Developer & Designer',
-            'org' => 'Independent & Community Projects',
-            'period' => '2019 – 2020',
-            'desc' => 'Built a foundation in web engineering through independent study, open-source contributions and community technology projects, focusing on HTML/CSS, JavaScript, PHP and WordPress.',
-            'tags' => ['HTML/CSS', 'JavaScript', 'PHP', 'WordPress'],
+            'period' => '2021 – 2022',
+            'desc' => 'Delivered more than 30 web and application projects for clients in Nigeria and internationally, owning projects end to end: architecture, Laravel back ends, React and Vue.js front ends, deployment and support.',
+            'tags' => ['PHP', 'Laravel', 'React', 'Vue.js', 'MySQL'],
         ],
     ];
 
@@ -28,19 +28,13 @@
             'title' => 'B.Sc. Computer Science',
             'org' => 'Nnamdi Azikiwe University, Awka',
             'period' => '2017 – 2022',
-            'desc' => 'Coursework in software engineering, algorithms, data structures and web technologies, with several applied academic and personal projects.',
+            'desc' => 'Software engineering, algorithms, data structures and web technologies, with several applied academic and personal projects.',
         ],
         [
-            'title' => 'Full-Stack Web Development',
-            'org' => 'Independent study & online programmes',
-            'period' => '2019 – 2021',
-            'desc' => 'Structured self-directed training in modern web engineering, covering PHP, Laravel, JavaScript, React and Vue.js.',
-        ],
-        [
-            'title' => 'Mobile Application Development',
-            'org' => 'Flutter & React Native courses',
-            'period' => '2021 – 2022',
-            'desc' => 'Specialist training in cross-platform application development, covering state management, API integration and release management.',
+            'title' => 'Continuous Professional Development',
+            'org' => 'Self-directed engineering practice',
+            'period' => 'Ongoing',
+            'desc' => 'Ongoing specialisation in system architecture, Laravel and the PHP ecosystem, modern React and Next.js, NativePHP for desktop and mobile, AI integration and infrastructure engineering.',
         ],
     ];
 @endphp

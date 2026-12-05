@@ -3,9 +3,9 @@
         ['icon' => 'bi-code-square', 'title' => 'Web application development',
          'desc' => 'Custom platforms, portals and SaaS products built with Laravel, Next.js, Vue.js and Livewire.',
          'items' => ['Custom web applications', 'E-commerce solutions', 'API design & integration']],
-        ['icon' => 'bi-pc-display', 'title' => 'Desktop applications',
-         'desc' => 'Cross-platform desktop software with NativePHP and Electron, sharing logic with your web platform.',
-         'items' => ['Windows, macOS & Linux', 'Offline-capable apps', 'Auto-update pipelines']],
+        ['icon' => 'bi-phone', 'title' => 'Mobile & desktop apps',
+         'desc' => 'Native iOS, Android and desktop apps built with NativePHP, sharing logic with your Laravel platform.',
+         'items' => ['iOS & Android with NativePHP', 'Windows, macOS & Linux', 'Offline-capable, auto-updating']],
         ['icon' => 'bi-layout-text-window', 'title' => 'CMS & WordPress',
          'desc' => 'Custom themes, plugins and headless or bespoke CMS builds, including migration and optimisation.',
          'items' => ['Custom themes & plugins', 'Content migration', 'Editorial workflows']],
@@ -15,9 +15,9 @@
         ['icon' => 'bi-search', 'title' => 'SEO & performance',
          'desc' => 'Technical SEO, Core Web Vitals optimisation and structured data to improve visibility and speed.',
          'items' => ['Technical SEO audits', 'Page speed optimisation', 'Monthly reporting']],
-        ['icon' => 'bi-diagram-3', 'title' => 'Infrastructure & maintenance',
-         'desc' => 'Hosting, deployment and monitoring, with security updates, backups and defined response times.',
-         'items' => ['Deployment & hosting', 'Monitoring & backups', 'Security updates']],
+        ['icon' => 'bi-diagram-3', 'title' => 'System architecture & infrastructure',
+         'desc' => 'Architecture for complex platforms, technical leadership, and the hosting, deployment and monitoring to run them.',
+         'items' => ['System & API design', 'Deployment & monitoring', 'Security & maintenance']],
     ];
 @endphp
 

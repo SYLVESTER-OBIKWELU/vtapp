@@ -49,7 +49,7 @@
                 <span class="icon-tile"><i class="bi bi-phone" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Mobile app development</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
-                    Cross-platform iOS and Android apps in Flutter and React Native, from MVP to store release.
+                    Native iOS and Android apps built with NativePHP, from MVP to App Store and Google Play release.
                 </p>
                 <div class="mt-6 flex items-end justify-center gap-3" aria-hidden="true">
                     <div class="h-24 w-14 rounded-xl border border-line-strong bg-surface p-1.5">
