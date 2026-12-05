@@ -35,7 +35,9 @@
                 <ul class="mt-4 space-y-3 text-sm">
                     <li><a href="#about" class="text-white/60 hover:text-white">About</a></li>
                     <li><a href="#process" class="text-white/60 hover:text-white">Process</a></li>
-                    <li><a href="#work" class="text-white/60 hover:text-white">Work</a></li>
+                    @if ($hasHomepageWork ?? false)
+                        <li><a href="#work" class="text-white/60 hover:text-white">Work</a></li>
+                    @endif
                     <li><a href="#faq" class="text-white/60 hover:text-white">FAQ</a></li>
                     <li><a href="{{ route('portfolio') }}" class="text-white/60 hover:text-white">Founder</a></li>
                 </ul>

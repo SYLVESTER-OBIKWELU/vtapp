@@ -7,30 +7,18 @@
         $projects = collect();
     }
 
-    // Shown only until projects are added in the admin panel.
-    $fallbackProjects = [
-        ['title' => 'E-commerce platform', 'category' => 'Web',
-         'short_description' => 'Online store with inventory management, payment processing and sales reporting.',
-         'tags' => ['Laravel', 'Vue.js', 'Stripe']],
-        ['title' => 'Mobile banking app', 'category' => 'Mobile',
-         'short_description' => 'Mobile banking client with biometric sign-in, real-time transactions and budgeting tools.',
-         'tags' => ['React Native', 'Node.js', 'MongoDB']],
-        ['title' => 'SaaS analytics dashboard', 'category' => 'Web',
-         'short_description' => 'Reporting dashboard with real-time data visualisation and configurable exports.',
-         'tags' => ['React', 'TypeScript', 'Tailwind CSS']],
-    ];
 
-    $items = $projects->isNotEmpty()
-        ? $projects->map(fn ($p) => [
+    $items = $projects->map(fn ($p) => [
             'title' => $p->title,
             'category' => $p->category,
             'short_description' => $p->short_description,
             'tags' => $p->technologies ?? [],
-            'image' => $p->featured_image ? asset('storage/' . $p->featured_image) : null,
+            'image' => $p->featured_image_url,
             'link' => $p->live_url,
-        ])
-        : collect($fallbackProjects);
+        ]);
 @endphp
+
+@if ($items->isNotEmpty())
 
 <section id="work" class="section relative">
     <div class="container-site">
@@ -40,7 +28,7 @@
                 <h2 class="h-section">Recent projects.</h2>
                 <p class="lead">A selection of websites, applications and platforms we have designed and delivered.</p>
             </div>
-            <a href="{{ route('portfolio') }}#work" class="btn btn-secondary self-start md:self-auto" data-reveal>
+            <a href="{{ route('portfolio') }}{{ $hasPortfolioWork ? '#work' : '' }}" class="btn btn-secondary self-start md:self-auto" data-reveal>
                 Full portfolio <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
         </div>
@@ -104,3 +92,4 @@
         </div>
     </div>
 </section>
+@endif
