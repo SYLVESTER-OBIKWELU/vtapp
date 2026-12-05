@@ -86,7 +86,8 @@ The deploy path for step 5 is then `/home/u123456789/domains/vtapp.com.ng/app`.
 | `HOSTINGER_SSH_PORT` | `65002` |
 | `HOSTINGER_SSH_USER` | `u123456789` |
 | `HOSTINGER_SSH_KEY` | Full contents of the private key file `vtapp_deploy` |
-| `HOSTINGER_DEPLOY_PATH` | Absolute path of the app on the server (step 4) |
+| `HOSTINGER_DEPLOY_PATH` | Absolute path of the Laravel app (the folder with `artisan`), e.g. `/home/u145003857/domains/vtapp.com.ng/website` |
+| `HOSTINGER_PUBLIC_PATH` | Only if `public_html` is a *copy* of `public/` (current setup): e.g. `/home/u145003857/domains/vtapp.com.ng/public_html`. Public files are synced there on each deploy; its `index.php` is left untouched. |
 
 Optional **variable** `HOSTINGER_PHP_BIN`: this app needs PHP 8.3+. If `php -v` over SSH shows an
 older version, set it to the matching binary, e.g. `/opt/alt/php83/usr/bin/php`.
