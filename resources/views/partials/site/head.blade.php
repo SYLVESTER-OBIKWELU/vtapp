@@ -2,12 +2,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="light dark" />
 
-{{-- Apply the saved theme before first paint to avoid a flash. Light is the default. --}}
+{{-- Apply the saved theme before first paint to avoid a flash. Follows the system setting by default. --}}
 <script>
     (function () {
         document.documentElement.classList.add('js');
         try {
-            var t = localStorage.getItem('vtapp-theme') || 'light';
+            var t = localStorage.getItem('vtapp-theme') || 'system';
             var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
             if (dark) document.documentElement.classList.add('dark');
         } catch (e) {}

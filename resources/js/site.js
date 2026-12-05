@@ -8,7 +8,7 @@ const media = window.matchMedia("(prefers-color-scheme: dark)");
 
 function storedTheme() {
     const value = localStorage.getItem(STORAGE_KEY);
-    return value === "dark" || value === "system" ? value : "light";
+    return value === "light" || value === "dark" ? value : "system";
 }
 
 function applyTheme(theme) {
