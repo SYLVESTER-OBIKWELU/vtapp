@@ -246,8 +246,12 @@ function initTilt() {
 
 /**
  * Project carousels: one card per view on phones, two on tablets, three on
- * desktop; the rest scroll horizontally (swipe, trackpad or chevrons).
+ * desktop. When there are more projects than fit, the row loops endlessly:
+ * copies of the cards sit on both sides and the track silently jumps back to
+ * the real cards, so chevrons, swipes and auto-advance never hit an end.
  */
+const CAROUSEL_AUTOPLAY_MS = 5000;
+
 function initCarousels() {
     document.querySelectorAll("[data-carousel]").forEach((root) => {
         const track = root.querySelector("[data-carousel-track]");
@@ -255,38 +259,124 @@ function initCarousels() {
         const next = root.querySelector("[data-carousel-next]");
         const current = root.querySelector("[data-carousel-current]");
         const total = root.querySelector("[data-carousel-total]");
+        const controls = prev?.closest(".flex.items-center.justify-between");
         if (!track || !prev || !next) return;
 
-        const items = () => [...track.children].filter((el) => !el.hidden);
+        const originals = [...track.children];
+        let looping = false;
+        let count = 0;
+
+        const visible = () => originals.filter((el) => !el.hidden);
         const step = () => {
-            const [first, second] = items();
-            if (!first) return track.clientWidth;
-            return second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
+            const [a, b] = [...track.children].filter((el) => !el.hidden);
+            if (!a) return track.clientWidth;
+            return b ? b.offsetLeft - a.offsetLeft : a.offsetWidth;
         };
-        const update = () => {
-            const list = items();
-            const max = track.scrollWidth - track.clientWidth - 2;
-            prev.disabled = track.scrollLeft <= 2;
-            next.disabled = track.scrollLeft >= max;
-            const perView = Math.max(1, Math.round((track.clientWidth + 1) / Math.max(step(), 1)));
-            let first = Math.round(track.scrollLeft / Math.max(step(), 1)) + 1;
-            if (track.scrollLeft >= max) first = Math.max(1, list.length - perView + 1);
-            first = Math.min(Math.max(first, 1), Math.max(list.length, 1));
-            const last = Math.min(list.length, first + perView - 1);
-            if (current) current.textContent = last > first ? `${first}–${last}` : String(first);
-            if (total) total.textContent = String(list.length);
-            const controls = prev.closest(".flex.items-center.justify-between");
-            controls?.classList.toggle("invisible", track.scrollWidth <= track.clientWidth + 2);
+        const setWidth = () => count * step();
+        const jumpTo = (left) => {
+            track.style.scrollBehavior = "auto";
+            track.style.scrollSnapType = "none";
+            track.scrollLeft = left;
+            requestAnimationFrame(() => {
+                track.style.scrollSnapType = "";
+                track.style.scrollBehavior = "";
+            });
         };
 
-        prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
-        next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
-        track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
-        window.addEventListener("resize", update);
-        // Re-evaluate when the project filter hides or shows items.
-        new MutationObserver(() => { track.scrollTo({ left: 0 }); update(); })
-            .observe(track, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
-        update();
+        const makeClone = (el) => {
+            const c = el.cloneNode(true);
+            c.dataset.clone = "";
+            c.removeAttribute("data-reveal");
+            c.removeAttribute("style");
+            c.setAttribute("aria-hidden", "true");
+            c.inert = true;
+            c.querySelectorAll("a, button").forEach((n) => n.setAttribute("tabindex", "-1"));
+            return c;
+        };
+
+        const build = () => {
+            track.querySelectorAll("[data-clone]").forEach((c) => c.remove());
+            const list = visible();
+            count = list.length;
+            looping = count > 1 && track.scrollWidth > track.clientWidth + 2;
+            controls?.classList.toggle("invisible", !looping);
+            if (!looping) {
+                jumpTo(0);
+                update();
+                return;
+            }
+            const before = document.createDocumentFragment();
+            const after = document.createDocumentFragment();
+            list.forEach((el) => { before.appendChild(makeClone(el)); after.appendChild(makeClone(el)); });
+            track.insertBefore(before, track.firstChild);
+            track.appendChild(after);
+            jumpTo(setWidth());
+            update();
+        };
+
+        // Keep the position inside the middle (real) set of cards.
+        const recentre = () => {
+            if (!looping) return;
+            const w = setWidth();
+            const half = step() / 2;
+            if (track.scrollLeft < w - half) jumpTo(track.scrollLeft + w);
+            else if (track.scrollLeft >= 2 * w - half) jumpTo(track.scrollLeft - w);
+        };
+
+        const update = () => {
+            if (total) total.textContent = String(count || visible().length);
+            if (!current) return;
+            if (!looping) { current.textContent = String(Math.min(1, count)); return; }
+            const index = Math.round(track.scrollLeft / Math.max(step(), 1));
+            current.textContent = String((((index % count) + count) % count) + 1);
+        };
+
+        let settleTimer;
+        track.addEventListener("scroll", () => {
+            requestAnimationFrame(update);
+            clearTimeout(settleTimer);
+            settleTimer = setTimeout(recentre, 140);
+        }, { passive: true });
+
+        const go = (dir) => {
+            recentre();
+            track.scrollBy({ left: dir * step(), behavior: reduceMotion ? "auto" : "smooth" });
+        };
+        prev.addEventListener("click", () => { go(-1); pauseFor(8000); });
+        next.addEventListener("click", () => { go(1); pauseFor(8000); });
+
+        // Auto-advance: pauses on hover, touch, keyboard focus, when off-screen
+        // or when the tab is hidden; disabled for reduced-motion users.
+        let paused = false;
+        let pausedUntil = 0;
+        let inView = false;
+        const pauseFor = (ms) => { pausedUntil = Date.now() + ms; };
+        root.addEventListener("pointerenter", () => { paused = true; });
+        root.addEventListener("pointerleave", () => { paused = false; });
+        root.addEventListener("focusin", () => { paused = true; });
+        root.addEventListener("focusout", () => { paused = false; });
+        track.addEventListener("touchstart", () => pauseFor(8000), { passive: true });
+        track.addEventListener("wheel", () => pauseFor(8000), { passive: true });
+        if ("IntersectionObserver" in window) {
+            new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.3 }).observe(root);
+        }
+        if (!reduceMotion) {
+            setInterval(() => {
+                if (looping && inView && !paused && Date.now() > pausedUntil && !document.hidden) go(1);
+            }, CAROUSEL_AUTOPLAY_MS);
+        }
+
+        // Rebuild when the project filter shows or hides cards, or the layout changes.
+        let rebuildFrame;
+        const scheduleBuild = () => { cancelAnimationFrame(rebuildFrame); rebuildFrame = requestAnimationFrame(build); };
+        const mo = new MutationObserver(scheduleBuild);
+        originals.forEach((el) => mo.observe(el, { attributes: true, attributeFilter: ["hidden"] }));
+        let lastWidth = window.innerWidth;
+        window.addEventListener("resize", () => {
+            if (window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; scheduleBuild(); }
+        });
+
+        build();
     });
 }
 
@@ -298,9 +388,9 @@ document.addEventListener("DOMContentLoaded", () => {
     initHeader();
     initMobileNav();
     initProjectFilter();
+    initCarousels();
     initReveal();
     initCounters();
     initSpotlight();
     initTilt();
-    initCarousels();
 });
