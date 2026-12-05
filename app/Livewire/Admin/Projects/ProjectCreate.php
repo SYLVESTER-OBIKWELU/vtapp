@@ -34,7 +34,7 @@ class ProjectCreate extends Component
         'slug' => 'nullable|unique:projects,slug|max:255',
         'short_description' => 'nullable|max:500',
         'full_description' => 'nullable',
-        'category' => 'required|in:web,mobile,design,other',
+        'category' => 'required|in:web,mobile,cross-platform,design,other',
         'technologies' => 'nullable',
         'live_url' => 'nullable|url|max:255',
         'github_url' => 'nullable|url|max:255',
@@ -135,6 +135,7 @@ class ProjectCreate extends Component
         $categories = [
             'web' => 'Web Apps',
             'mobile' => 'Mobile',
+            'cross-platform' => 'Cross-platform',
             'design' => 'Design',
             'other' => 'Other',
         ];

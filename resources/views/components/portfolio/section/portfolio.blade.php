@@ -65,7 +65,7 @@
                             @else
                                 <div class="flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-surface to-bg">
                                     <span class="flex size-12 items-center justify-center rounded-xl border border-line bg-raised text-xl text-accent" style="box-shadow: var(--shadow-lg)">
-                                        <i class="bi {{ match (strtolower($project['category'] ?? '')) { 'mobile' => 'bi-phone', 'design' => 'bi-bezier2', default => 'bi-window' } }}" aria-hidden="true"></i>
+                                        <i class="bi {{ match (strtolower($project['category'] ?? '')) { 'mobile' => 'bi-phone', 'cross-platform' => 'bi-laptop', 'design' => 'bi-bezier2', default => 'bi-window' } }}" aria-hidden="true"></i>
                                     </span>
                                     <span class="text-sm font-medium text-muted">{{ $project['title'] }}</span>
                                 </div>
@@ -74,7 +74,7 @@
                     </div>
 
                     <div class="flex flex-1 flex-col border-t border-line p-6">
-                        <p class="text-xs font-medium uppercase tracking-[0.12em] text-accent">{{ $project['category'] }}</p>
+                        <x-site.platform-icons :category="$project['category'] ?? null" />
                         <h3 class="mt-2 text-lg font-semibold text-fg">{{ $project['title'] }}</h3>
                         <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{{ $project['short_description'] }}</p>
                         @if (!empty($project['tags']))
