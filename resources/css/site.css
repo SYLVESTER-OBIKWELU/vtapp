@@ -14,6 +14,7 @@
 @source '../views/livewire/contact-form.blade.php';
 @source '../views/livewire/news-letter.blade.php';
 @source '../views/livewire/portfolio-contact-form.blade.php';
+@source '../views/mcp';
 @source './site.js';
 
 @custom-variant dark (&:where(.dark, .dark *));

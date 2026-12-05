@@ -19,6 +19,13 @@ echo "→ Updating code"
 git fetch --prune origin "$BRANCH"
 git reset --hard "origin/$BRANCH"
 
+# OAuth signing keys for the MCP server (generated once, kept out of git).
+if [ ! -f storage/oauth-private.key ]; then
+    echo "→ Generating Passport keys"
+    $PHP artisan passport:keys --no-interaction
+fi
+chmod 600 storage/oauth-private.key 2>/dev/null || true
+
 echo "→ Running database migrations"
 $PHP artisan migrate --force
 
