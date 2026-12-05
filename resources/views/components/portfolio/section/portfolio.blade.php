@@ -65,7 +65,7 @@
                             @else
                                 <div class="flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-surface to-bg">
                                     <span class="flex size-12 items-center justify-center rounded-xl border border-line bg-raised text-xl text-accent" style="box-shadow: var(--shadow-lg)">
-                                        <i class="bi {{ match (strtolower($project['category'] ?? '')) { 'mobile' => 'bi-phone', 'cross-platform' => 'bi-laptop', 'design' => 'bi-bezier2', default => 'bi-window' } }}" aria-hidden="true"></i>
+                                        <i class="bi {{ match (strtolower($project['category'] ?? '')) { 'mobile' => 'bi-phone', 'cross-platform' => 'bi-laptop', 'open-source' => 'bi-github', 'design' => 'bi-bezier2', default => 'bi-window' } }}" aria-hidden="true"></i>
                                     </span>
                                     <span class="text-sm font-medium text-muted">{{ $project['title'] }}</span>
                                 </div>

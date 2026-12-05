@@ -42,7 +42,7 @@ class ProjectEdit extends Component
             'slug' => 'nullable|unique:projects,slug,' . $this->project->id . '|max:255',
             'short_description' => 'nullable|max:500',
             'full_description' => 'nullable',
-            'category' => 'required|in:web,mobile,cross-platform,design,other',
+            'category' => 'required|in:web,mobile,cross-platform,open-source,design,other',
             'technologies' => 'nullable',
             'live_url' => 'nullable|url|max:255',
             'github_url' => 'nullable|url|max:255',
@@ -202,6 +202,7 @@ class ProjectEdit extends Component
             'web' => 'Web Apps',
             'mobile' => 'Mobile',
             'cross-platform' => 'Cross-platform',
+            'open-source' => 'Open source',
             'design' => 'Design',
             'other' => 'Other',
         ];
