@@ -26,12 +26,13 @@
                 Sylvester Obikwelu
             </h1>
             <p class="mt-4 text-xl font-medium text-[#8fa2ff] sm:text-2xl" data-reveal style="--reveal-delay:.08s">
-                Full-stack engineer &amp; founder of VTAPP
+                Senior full-stack engineer &amp; system architect
             </p>
 
             <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/70" style="text-wrap: pretty; --reveal-delay:.1s" data-reveal>
-                I design and build web applications, desktop software and content-managed platforms, from technical
-                architecture and interface design through to deployment, infrastructure and long-term maintenance.
+                Five years of designing and shipping production systems: web platforms, mobile and desktop apps built
+                with NativePHP, and AI-powered products. Founder of VTAPP, leading architecture from first design to
+                deployment, infrastructure and long-term maintenance.
             </p>
 
             <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-reveal style="--reveal-delay:.15s">
@@ -87,7 +88,7 @@
 
                 <div class="float-c absolute -bottom-5 left-6 right-6 rounded-xl border border-line bg-raised px-4 py-3 text-fg" style="box-shadow: var(--shadow-xl)" aria-hidden="true">
                     <p class="text-[11px] text-muted">Core stack</p>
-                    <p class="mt-0.5 font-mono text-xs font-medium">Laravel · Next.js · Vue.js · PostgreSQL</p>
+                    <p class="mt-0.5 font-mono text-xs font-medium">Laravel · Next.js · NativePHP · PostgreSQL</p>
                 </div>
             </div>
         </div>

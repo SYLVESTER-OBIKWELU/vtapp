@@ -20,14 +20,15 @@
                 <h2 class="h-section">Engineering digital products that create measurable business value.</h2>
                 <div class="mt-6 space-y-4 text-base leading-relaxed text-muted">
                     <p>
-                        I am a full-stack engineer and the founder of VTAPP, a digital agency delivering web development,
-                        desktop and mobile applications, search engine optimisation and CMS solutions. My work turns
-                        business requirements into reliable, maintainable software.
+                        I am an experienced full-stack engineer and system architect with five years of professional
+                        experience, and the founder of VTAPP. I design the architecture of complex products and lead
+                        them through delivery: fintech and payment platforms, AI-assisted trading systems, sports and
+                        e-commerce platforms, and content-managed websites.
                     </p>
                     <p>
-                        I work across the full delivery lifecycle: technical architecture, UI/UX design, front-end and
-                        back-end engineering, infrastructure and deployment, and ongoing maintenance. My primary stack is
-                        PHP and Laravel with React, Next.js, Vue.js and Livewire, backed by PostgreSQL.
+                        I work across the full lifecycle: system design, UI/UX, front-end and back-end engineering,
+                        infrastructure and long-term maintenance. My primary stack is PHP and Laravel with React,
+                        Next.js, Vue.js and Livewire on PostgreSQL, and I build mobile and desktop apps with NativePHP.
                     </p>
                 </div>
             </div>

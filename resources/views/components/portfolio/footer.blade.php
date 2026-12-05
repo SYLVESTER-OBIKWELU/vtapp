@@ -5,7 +5,7 @@
                 <img decoding="async" src="{{ asset('portfolio/img/Portfolio_zoom.jpg') }}" alt="" class="size-12 rounded-full object-cover ring-2 ring-white/15">
                 <div>
                     <p class="text-lg font-semibold">Sylvester Obikwelu</p>
-                    <p class="text-sm text-white/60">Full-stack engineer · Founder, <a href="{{ route('home') }}" class="underline-offset-4 hover:text-white hover:underline">VTAPP</a></p>
+                    <p class="text-sm text-white/60">Full-stack engineer &amp; system architect · Founder, <a href="{{ route('home') }}" class="underline-offset-4 hover:text-white hover:underline">VTAPP</a></p>
                 </div>
             </div>
             <ul class="flex items-center gap-2">
