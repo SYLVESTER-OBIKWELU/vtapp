@@ -74,7 +74,7 @@
                     </div>
 
                     <div class="flex flex-1 flex-col border-t border-line p-6">
-                        <x-site.platform-icons :category="$project['category'] ?? null" />
+                        <x-site.platform-icons :category="$project['category'] ?? null" :tags="$project['tags'] ?? []" />
                         <h3 class="mt-2 text-lg font-semibold text-fg">{{ $project['title'] }}</h3>
                         <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{{ $project['short_description'] }}</p>
                         @if (!empty($project['tags']))
