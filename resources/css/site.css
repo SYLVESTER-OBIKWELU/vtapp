@@ -253,6 +253,15 @@
     }
 }
 
+/* ---------- Horizontal carousel (mobile) ---------- */
+.carousel-track {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
 /* ---------- Mobile navigation ---------- */
 /* Lock only <html>: hiding body overflow too would make <body> the sticky
    header's scroll container and push the header off-screen. */

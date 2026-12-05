@@ -42,13 +42,15 @@
             @endif
         </div>
 
-        <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-10 md:mt-12" data-carousel>
+        <x-site.carousel-controls label="projects" class="mb-3" />
+        <div class="carousel-track -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-6 pt-2 scroll-px-5 sm:-mx-8 sm:px-8 sm:scroll-px-8 md:gap-6" data-carousel-track>
             @foreach ($items as $index => $project)
                 @php
                     $link = $project['link'] ?? null;
                     $github = $project['github'] ?? null;
                 @endphp
-                <article class="card spotlight lift group flex flex-col overflow-hidden" data-category="{{ $project['category'] }}"
+                <article class="w-[85%] shrink-0 snap-start sm:w-[62%] md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] card spotlight lift group flex flex-col overflow-hidden" data-category="{{ $project['category'] }}"
                     data-reveal style="--reveal-delay: {{ ($index % 3) * 0.08 }}s">
                     <div class="m-2 mb-0 overflow-hidden rounded-t-lg border border-b-0 border-line bg-surface">
                         <div class="flex items-center gap-1.5 border-b border-line px-3 py-2" aria-hidden="true">
@@ -93,6 +95,7 @@
                     </div>
                 </article>
             @endforeach
+        </div>
         </div>
     </div>
 </section>
