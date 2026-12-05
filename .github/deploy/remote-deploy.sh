@@ -12,7 +12,24 @@ PHP="${3:-php}"
 PUBLIC_PATH="${4:-}"
 
 cd "$DEPLOY_PATH"
-echo "→ Deploying '$BRANCH' to $DEPLOY_PATH with $($PHP -r 'echo PHP_VERSION;')"
+
+# The app needs PHP 8.3+. Hostinger's default CLI `php` can be older than the
+# version the website runs, so fall back to the newest installed binary.
+php_ok() { "$1" -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);' >/dev/null 2>&1; }
+if ! php_ok "$PHP"; then
+    for candidate in         /opt/alt/php85/usr/bin/php /opt/alt/php84/usr/bin/php /opt/alt/php83/usr/bin/php         /usr/bin/php85 /usr/bin/php8.5 /usr/bin/php84 /usr/bin/php8.4 /usr/bin/php83 /usr/bin/php8.3         "$(command -v php85 2>/dev/null)" "$(command -v php84 2>/dev/null)" "$(command -v php83 2>/dev/null)"; do
+        if [ -n "$candidate" ] && [ -x "$candidate" ] && php_ok "$candidate"; then
+            PHP="$candidate"
+            break
+        fi
+    done
+fi
+if ! php_ok "$PHP"; then
+    echo "✗ No PHP 8.3+ binary found. Set the HOSTINGER_PHP_BIN variable to one (e.g. /opt/alt/php85/usr/bin/php)." >&2
+    exit 1
+fi
+
+echo "→ Deploying '$BRANCH' to $DEPLOY_PATH with $PHP ($($PHP -r 'echo PHP_VERSION;'))"
 
 # Always bring the site back up, even if a step fails.
 trap '$PHP artisan up >/dev/null 2>&1 || true' EXIT
@@ -20,8 +37,10 @@ trap '$PHP artisan up >/dev/null 2>&1 || true' EXIT
 $PHP artisan down --retry=15 || true
 
 echo "→ Updating code"
+# Reset to exactly what was fetched (works even when the clone has no
+# origin/<branch> tracking ref, as with Hostinger Git deployments).
 git fetch --prune origin "$BRANCH"
-git reset --hard "origin/$BRANCH"
+git reset --hard FETCH_HEAD
 
 # vendor/ is committed but bootstrap/cache is not: rebuild the package manifest
 # so newly added packages (service providers, routes) are registered.
