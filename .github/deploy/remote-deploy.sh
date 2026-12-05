@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Runs ON the Hostinger server (piped over SSH by .github/workflows/deploy.yml).
-# Usage: bash -s -- <deploy_path> <branch> <php_bin>
+# Usage: bash -s -- <deploy_path> <branch> <php_bin> [public_path]
+#   deploy_path  the Laravel app (contains artisan), e.g. ~/domains/vtapp.com.ng/website
+#   public_path  optional web root that holds a COPY of public/ (e.g. ~/domains/vtapp.com.ng/public_html);
+#                public files are synced into it on every deploy, keeping its own index.php.
 set -euo pipefail
 
 DEPLOY_PATH="${1:?deploy path required}"
 BRANCH="${2:-master}"
 PHP="${3:-php}"
+PUBLIC_PATH="${4:-}"
 
 cd "$DEPLOY_PATH"
 echo "→ Deploying '$BRANCH' to $DEPLOY_PATH with $($PHP -r 'echo PHP_VERSION;')"
@@ -40,6 +44,16 @@ echo "→ Refreshing caches"
 $PHP artisan optimize:clear
 $PHP artisan optimize
 $PHP artisan storage:link >/dev/null 2>&1 || true
+
+if [ -n "$PUBLIC_PATH" ]; then
+    echo "→ Syncing public/ to $PUBLIC_PATH (keeping its index.php)"
+    if command -v rsync >/dev/null 2>&1; then
+        rsync -a --exclude 'index.php' --exclude 'storage' public/ "$PUBLIC_PATH/"
+    else
+        (cd public && find . -path ./storage -prune -o -type f ! -name index.php -print | while read -r f; do
+            mkdir -p "$PUBLIC_PATH/$(dirname "$f")" && cp -p "$f" "$PUBLIC_PATH/$f"; done)
+    fi
+fi
 
 $PHP artisan up
 echo "✓ Deployed $(git rev-parse --short HEAD): $(git log -1 --pretty=%s)"

@@ -42,10 +42,11 @@ jobs:
           SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
           DEPLOY_PATH: ${{ secrets.HOSTINGER_DEPLOY_PATH }}
           PHP_BIN: ${{ vars.HOSTINGER_PHP_BIN || 'php' }}
+          PUBLIC_PATH: ${{ secrets.HOSTINGER_PUBLIC_PATH }}
         run: |
           ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-65002}" -o BatchMode=yes \
             "$SSH_USER@$SSH_HOST" \
-            "bash -s -- '$DEPLOY_PATH' master '$PHP_BIN'" < .github/deploy/remote-deploy.sh
+            "bash -s -- '$DEPLOY_PATH' master '$PHP_BIN' '$PUBLIC_PATH'" < .github/deploy/remote-deploy.sh
 
       - name: Check the live site responds
         run: |
