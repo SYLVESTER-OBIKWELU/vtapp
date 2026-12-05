@@ -2,7 +2,7 @@
     use App\Models\Project;
 
     try {
-        $projects = Project::homepage()->active()->ordered()->take(6)->get();
+        $projects = Project::homepage()->active()->ordered()->take(12)->get();
     } catch (\Exception $e) {
         $projects = collect();
     }
