@@ -69,9 +69,7 @@
                     </div>
 
                     <div class="flex flex-1 flex-col border-t border-line p-6">
-                        @if (!empty($project['category']))
-                            <p class="text-xs font-medium uppercase tracking-[0.12em] text-accent">{{ $project['category'] }}</p>
-                        @endif
+                        <x-site.platform-icons :category="$project['category'] ?? null" />
                         <h3 class="mt-2 text-lg font-semibold text-fg">
                             @if ($link && $link !== '#')
                                 <a href="{{ $link }}" target="_blank" rel="noopener" class="after:absolute after:inset-0">{{ $project['title'] }}</a>
