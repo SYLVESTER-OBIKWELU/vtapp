@@ -19,6 +19,11 @@ echo "→ Updating code"
 git fetch --prune origin "$BRANCH"
 git reset --hard "origin/$BRANCH"
 
+# vendor/ is committed but bootstrap/cache is not: rebuild the package manifest
+# so newly added packages (service providers, routes) are registered.
+echo "→ Discovering packages"
+$PHP artisan package:discover --ansi
+
 # OAuth signing keys for the MCP server (generated once, kept out of git).
 if [ ! -f storage/oauth-private.key ]; then
     echo "→ Generating Passport keys"
