@@ -5,6 +5,7 @@
 {{-- Apply the saved theme before first paint to avoid a flash. Light is the default. --}}
 <script>
     (function () {
+        document.documentElement.classList.add('js');
         try {
             var t = localStorage.getItem('vtapp-theme') || 'light';
             var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);

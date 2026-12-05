@@ -1,155 +1,198 @@
-<!-- Hero Section -->
-<section id="hero"
-  class="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-  <!-- Animated Background -->
-  <div class="absolute inset-0">
-    <img src="{{asset('home/img/hero-bg-2.jpg')}}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20"
-      data-parallax="0.3" />
-    <div class="absolute inset-0 bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-cyan-900/40"></div>
-  </div>
+@php
+    $bars = [38, 52, 44, 61, 57, 70, 64, 78, 72, 86, 81, 94];
+@endphp
 
-  <!-- Floating Particles -->
-  <div class="particles">
-    @for ($i = 0; $i < 20; $i++) <div class="particle"
-      style="left: {{ rand(0, 100) }}%; animation-delay: {{ $i * 0.5 }}s; animation-duration: {{ rand(15, 25) }}s;">
-  </div>
-  @endfor
-  </div>
+<section id="top" class="relative isolate -mt-16 overflow-hidden bg-ink pt-16 text-white">
+    {{-- Background: brand photograph under a navy overlay --}}
+    <img src="{{ asset('home/img/hero-bg-2.jpg') }}" alt="" aria-hidden="true"
+        class="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-[0.22] mix-blend-luminosity">
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true"
+        style="background:
+            radial-gradient(60rem 36rem at 85% 30%, rgb(47 91 255 / .28), transparent 60%),
+            linear-gradient(180deg, rgb(7 11 36 / .55) 0%, rgb(7 11 36 / .85) 70%, #070b24 100%);"></div>
 
-  <!-- Spiral Decorations -->
-  <div class="spiral-decoration top-20 left-10" data-spiral="30" data-spiral-speed="0.5"></div>
-  <div class="spiral-decoration bottom-20 right-10" data-spiral="40" data-spiral-speed="0.7"></div>
+    <div class="container-site grid items-center gap-16 pb-24 pt-14 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-32 lg:pt-24">
+        {{-- Copy --}}
+        <div class="lg:col-span-6">
+            <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/80 backdrop-blur" data-reveal>
+                <span class="pulse-dot size-1.5 rounded-full bg-emerald-400"></span> Digital product agency · Awka, Nigeria
+            </p>
 
-  <!-- Glowing Orbs -->
-  <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl animate-pulse"></div>
-  <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl animate-pulse"
-    style="animation-delay: 1s;"></div>
-  <div class="absolute top-1/2 left-1/2 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl animate-pulse"
-    style="animation-delay: 2s;"></div>
+            <h1 class="mt-6 text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.03em] text-white sm:text-[3.4rem] xl:text-[3.6rem]"
+                style="text-wrap: balance; --reveal-delay:.05s" data-reveal>
+                We design and engineer <span class="mark-underline !text-[#8fa2ff]">digital products</span> that move your business forward.
+            </h1>
 
-  <div class="container mx-auto mt-30 px-4 lg:px-8 relative z-10">
-    <div class="grid lg:grid-cols-2 gap-12 items-center">
-      <!-- Hero Content -->
-      <div class="text-center lg:text-left order-2 lg:order-1" data-scroll-reveal="left">
-        <div
-          class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-sm rounded-full border border-white/10 mb-6">
-          <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-          <span class="text-sm text-gray-300">Your Digital Growth Partner</span>
+            <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/70" style="text-wrap: pretty; --reveal-delay:.1s" data-reveal>
+                VTAPP plans, designs, builds and maintains websites, web applications and mobile apps for startups,
+                SMEs and established organisations, with search engine optimisation and technical support built in.
+            </p>
+
+            <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-reveal style="--reveal-delay:.15s">
+                <a href="#contact" class="btn px-6 py-3.5 text-[15px] bg-white text-[#0c0f17] shadow-lg shadow-black/20 hover:-translate-y-px hover:bg-white/90">
+                    Start a project <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a href="#work" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white backdrop-blur hover:bg-white/10">
+                    <i class="bi bi-grid-1x2" aria-hidden="true"></i> View our work
+                </a>
+            </div>
+
+            <div class="mt-10 flex items-center gap-4" data-reveal style="--reveal-delay:.2s">
+                <div class="flex -space-x-2" aria-hidden="true">
+                    @foreach (['TW', 'GL', 'OM', 'EC'] as $k => $initials)
+                        <span class="flex size-9 items-center justify-center rounded-full border-2 border-ink text-[11px] font-semibold text-white"
+                            style="background: {{ ['#2f5bff', '#1c2687', '#3b4bb8', '#5b6cff'][$k] }}">{{ $initials }}</span>
+                    @endforeach
+                </div>
+                <div class="text-sm leading-tight">
+                    <div class="flex gap-0.5 text-amber-500" aria-hidden="true">
+                        @for ($i = 0; $i < 5; $i++)<i class="bi bi-star-fill text-xs"></i>@endfor
+                    </div>
+                    <p class="mt-1 text-white/60"><span class="font-semibold text-white">30+ businesses</span> trust VTAPP</p>
+                </div>
+            </div>
         </div>
 
-        <h1 class="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight mb-6">
-          <span class="text-white">We Build</span><br>
-          <span class="text-white">Digital Experiences</span><br>
-          <span
-            class="bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent gradient-animate neon-text"
-            data-scramble>
-            That Convert
-          </span>
-        </h1>
+        {{-- Product composition --}}
+        <div class="relative lg:col-span-6 lg:pl-8" data-reveal style="--reveal-delay:.15s">
+            <div class="relative mx-auto max-w-xl lg:ml-auto lg:mr-0" data-tilt="5">
+                {{-- Browser window: analytics dashboard --}}
+                <div class="card overflow-hidden" style="box-shadow: var(--shadow-xl)">
+                    <div class="flex items-center gap-3 border-b border-line bg-surface px-4 py-2.5">
+                        <div class="flex gap-1.5" aria-hidden="true">
+                            <span class="size-2.5 rounded-full bg-[#ff5f57]"></span>
+                            <span class="size-2.5 rounded-full bg-[#febc2e]"></span>
+                            <span class="size-2.5 rounded-full bg-[#28c840]"></span>
+                        </div>
+                        <div class="mx-auto flex w-3/5 items-center justify-center gap-1.5 rounded-md border border-line bg-raised px-3 py-1 text-[11px] text-subtle">
+                            <i class="bi bi-lock-fill text-[9px]" aria-hidden="true"></i> app.yourbrand.com/dashboard
+                        </div>
+                    </div>
 
-        <p class="text-lg md:text-xl text-gray-300 mb-8 max-w-xl mx-auto lg:mx-0">
-          VTAPP is a full-service <span class="text-cyan-400">web agency</span> specializing in website development,
-          mobile apps, SEO, CMS management, and ongoing maintenance. We help businesses launch, grow, and dominate
-          online.
-        </p>
+                    <div class="grid grid-cols-[auto_1fr]">
+                        <aside class="hidden w-28 space-y-1 border-r border-line p-3 sm:block" aria-hidden="true">
+                            <div class="mb-3 flex items-center gap-1.5">
+                                <span class="size-4 rounded bg-brand"></span>
+                                <span class="h-2 w-12 rounded bg-line-strong"></span>
+                            </div>
+                            @foreach (['bi-grid', 'bi-bar-chart', 'bi-people', 'bi-bag', 'bi-gear'] as $k => $icon)
+                                <div class="flex items-center gap-2 rounded-md px-2 py-1.5 text-[11px] {{ $k === 1 ? 'bg-accent-soft text-accent' : 'text-subtle' }}">
+                                    <i class="bi {{ $icon }}"></i><span class="h-1.5 w-10 rounded bg-current opacity-30"></span>
+                                </div>
+                            @endforeach
+                        </aside>
 
-        <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-          <a href="#contact" class="btn-modern group" data-magnetic data-ripple>
-            <span class="relative z-10 flex items-center justify-center gap-2">
-              Start Your Project
-              <i class="bi bi-arrow-right transform group-hover:translate-x-1 transition-transform duration-300"></i>
-            </span>
-          </a>
-          <a href="#features" class="btn-outline-modern group" data-magnetic>
-            <span class="flex items-center justify-center gap-2">
-              <i class="bi bi-grid-3x3-gap"></i>
-              Our Services
-            </span>
-          </a>
+                        <div class="p-4 sm:p-5" aria-hidden="true">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-[11px] text-subtle">Overview</p>
+                                    <p class="text-sm font-semibold text-fg">Performance this quarter</p>
+                                </div>
+                                <span class="rounded-md border border-line px-2 py-1 text-[10px] text-muted">Last 90 days</span>
+                            </div>
+
+                            <div class="mt-4 grid grid-cols-3 gap-2.5">
+                                @foreach ([['Revenue', '₦4.2M', '+18.4%'], ['Sessions', '128k', '+32.1%'], ['Conversion', '4.8%', '+1.2pt']] as [$k, $v, $d])
+                                    <div class="rounded-lg border border-line bg-surface p-2.5">
+                                        <p class="text-[10px] text-subtle">{{ $k }}</p>
+                                        <p class="mt-0.5 text-sm font-semibold text-fg">{{ $v }}</p>
+                                        <p class="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">{{ $d }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="relative mt-4 h-32 rounded-lg border border-line p-3">
+                                <div class="flex h-full items-end gap-1.5">
+                                    @foreach ($bars as $i => $h)
+                                        <span class="bar-grow flex-1 rounded-t-[3px] {{ $i === count($bars) - 1 ? 'bg-accent' : 'bg-accent/25' }}"
+                                            style="height: {{ $h }}%; --i: {{ $i }}"></span>
+                                    @endforeach
+                                </div>
+                                <svg class="absolute inset-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] overflow-visible" viewBox="0 0 300 100" preserveAspectRatio="none">
+                                    <path class="draw-line" d="M0 78 C 30 70, 50 74, 75 60 S 120 52, 150 46 S 200 40, 225 28 S 270 20, 300 8"
+                                        fill="none" stroke="var(--brand)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Phone: mobile app --}}
+                <div class="float-b absolute -bottom-10 -left-6 hidden w-40 sm:block lg:-left-10" aria-hidden="true">
+                    <div class="rounded-[1.6rem] border border-line-strong bg-raised p-1.5" style="box-shadow: var(--shadow-xl)">
+                        <div class="overflow-hidden rounded-[1.25rem] border border-line bg-bg">
+                            <div class="mx-auto mt-1.5 h-1.5 w-12 rounded-full bg-line-strong"></div>
+                            <div class="p-3">
+                                <p class="text-[9px] text-subtle">Good morning</p>
+                                <p class="text-[11px] font-semibold text-fg">Wallet</p>
+                                <div class="mt-2 rounded-xl bg-ink p-2.5 text-white">
+                                    <p class="text-[8px] opacity-60">Available balance</p>
+                                    <p class="text-sm font-semibold">₦248,500</p>
+                                    <div class="mt-1.5 flex gap-1">
+                                        <span class="rounded bg-white/15 px-1.5 py-0.5 text-[7px]">Send</span>
+                                        <span class="rounded bg-white/15 px-1.5 py-0.5 text-[7px]">Pay bills</span>
+                                    </div>
+                                </div>
+                                <div class="mt-2.5 space-y-1.5">
+                                    @foreach ([['bi-lightning-charge', 'Electricity', '-₦12,000'], ['bi-phone', 'Airtime', '-₦2,000'], ['bi-arrow-down-left', 'Transfer in', '+₦85,000']] as [$i, $t, $a])
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="flex size-5 items-center justify-center rounded-md bg-accent-soft text-[9px] text-accent"><i class="bi {{ $i }}"></i></span>
+                                            <span class="flex-1 text-[9px] text-fg">{{ $t }}</span>
+                                            <span class="text-[9px] font-medium {{ str_starts_with($a, '+') ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted' }}">{{ $a }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Floating status: performance score --}}
+                <div class="float-a card absolute -right-3 -top-8 hidden items-center gap-3 px-3.5 py-3 sm:flex lg:-right-8" style="box-shadow: var(--shadow-lg)" aria-hidden="true">
+                    <svg class="size-10 -rotate-90" viewBox="0 0 36 36">
+                        <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--line)" stroke-width="3" />
+                        <circle cx="18" cy="18" r="15.5" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="2.9" />
+                    </svg>
+                    <div>
+                        <p class="text-[10px] text-subtle">Performance</p>
+                        <p class="text-sm font-semibold text-fg">98 / 100</p>
+                    </div>
+                </div>
+
+                {{-- Floating status: deployment --}}
+                <div class="float-c card absolute -bottom-6 right-4 hidden items-center gap-2.5 px-3.5 py-2.5 sm:flex lg:-right-6" style="box-shadow: var(--shadow-lg)" aria-hidden="true">
+                    <span class="pulse-dot size-2 rounded-full bg-emerald-500"></span>
+                    <div>
+                        <p class="text-[11px] font-medium text-fg">Deployed to production</p>
+                        <p class="text-[10px] text-subtle">main · 2 minutes ago</p>
+                    </div>
+                </div>
+            </div>
         </div>
-
-        <!-- Stats -->
-        <div class="grid grid-cols-4 gap-6 mt-12 pt-8 border-t border-white/10">
-          <div class="text-center lg:text-left" data-scroll-reveal>
-            <div class="text-3xl md:text-4xl font-bold text-white" data-counter="50" data-counter-suffix="+">0+</div>
-            <div class="text-sm text-gray-400 mt-1">Projects Delivered</div>
-          </div>
-          <div class="text-center lg:text-left" data-scroll-reveal>
-            <div class="text-3xl md:text-4xl font-bold text-white" data-counter="30" data-counter-suffix="+">0+</div>
-            <div class="text-sm text-gray-400 mt-1">Happy Clients</div>
-          </div>
-          <div class="text-center lg:text-left" data-scroll-reveal>
-            <div class="text-3xl md:text-4xl font-bold text-white" data-counter="99" data-counter-suffix="%">0%</div>
-            <div class="text-sm text-gray-400 mt-1">Uptime SLA</div>
-          </div>
-          <div class="text-center lg:text-left" data-scroll-reveal>
-            <div class="text-3xl md:text-4xl font-bold text-white" data-counter="4" data-counter-suffix="+">0+</div>
-            <div class="text-sm text-gray-400 mt-1">Years Experience</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hero Image -->
-      <div class="order-1 lg:order-2 flex justify-center lg:justify-end" data-scroll-reveal="right">
-        <div class="relative" data-tilt>
-          <!-- Glow Effect -->
-          <div
-            class="absolute -inset-4 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-3xl blur-2xl opacity-30 animate-pulse">
-          </div>
-
-          <!-- Image Container -->
-          <div class="relative glass rounded-3xl p-4">
-            <img src="{{asset('home/img/hero-img.png')}}" alt="Hero Image"
-              class="w-full max-w-lg h-auto float-animation" />
-          </div>
-
-          <!-- Floating Elements -->
-          <div class="absolute -top-6 -left-6 w-20 h-20 glass rounded-2xl flex items-center justify-center float-slow"
-            style="animation-delay: 0.5s;">
-            <i class="bi bi-code-slash text-3xl text-cyan-400"></i>
-          </div>
-          <div
-            class="absolute -bottom-6 -right-6 w-20 h-20 glass rounded-2xl flex items-center justify-center float-slow"
-            style="animation-delay: 1s;">
-            <i class="bi bi-search text-3xl text-blue-400"></i>
-          </div>
-          <div class="absolute top-1/2 -right-10 w-16 h-16 glass rounded-xl flex items-center justify-center float-slow"
-            style="animation-delay: 1.5s;">
-            <i class="bi bi-lightning-charge text-2xl text-purple-400"></i>
-          </div>
-          <div class="absolute top-1/4 -left-10 w-16 h-16 glass rounded-xl flex items-center justify-center float-slow"
-            style="animation-delay: 2s;">
-            <i class="bi bi-phone text-2xl text-emerald-400"></i>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <!-- Trusted By Logos Strip -->
-    <div class="mt-16 pt-8 border-t border-white/5 text-center" data-scroll-reveal>
-      <p class="text-gray-500 text-sm uppercase tracking-wider mb-6">Trusted by businesses across industries</p>
-      <div class="flex flex-wrap items-center justify-center gap-8 md:gap-14 opacity-40">
-        <span class="text-xl font-bold text-gray-400">TWEX</span>
-        <span class="text-xl font-bold text-gray-400">GOLF LTD</span>
-        <span class="text-xl font-bold text-gray-400">OSCARMOH</span>
-        <span class="text-xl font-bold text-gray-400">EZE & CO</span>
-      </div>
+    {{-- Technology marquee --}}
+    <div class="relative border-t border-white/10 bg-white/[0.02] py-6">
+        <div class="container-site flex flex-col items-center gap-5 md:flex-row md:gap-10">
+            <p class="shrink-0 text-xs font-medium uppercase tracking-[0.14em] text-white/45">Our technology stack</p>
+            <div class="marquee w-full overflow-hidden">
+                <ul class="marquee-track gap-12 pr-12">
+                    @foreach (array_merge(range(1, 2)) as $loopIndex)
+                        @foreach ([
+                            ['bi-filetype-jsx', 'React'], ['bi-triangle', 'Next.js'], ['bi-filetype-html', 'HTML/CSS'],
+                            ['bi-wind', 'Tailwind CSS'], ['bi-bezier2', 'UI/UX'], ['bi-hdd-stack', 'PostgreSQL'],
+                            ['bi-database', 'SQL'], ['bi-filetype-js', 'Vue.js'], ['bi-lightning-charge', 'Livewire'],
+                            ['bi-filetype-php', 'PHP'], ['bi-boxes', 'Laravel'], ['bi-pc-display', 'NativePHP / Electron'],
+                            ['bi-layout-text-window', 'CMS'], ['bi-cpu', 'AI-assisted development'], ['bi-wordpress', 'WordPress'],
+                            ['bi-hdd-network', 'Hostinger'], ['bi-git', 'Git'], ['bi-diagram-3', 'Infrastructure engineering'],
+                        ] as [$icon, $name])
+                            <li class="flex shrink-0 items-center gap-2 text-[15px] font-semibold tracking-tight text-white/70" @if ($loopIndex === 2) aria-hidden="true" @endif>
+                                <i class="bi {{ $icon }} text-lg text-[#8fa2ff]"></i>{{ $name }}
+                            </li>
+                        @endforeach
+                    @endforeach
+                </ul>
+            </div>
+        </div>
     </div>
-  </div>
-
-  <!-- Wave Decoration -->
-  <div class="wave-container">
-    <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
-      <path
-        d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z"
-        opacity=".25" class="fill-slate-800"></path>
-      <path
-        d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z"
-        opacity=".5" class="fill-slate-800"></path>
-      <path
-        d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z"
-        class="fill-slate-800"></path>
-    </svg>
-  </div>
 </section>
-<!-- /Hero Section -->

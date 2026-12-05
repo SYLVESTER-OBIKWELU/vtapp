@@ -1,154 +1,97 @@
-<!-- Contact Section -->
 <div>
-    <section id="contact" class="relative py-24 lg:py-32 bg-slate-800 overflow-hidden">
-        <!-- Background Decorations -->
-        <div class="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-slate-800 to-transparent"></div>
-        <div class="absolute -top-40 right-20 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-40 left-20 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl"></div>
+    <section id="contact" class="section relative border-t border-line">
 
-        <div class="container mx-auto px-4 lg:px-8 relative z-10">
-            <!-- Section Header -->
-            <div class="text-center max-w-3xl mx-auto mb-16">
-                <div
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-cyan-500/10 rounded-full border border-cyan-500/20 mb-6">
-                    <span class="text-sm font-medium text-cyan-400">Contact</span>
-                </div>
-                <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
-                    Let's Build Something <span
-                        class="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Great
-                        Together</span>
-                </h2>
-                <p class="text-lg text-gray-400">
-                    Ready to elevate your digital presence? Share your project details and let our expert team craft a
-                    solution tailored to your goals.
+        <div class="container-site">
+            <div class="mx-auto max-w-2xl text-center" data-reveal>
+                <p class="eyebrow">Contact</p>
+                <h2 class="h-section">Tell us about your project.</h2>
+                <p class="lead">
+                    Share your objectives, timeline and budget. A member of our team will reply within one business day
+                    with next steps or a tailored proposal.
                 </p>
             </div>
 
-            <div class="grid lg:grid-cols-3 gap-12">
-                <!-- Contact Info -->
-                <div class="space-y-6" wire:ignore>
-                    <!-- Location -->
-                    <div class="card-modern group flex items-start gap-4" data-tilt>
-                        <div
-                            class="flex-shrink-0 w-14 h-14 rounded-xl bg-gradient-to-r from-cyan-400/20 to-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                            <i class="bi bi-geo-alt text-2xl text-cyan-400"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-semibold text-white mb-1">Our Location</h3>
-                            <p class="text-gray-400">Awka, Anambra State</p>
-                            <p class="text-gray-500 text-sm">Nigeria, AWK 420102</p>
-                        </div>
-                    </div>
+            <div class="card mt-14 grid overflow-hidden lg:grid-cols-5" style="box-shadow: var(--shadow-xl)" data-reveal>
+                {{-- Information panel --}}
+                <div class="relative overflow-hidden bg-ink p-8 text-white sm:p-10 lg:col-span-2" wire:ignore>
+                    <div class="pointer-events-none absolute -bottom-24 -right-24 size-72 rounded-full"
+                        style="background: radial-gradient(closest-side, rgb(47 91 255 / .45), transparent)" aria-hidden="true"></div>
 
-                    <!-- Phone -->
-                    <div class="card-modern group flex items-start gap-4" data-tilt>
-                        <div
-                            class="flex-shrink-0 w-14 h-14 rounded-xl bg-gradient-to-r from-purple-400/20 to-pink-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                            <i class="bi bi-telephone text-2xl text-purple-400"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-semibold text-white mb-1">Call Us</h3>
-                            <a href="tel:+2347018508896"
-                                class="text-gray-400 hover:text-cyan-400 transition-colors duration-300">
-                                +234 7018508896
-                            </a>
-                        </div>
-                    </div>
+                    <div class="relative">
+                        <h3 class="text-xl font-semibold">Contact details</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-white/60">Prefer to speak directly? Reach our team using any of the channels below.</p>
 
-                    <!-- Email -->
-                    <div class="card-modern group flex items-start gap-4" data-tilt>
-                        <div
-                            class="flex-shrink-0 w-14 h-14 rounded-xl bg-gradient-to-r from-teal-400/20 to-cyan-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                            <i class="bi bi-envelope text-2xl text-teal-400"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-semibold text-white mb-1">Email Us</h3>
-                            <a href="mailto:hello@vtapp.com.ng"
-                                class="text-gray-400 hover:text-cyan-400 transition-colors duration-300">
-                                hello@vtapp.com.ng
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Response Time -->
-                    <div class="card-modern group flex items-start gap-4" data-tilt>
-                        <div
-                            class="flex-shrink-0 w-14 h-14 rounded-xl bg-gradient-to-r from-emerald-400/20 to-green-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                            <i class="bi bi-clock text-2xl text-emerald-400"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-semibold text-white mb-1">Response Time</h3>
-                            <p class="text-gray-400">We reply within 24 hours</p>
-                            <p class="text-gray-500 text-sm">Mon - Sat, 9am - 6pm WAT</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Contact Form -->
-                <div class="lg:col-span-2">
-                    <div class="card-modern">
-                        <form wire:submit.prevent="sendMessage" class="space-y-6">
-                            <div class="grid md:grid-cols-2 gap-6">
-                                <!-- Name -->
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-300 mb-2">Your Name</label>
-                                    <input type="text" wire:model="name" class="form-input-modern"
-                                        placeholder="John Doe" />
-                                    @error('name')
-                                    <span class="text-red-400 text-sm mt-1 block">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-                                <!-- Email -->
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-300 mb-2">Your Email</label>
-                                    <input type="email" wire:model="email" class="form-input-modern"
-                                        placeholder="john@example.com" />
-                                    @error('email')
-                                    <span class="text-red-400 text-sm mt-1 block">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Subject -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-300 mb-2">Subject</label>
-                                <input type="text" wire:model="subject" class="form-input-modern"
-                                    placeholder="Project inquiry" />
-                                @error('subject')
-                                <span class="text-red-400 text-sm mt-1 block">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <!-- Message -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-300 mb-2">Message</label>
-                                <textarea wire:model="body" rows="6" class="form-input-modern resize-none"
-                                    placeholder="Tell us about your project..."></textarea>
-                                @error('body')
-                                <span class="text-red-400 text-sm mt-1 block">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <!-- Submit Button -->
-                            <div class="flex justify-center">
-                                <button type="submit" class="btn-modern group w-full md:w-auto"
-                                    wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-not-allowed">
-                                    <span class="relative z-10 flex items-center justify-center gap-2">
-                                        <span wire:loading.remove wire:target="sendMessage">Send Message</span>
-                                        <span wire:loading wire:target="sendMessage">Sending...</span>
-                                        <i class="bi bi-send transform group-hover:translate-x-1 transition-transform duration-300"
-                                            wire:loading.remove wire:target="sendMessage"></i>
-                                        <i class="bi bi-arrow-repeat animate-spin" wire:loading
-                                            wire:target="sendMessage"></i>
+                        <ul class="mt-8 space-y-5">
+                            @foreach ([
+                                ['bi-envelope', 'Email', 'hello@vtapp.com.ng', 'mailto:hello@vtapp.com.ng'],
+                                ['bi-telephone', 'Phone', '+234 701 850 8896', 'tel:+2347018508896'],
+                                ['bi-geo-alt', 'Office', 'Awka, Anambra State, Nigeria', null],
+                                ['bi-clock', 'Business hours', 'Mon – Sat, 9:00 – 18:00 WAT', null],
+                            ] as [$icon, $label, $value, $href])
+                                <li class="flex items-start gap-4">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-[#8fa2ff]">
+                                        <i class="bi {{ $icon }}" aria-hidden="true"></i>
                                     </span>
-                                </button>
-                            </div>
-                        </form>
+                                    <div>
+                                        <p class="text-xs text-white/50">{{ $label }}</p>
+                                        @if ($href)
+                                            <a href="{{ $href }}" class="text-sm font-medium hover:text-[#8fa2ff]">{{ $value }}</a>
+                                        @else
+                                            <p class="text-sm font-medium">{{ $value }}</p>
+                                        @endif
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+
+                        <div class="mt-10 border-t border-white/10 pt-8">
+                            <p class="text-xs font-medium uppercase tracking-[0.14em] text-white/50">What happens next</p>
+                            <ol class="mt-4 space-y-3 text-sm text-white/80">
+                                <li class="flex gap-3"><span class="font-mono text-[#8fa2ff]">01</span> We review your enquiry within one business day.</li>
+                                <li class="flex gap-3"><span class="font-mono text-[#8fa2ff]">02</span> A short discovery call to clarify requirements.</li>
+                                <li class="flex gap-3"><span class="font-mono text-[#8fa2ff]">03</span> You receive an itemised proposal and timeline.</li>
+                            </ol>
+                        </div>
                     </div>
                 </div>
+
+                {{-- Form --}}
+                <form wire:submit.prevent="sendMessage" class="space-y-5 p-8 sm:p-10 lg:col-span-3" novalidate>
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div>
+                            <label for="contact-name" class="field-label">Full name</label>
+                            <input id="contact-name" type="text" wire:model="name" class="field" autocomplete="name" placeholder="Jane Okafor" />
+                            @error('name') <span class="field-error">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label for="contact-email" class="field-label">Work email</label>
+                            <input id="contact-email" type="email" wire:model="email" class="field" autocomplete="email" placeholder="jane@company.com" />
+                            @error('email') <span class="field-error">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="contact-subject" class="field-label">Subject</label>
+                        <input id="contact-subject" type="text" wire:model="subject" class="field" placeholder="e.g. New company website" />
+                        @error('subject') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div>
+                        <label for="contact-body" class="field-label">Project details</label>
+                        <textarea id="contact-body" wire:model="body" rows="7" class="field resize-y"
+                            placeholder="Objectives, key features, timeline and approximate budget"></textarea>
+                        @error('body') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                        <p class="flex items-center gap-2 text-xs text-subtle"><i class="bi bi-shield-lock" aria-hidden="true"></i> Your details are used only to respond to this enquiry.</p>
+                        <button type="submit" class="btn btn-primary px-6 py-3" wire:loading.attr="disabled" wire:target="sendMessage">
+                            <span wire:loading.remove wire:target="sendMessage" class="inline-flex items-center gap-2">Send enquiry <i class="bi bi-send" aria-hidden="true"></i></span>
+                            <span wire:loading wire:target="sendMessage" class="inline-flex items-center gap-2"><i class="bi bi-arrow-repeat animate-spin" aria-hidden="true"></i> Sending…</span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </section>
 </div>
-<!-- /Contact Section -->

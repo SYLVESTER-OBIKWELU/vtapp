@@ -1,243 +1,98 @@
-<!-- How We Work Section -->
-<section id="details" class="relative py-24 lg:py-32 bg-slate-900 overflow-hidden">
-  <!-- Animated background lines -->
-  <div class="absolute inset-0 overflow-hidden opacity-20">
-    <div class="absolute top-0 left-1/4 w-px h-full bg-gradient-to-b from-transparent via-cyan-500 to-transparent">
-    </div>
-    <div class="absolute top-0 left-2/4 w-px h-full bg-gradient-to-b from-transparent via-purple-500 to-transparent">
-    </div>
-    <div class="absolute top-0 left-3/4 w-px h-full bg-gradient-to-b from-transparent via-pink-500 to-transparent">
-    </div>
-  </div>
+@php
+    $stats = [
+        ['value' => 50, 'suffix' => '+', 'label' => 'Projects delivered'],
+        ['value' => 30, 'suffix' => '+', 'label' => 'Clients served'],
+        ['value' => 4, 'suffix' => '+', 'label' => 'Years in operation'],
+        ['value' => 24, 'suffix' => 'h', 'prefix' => '<', 'label' => 'Enquiry response time'],
+    ];
 
-  <div class="container mx-auto px-4 lg:px-8 relative z-10">
-    <!-- Section Header -->
-    <div class="text-center max-w-3xl mx-auto mb-20" data-scroll-reveal>
-      <div class="inline-flex items-center gap-2 px-4 py-2 bg-cyan-500/10 rounded-full border border-cyan-500/20 mb-6">
-        <span class="text-sm font-medium text-cyan-400">How We Work</span>
-      </div>
-      <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
-        Our Proven <span class="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Development
-          Process</span>
-      </h2>
-      <p class="text-lg text-gray-400">
-        We follow a structured, transparent process to ensure every project is delivered on time, on budget, and beyond
-        expectations.
-      </p>
+    $steps = [
+        [
+            'icon' => 'bi-compass',
+            'title' => 'Discovery & scoping',
+            'desc' => 'We review your objectives, audience, competitors and technical constraints, then agree scope, budget and milestones in writing.',
+            'items' => ['Requirements workshop', 'Competitor & keyword research', 'Technical architecture', 'Fixed-scope proposal'],
+            'time' => 'Week 1',
+        ],
+        [
+            'icon' => 'bi-vector-pen',
+            'title' => 'Design & prototyping',
+            'desc' => 'Wireframes and high-fidelity designs are produced in Figma and approved with you before development begins.',
+            'items' => ['Information architecture', 'Mobile-first UI design', 'Clickable prototype', 'Structured review rounds'],
+            'time' => 'Weeks 1–3',
+        ],
+        [
+            'icon' => 'bi-code-slash',
+            'title' => 'Development & QA',
+            'desc' => 'We build in short iterations with regular demonstrations, so progress is visible and feedback is incorporated early.',
+            'items' => ['Iterative sprints', 'On-page SEO & structured data', 'Cross-device testing', 'Weekly progress reports'],
+            'time' => 'Weeks 2–10',
+        ],
+        [
+            'icon' => 'bi-rocket-takeoff',
+            'title' => 'Launch & support',
+            'desc' => 'We manage deployment, DNS and SSL, then provide maintenance, monitoring and reporting after go-live.',
+            'items' => ['Production deployment', 'Uptime & security monitoring', 'Backups & updates', 'Monthly SEO reports'],
+            'time' => 'Ongoing',
+        ],
+    ];
+@endphp
+
+<section id="process" class="relative overflow-hidden bg-ink text-white">
+    <div class="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full opacity-60"
+        style="background: radial-gradient(closest-side, rgb(47 91 255 / .35), transparent)" aria-hidden="true"></div>
+
+    <div class="container-site relative py-20 lg:py-28">
+        {{-- Stats --}}
+        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 lg:grid-cols-4" data-reveal>
+            @foreach ($stats as $stat)
+                <div class="bg-ink/95 px-6 py-7">
+                    <p class="text-4xl font-semibold tracking-tight lg:text-5xl"
+                        data-count="{{ $stat['value'] }}" data-suffix="{{ $stat['suffix'] }}" data-prefix="{{ $stat['prefix'] ?? '' }}">
+                        {{ ($stat['prefix'] ?? '') . $stat['value'] . $stat['suffix'] }}
+                    </p>
+                    <p class="mt-2 text-sm text-white/60">{{ $stat['label'] }}</p>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="mt-20 max-w-2xl lg:mt-28" data-reveal>
+            <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/70">
+                <span class="size-1.5 rounded-full bg-[#6d8bff]"></span> Process
+            </p>
+            <h2 class="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]" style="text-wrap: balance">
+                A structured delivery process with clear milestones.
+            </h2>
+            <p class="mt-4 text-lg leading-relaxed text-white/65">
+                Every engagement follows four defined phases, so you always know what is being delivered, when, and
+                what input is needed from your side.
+            </p>
+        </div>
+
+        <ol class="relative mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {{-- connecting line --}}
+            <span class="pointer-events-none absolute left-0 right-0 top-[2.15rem] hidden h-px bg-gradient-to-r from-transparent via-white/20 to-transparent lg:block" aria-hidden="true"></span>
+
+            @foreach ($steps as $i => $step)
+                <li class="group relative rounded-xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.06]"
+                    data-reveal style="--reveal-delay: {{ $i * 0.08 }}s">
+                    <div class="flex items-center justify-between">
+                        <span class="relative flex size-11 items-center justify-center rounded-lg border border-white/15 bg-ink-2 text-lg text-[#8fa2ff] transition-colors group-hover:border-[#6d8bff]/60">
+                            <i class="bi {{ $step['icon'] }}" aria-hidden="true"></i>
+                        </span>
+                        <span class="font-mono text-xs text-white/40">{{ sprintf('%02d', $i + 1) }} · {{ $step['time'] }}</span>
+                    </div>
+                    <h3 class="mt-6 text-lg font-semibold">{{ $step['title'] }}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-white/60">{{ $step['desc'] }}</p>
+                    <ul class="mt-5 space-y-2 border-t border-white/10 pt-5">
+                        @foreach ($step['items'] as $item)
+                            <li class="flex gap-2.5 text-sm text-white/80">
+                                <i class="bi bi-check2 text-[#8fa2ff]" aria-hidden="true"></i>{{ $item }}
+                            </li>
+                        @endforeach
+                    </ul>
+                </li>
+            @endforeach
+        </ol>
     </div>
-
-    <!-- Detail Items -->
-    <div class="space-y-24 lg:space-y-32">
-      <!-- Detail 1: Discovery & Strategy -->
-      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-        <div class="order-2 lg:order-1" data-scroll-reveal="left">
-          <div class="relative" data-tilt>
-            <div class="absolute -inset-4 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-3xl blur-2xl"></div>
-            <div class="relative glass rounded-2xl overflow-hidden">
-              <img src="{{asset('home/img/details-1.png')}}" class="w-full h-auto" alt="Discovery & Strategy" />
-            </div>
-            <!-- Step badge -->
-            <div
-              class="absolute -top-4 -left-4 w-14 h-14 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg shadow-cyan-500/30">
-              <span class="text-white font-bold text-xl">01</span>
-            </div>
-          </div>
-        </div>
-        <div class="order-1 lg:order-2" data-scroll-reveal="right">
-          <div class="inline-flex items-center gap-2 px-3 py-1 bg-cyan-500/10 rounded-full mb-4">
-            <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Phase 1</span>
-          </div>
-          <h3 class="text-2xl lg:text-3xl font-bold text-white mb-6">
-            Discovery, Research & <span class="text-cyan-400">Strategic Planning</span>
-          </h3>
-          <p class="text-gray-400 mb-8 leading-relaxed">
-            Every successful project starts with deep understanding. We analyze your business goals, target audience,
-            competitors, and technical requirements to build a comprehensive roadmap. This phase includes market
-            research, user persona development, and SEO keyword research.
-          </p>
-          <ul class="space-y-4">
-            <li class="flex items-start gap-4 group">
-              <span
-                class="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <i class="bi bi-check text-white text-sm"></i>
-              </span>
-              <span class="text-gray-300">Business goals analysis & competitor research</span>
-            </li>
-            <li class="flex items-start gap-4 group">
-              <span
-                class="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <i class="bi bi-check text-white text-sm"></i>
-              </span>
-              <span class="text-gray-300">SEO keyword research & content strategy</span>
-            </li>
-            <li class="flex items-start gap-4 group">
-              <span
-                class="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <i class="bi bi-check text-white text-sm"></i>
-              </span>
-              <span class="text-gray-300">Technical architecture & technology stack selection</span>
-            </li>
-            <li class="flex items-start gap-4 group">
-              <span
-                class="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <i class="bi bi-check text-white text-sm"></i>
-              </span>
-              <span class="text-gray-300">Project timeline, milestones & budget planning</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Detail 2: Design & Prototyping -->
-      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-        <div data-scroll-reveal="left">
-          <div class="inline-flex items-center gap-2 px-3 py-1 bg-purple-500/10 rounded-full mb-4">
-            <span class="text-xs font-semibold text-purple-400 uppercase tracking-wider">Phase 2</span>
-          </div>
-          <h3 class="text-2xl lg:text-3xl font-bold text-white mb-6">
-            UI/UX Design & <span class="text-purple-400">Interactive Prototyping</span>
-          </h3>
-          <p class="text-gray-400 mb-6 leading-relaxed">
-            Our design team creates pixel-perfect mockups and interactive prototypes that bring your vision to life
-            before a single line of code is written. We focus on conversion-optimized layouts, intuitive navigation, and
-            mobile-first responsive design.
-          </p>
-          <p class="text-gray-400 mb-6 leading-relaxed">
-            You'll review and approve every design in real-time through our collaborative Figma workspace, with
-            unlimited revision rounds until you're 100% satisfied.
-          </p>
-          <div class="flex flex-wrap gap-3">
-            <span
-              class="px-3 py-1.5 bg-purple-500/10 text-purple-400 text-sm rounded-full border border-purple-500/20">Figma</span>
-            <span
-              class="px-3 py-1.5 bg-purple-500/10 text-purple-400 text-sm rounded-full border border-purple-500/20">Wireframes</span>
-            <span
-              class="px-3 py-1.5 bg-purple-500/10 text-purple-400 text-sm rounded-full border border-purple-500/20">Prototyping</span>
-            <span
-              class="px-3 py-1.5 bg-purple-500/10 text-purple-400 text-sm rounded-full border border-purple-500/20">Mobile-First</span>
-          </div>
-        </div>
-        <div data-scroll-reveal="right">
-          <div class="relative" data-tilt>
-            <div class="absolute -inset-4 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-3xl blur-2xl">
-            </div>
-            <div class="relative glass rounded-2xl overflow-hidden">
-              <img src="{{asset('home/img/details-2.png')}}" class="w-full h-auto" alt="Design & Prototyping" />
-            </div>
-            <div
-              class="absolute -top-4 -right-4 w-14 h-14 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/30">
-              <span class="text-white font-bold text-xl">02</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Detail 3: Development & Testing -->
-      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-        <div class="order-2 lg:order-1" data-scroll-reveal="left">
-          <div class="relative" data-tilt>
-            <div class="absolute -inset-4 bg-gradient-to-r from-teal-500/20 to-cyan-500/20 rounded-3xl blur-2xl"></div>
-            <div class="relative glass rounded-2xl overflow-hidden">
-              <img src="{{asset('home/img/details-3.png')}}" class="w-full h-auto" alt="Development" />
-            </div>
-            <div
-              class="absolute -top-4 -left-4 w-14 h-14 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg shadow-teal-500/30">
-              <span class="text-white font-bold text-xl">03</span>
-            </div>
-          </div>
-        </div>
-        <div class="order-1 lg:order-2" data-scroll-reveal="right">
-          <div class="inline-flex items-center gap-2 px-3 py-1 bg-teal-500/10 rounded-full mb-4">
-            <span class="text-xs font-semibold text-teal-400 uppercase tracking-wider">Phase 3</span>
-          </div>
-          <h3 class="text-2xl lg:text-3xl font-bold text-white mb-6">
-            Agile Development, SEO & <span class="text-teal-400">Rigorous Testing</span>
-          </h3>
-          <p class="text-gray-400 mb-8 leading-relaxed">
-            Our developers build clean, maintainable, and SEO-optimized code using modern frameworks like Laravel,
-            React, Vue.js, and Flutter. Every feature is tested across devices and browsers, with built-in on-page SEO,
-            schema markup, and performance optimization from day one.
-          </p>
-          <ul class="space-y-4">
-            <li class="flex items-start gap-4 group">
-              <span
-                class="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-teal-400 to-cyan-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <i class="bi bi-check text-white text-sm"></i>
-              </span>
-              <span class="text-gray-300">Clean code with modern frameworks (Laravel, React, Vue.js)</span>
-            </li>
-            <li class="flex items-start gap-4 group">
-              <span
-                class="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-teal-400 to-cyan-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <i class="bi bi-check text-white text-sm"></i>
-              </span>
-              <span class="text-gray-300">Built-in SEO: meta tags, sitemaps, structured data & fast loading</span>
-            </li>
-            <li class="flex items-start gap-4 group">
-              <span
-                class="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-teal-400 to-cyan-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <i class="bi bi-check text-white text-sm"></i>
-              </span>
-              <span class="text-gray-300">Cross-browser & cross-device QA testing</span>
-            </li>
-            <li class="flex items-start gap-4 group">
-              <span
-                class="flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-r from-teal-400 to-cyan-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <i class="bi bi-check text-white text-sm"></i>
-              </span>
-              <span class="text-gray-300">Weekly progress demos & transparent communication</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Detail 4: Launch & Maintenance -->
-      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-        <div data-scroll-reveal="left">
-          <div class="inline-flex items-center gap-2 px-3 py-1 bg-pink-500/10 rounded-full mb-4">
-            <span class="text-xs font-semibold text-pink-400 uppercase tracking-wider">Phase 4</span>
-          </div>
-          <h3 class="text-2xl lg:text-3xl font-bold text-white mb-6">
-            Launch, Maintenance & <span class="text-pink-400">Continuous Growth</span>
-          </h3>
-          <p class="text-gray-400 mb-6 leading-relaxed">
-            We don't just launch and leave. Our team handles deployment, DNS configuration, SSL setup, and post-launch
-            optimization. Then we stay with you — providing ongoing maintenance, security updates, performance
-            monitoring, and continuous improvement.
-          </p>
-          <div class="grid grid-cols-2 gap-4 mt-6">
-            <div class="glass rounded-xl p-4 text-center">
-              <div class="text-2xl font-bold text-cyan-400 mb-1">99.9%</div>
-              <div class="text-gray-400 text-sm">Uptime Guarantee</div>
-            </div>
-            <div class="glass rounded-xl p-4 text-center">
-              <div class="text-2xl font-bold text-purple-400 mb-1">24/7</div>
-              <div class="text-gray-400 text-sm">Monitoring</div>
-            </div>
-            <div class="glass rounded-xl p-4 text-center">
-              <div class="text-2xl font-bold text-pink-400 mb-1">&lt;2hr</div>
-              <div class="text-gray-400 text-sm">Response Time</div>
-            </div>
-            <div class="glass rounded-xl p-4 text-center">
-              <div class="text-2xl font-bold text-emerald-400 mb-1">Monthly</div>
-              <div class="text-gray-400 text-sm">SEO Reports</div>
-            </div>
-          </div>
-        </div>
-        <div data-scroll-reveal="right">
-          <div class="relative" data-tilt>
-            <div class="absolute -inset-4 bg-gradient-to-r from-pink-500/20 to-rose-500/20 rounded-3xl blur-2xl"></div>
-            <div class="relative glass rounded-2xl overflow-hidden">
-              <img src="{{asset('home/img/details-4.png')}}" class="w-full h-auto" alt="Launch & Maintenance" />
-            </div>
-            <div
-              class="absolute -top-4 -right-4 w-14 h-14 bg-gradient-to-r from-pink-500 to-rose-500 rounded-2xl flex items-center justify-center shadow-lg shadow-pink-500/30">
-              <span class="text-white font-bold text-xl">04</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 </section>
-<!-- /How We Work Section -->

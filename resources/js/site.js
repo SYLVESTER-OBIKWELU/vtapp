@@ -38,15 +38,22 @@ function initTheme() {
     });
 }
 
-function initHeader() {
+function updateHeader() {
     const header = document.querySelector(".site-header");
     if (!header) return;
+    const scrolled = window.scrollY > 8;
+    const panel = header.querySelector("[data-nav-panel]");
+    const menuOpen = panel && !panel.hidden;
+    header.dataset.scrolled = String(scrolled);
+    header.classList.toggle(
+        "is-over",
+        header.hasAttribute("data-overlay") && !scrolled && !menuOpen
+    );
+}
 
-    const update = () => {
-        header.dataset.scrolled = String(window.scrollY > 8);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
+function initHeader() {
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
 }
 
 function initMobileNav() {
@@ -60,6 +67,7 @@ function initMobileNav() {
         toggle.querySelector("[data-icon-open]").hidden = open;
         toggle.querySelector("[data-icon-close]").hidden = !open;
         document.body.style.overflow = open ? "hidden" : "";
+        updateHeader();
     };
 
     toggle.addEventListener("click", () => setOpen(panel.hidden));
@@ -93,6 +101,91 @@ function initProjectFilter() {
     });
 }
 
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+function initReveal() {
+    const items = document.querySelectorAll("[data-reveal]");
+    if (!("IntersectionObserver" in window) || reduceMotion) {
+        items.forEach((el) => el.classList.add("is-visible"));
+        return;
+    }
+    const observer = new IntersectionObserver(
+        (entries) => {
+            // Fade in when entering the viewport, fade out again when leaving it.
+            entries.forEach((entry) => {
+                entry.target.classList.toggle("is-visible", entry.isIntersecting);
+            });
+        },
+        { rootMargin: "0px 0px -6% 0px", threshold: 0.1 }
+    );
+    items.forEach((el) => observer.observe(el));
+}
+
+function initCounters() {
+    const counters = document.querySelectorAll("[data-count]");
+    const run = (el) => {
+        const target = parseFloat(el.dataset.count);
+        const suffix = el.dataset.suffix || "";
+        const prefix = el.dataset.prefix || "";
+        if (reduceMotion) {
+            el.textContent = prefix + target + suffix;
+            return;
+        }
+        const start = performance.now();
+        const duration = 1400;
+        const step = (now) => {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = prefix + Math.round(target * eased) + suffix;
+            if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    };
+    if (!("IntersectionObserver" in window)) {
+        counters.forEach(run);
+        return;
+    }
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                run(entry.target);
+                observer.unobserve(entry.target);
+            });
+        },
+        { threshold: 0.6 }
+    );
+    counters.forEach((el) => observer.observe(el));
+}
+
+function initSpotlight() {
+    if (!finePointer) return;
+    document.querySelectorAll(".spotlight").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+            card.style.setProperty("--my", `${e.clientY - r.top}px`);
+        });
+    });
+}
+
+function initTilt() {
+    if (!finePointer || reduceMotion) return;
+    document.querySelectorAll("[data-tilt]").forEach((el) => {
+        const max = parseFloat(el.dataset.tilt) || 4;
+        el.addEventListener("pointermove", (e) => {
+            const r = el.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            el.style.transform = `perspective(1400px) rotateY(${x * max}deg) rotateX(${-y * max}deg)`;
+        });
+        el.addEventListener("pointerleave", () => {
+            el.style.transform = "";
+        });
+    });
+}
+
 initTheme();
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -100,4 +193,8 @@ document.addEventListener("DOMContentLoaded", () => {
     initHeader();
     initMobileNav();
     initProjectFilter();
+    initReveal();
+    initCounters();
+    initSpotlight();
+    initTilt();
 });
