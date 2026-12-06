@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\Contact;
 use App\Models\Response;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -11,40 +11,43 @@ class Responses extends Component
 {
     use WithPagination;
 
-    public $search = '';
-    public $perPage = 10;
-    public $mail = false;
-    public $body = '';
+    #[Url(except: '')]
+    public string $search = '';
 
-    public function placeholder(){
-        return view('placeholder.spinner');
+    #[Url(except: 10)]
+    public int $perPage = 10;
+
+    public ?int $viewing = null;
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
     }
 
-    public function closeModal(){
-        $this->mail = false;
+    public function updatingPerPage(): void
+    {
+        $this->resetPage();
     }
 
-    public function openMail($id){
-        $contact = Contact::findOrFail($id);
-
-        $this->mail = true;
-        $this->body = $contact->body;
+    public function openResponse(int $id): void
+    {
+        $this->viewing = $id;
     }
 
-    
-    public function openResponse($id){
-        $response = Response::findOrFail($id);
-
-        $this->mail = true;
-        $this->body = $response->body;
+    public function closeResponse(): void
+    {
+        $this->viewing = null;
     }
-
 
     public function render()
     {
-        $responses = Response::search($this->search)->latest()->paginate($this->perPage);
-        $count = 1;
-
-        return view('livewire.admin.responses',compact('responses','count'));
+        return view('livewire.admin.responses', [
+            'responses' => Response::query()
+                ->with('contact:id,name,subject,body,created_at')
+                ->search($this->search)
+                ->latest()
+                ->paginate($this->perPage),
+            'response' => $this->viewing ? Response::with('contact')->find($this->viewing) : null,
+        ]);
     }
 }
