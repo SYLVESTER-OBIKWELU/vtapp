@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\HandlesEditorImages;
+use App\Livewire\Concerns\SuggestsEmails;
 use App\Models\Contact;
 use App\Models\NewsLetter;
 use App\Models\SentEmail;
@@ -18,7 +19,7 @@ use Livewire\WithPagination;
 #[Title('Compose')]
 class Compose extends Component
 {
-    use HandlesEditorImages, WithPagination;
+    use HandlesEditorImages, SuggestsEmails, WithPagination;
 
     /** @var string[] */
     public array $to = [];
