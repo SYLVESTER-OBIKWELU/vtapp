@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 #[Layout('components.layouts.auth')]
+#[Title('Choose a new password')]
 class ResetPassword extends Component
 {
     #[Locked]

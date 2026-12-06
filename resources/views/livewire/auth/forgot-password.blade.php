@@ -1,26 +1,21 @@
- <div class="flex flex-col gap-6">
-    <x-auth-header :title="__('Forgot password')" :description="__('Enter your email to receive a password reset link')" />
+<div>
+    <x-admin.auth-header icon="bi-key" title="Reset your password" description="Enter your administrator email address and we will send you a secure link to choose a new password." />
 
-    <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
+    <x-admin.auth-status :status="session('status')" />
 
-    <form wire:submit="sendPasswordResetLink" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            :label="__('Email Address')"
-            type="email"
-            required
-            autofocus
-            placeholder="email@example.com"
-            viewable
-        />
+    <form wire:submit="sendPasswordResetLink" class="space-y-5" novalidate>
+        <div>
+            <label class="field-label" for="email">Email address</label>
+            <input id="email" type="email" wire:model="email" required autofocus autocomplete="email" placeholder="name@vtapp.com.ng"
+                @class(['field', 'border-red-500 focus:border-red-500 focus:ring-red-500/20' => $errors->has('email')])
+                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+            @error('email') <span id="email-error" class="field-error">{{ $message }}</span> @enderror
+        </div>
 
-        <flux:button variant="primary" type="submit" class="w-full">{{ __('Email password reset link') }}</flux:button>
+        <x-admin.auth-submit target="sendPasswordResetLink" icon="bi-envelope">Email reset link</x-admin.auth-submit>
     </form>
 
-    <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-400">
-        {{ __('Or, return to') }}
-        <flux:link :href="route('login')" wire:navigate>{{ __('log in') }}</flux:link>
-    </div>
+    <p class="mt-8 text-center text-sm text-muted">
+        Remembered it? <a href="{{ route('login') }}" wire:navigate class="font-medium text-accent hover:underline">Back to sign in</a>
+    </p>
 </div>

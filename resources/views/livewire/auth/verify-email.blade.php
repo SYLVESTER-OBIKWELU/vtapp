@@ -1,21 +1,17 @@
-<div class="mt-4 flex flex-col gap-6">
-    <flux:text class="text-center">
-        {{ __('Please verify your email address by clicking on the link we just emailed to you.') }}
-    </flux:text>
+<div>
+    <x-admin.auth-header icon="bi-envelope-check" title="Verify your email address" description="We sent a verification link to your email address. Open it to activate access to the admin panel." />
 
     @if (session('status') == 'verification-link-sent')
-        <flux:text class="text-center font-medium !dark:text-green-400 !text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-        </flux:text>
+        <x-admin.auth-status status="A new verification link has been sent to your email address." />
     @endif
 
-    <div class="flex flex-col items-center justify-between space-y-3">
-        <flux:button wire:click="sendVerification" variant="primary" class="w-full">
-            {{ __('Resend verification email') }}
-        </flux:button>
-
-        <flux:link class="text-sm cursor-pointer" wire:click="logout">
-            {{ __('Log out') }}
-        </flux:link>
+    <div class="space-y-3">
+        <button type="button" wire:click="sendVerification" class="btn btn-primary w-full py-3" wire:loading.attr="disabled" wire:target="sendVerification">
+            <span wire:loading.remove wire:target="sendVerification" class="inline-flex items-center gap-2"><i class="bi bi-send" aria-hidden="true"></i> Resend verification email</span>
+            <span wire:loading.inline-flex wire:target="sendVerification" class="items-center gap-2"><i class="bi bi-arrow-repeat animate-spin" aria-hidden="true"></i> Sending…</span>
+        </button>
+        <button type="button" wire:click="logout" class="btn btn-ghost w-full">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out
+        </button>
     </div>
 </div>

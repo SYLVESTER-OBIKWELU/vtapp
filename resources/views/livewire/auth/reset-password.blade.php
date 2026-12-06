@@ -1,45 +1,24 @@
-<div class="flex flex-col gap-6">
-    <x-auth-header :title="__('Reset password')" :description="__('Please enter your new password below')" />
+<div>
+    <x-admin.auth-header icon="bi-shield-lock" title="Choose a new password" description="Use at least 8 characters. A mix of words, numbers and symbols is strongest." />
 
-    <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
+    <x-admin.auth-status :status="session('status')" />
 
-    <form wire:submit="resetPassword" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            :label="__('Email')"
-            type="email"
-            required
-            autocomplete="email"
-        />
-
-        <!-- Password -->
-        <flux:input
-            wire:model="password"
-            :label="__('Password')"
-            type="password"
-            required
-            autocomplete="new-password"
-            :placeholder="__('Password')"
-            viewable
-        />
-
-        <!-- Confirm Password -->
-        <flux:input
-            wire:model="password_confirmation"
-            :label="__('Confirm password')"
-            type="password"
-            required
-            autocomplete="new-password"
-            :placeholder="__('Confirm password')"
-            viewable
-        />
-
-        <div class="flex items-center justify-end">
-            <flux:button type="submit" variant="primary" class="w-full">
-                {{ __('Reset password') }}
-            </flux:button>
+    <form wire:submit="resetPassword" class="space-y-5" novalidate>
+        <div>
+            <label class="field-label" for="email">Email address</label>
+            <input id="email" type="email" wire:model="email" required autocomplete="email"
+                @class(['field', 'border-red-500 focus:border-red-500 focus:ring-red-500/20' => $errors->has('email')])
+                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+            @error('email') <span id="email-error" class="field-error">{{ $message }}</span> @enderror
         </div>
+
+        <x-admin.auth-password id="password" label="New password" wire:model="password" autocomplete="new-password" placeholder="New password" />
+        <x-admin.auth-password id="password_confirmation" label="Confirm new password" wire:model="password_confirmation" autocomplete="new-password" placeholder="Repeat the new password" />
+
+        <x-admin.auth-submit target="resetPassword" icon="bi-check2">Reset password</x-admin.auth-submit>
     </form>
+
+    <p class="mt-8 text-center text-sm text-muted">
+        <a href="{{ route('login') }}" wire:navigate class="font-medium text-accent hover:underline">Back to sign in</a>
+    </p>
 </div>
