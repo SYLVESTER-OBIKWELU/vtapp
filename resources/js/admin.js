@@ -400,3 +400,64 @@ document.addEventListener("click", (e) => {
     document.documentElement.toggleAttribute("data-inbox-wide", wide);
     button.setAttribute("aria-pressed", String(wide));
 });
+
+/* ---------- Inbox message frame ---------- */
+// Renders an email in a sandboxed iframe (no scripts; CSP inside the frame).
+// Simple emails follow the admin theme; designed emails that set their own
+// backgrounds keep their light look, so their text never ends up unreadable.
+Alpine.data("mailFrame", (html) => ({
+    html: html || "",
+    images: true,
+    dark: document.documentElement.classList.contains("dark"),
+    observer: null,
+
+    init() {
+        this.observer = new MutationObserver(() => {
+            this.dark = document.documentElement.classList.contains("dark");
+        });
+        this.observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+        this._onResize = () => this.fit();
+        window.addEventListener("resize", this._onResize);
+    },
+
+    destroy() {
+        this.observer?.disconnect();
+        window.removeEventListener("resize", this._onResize);
+    },
+
+    get designed() {
+        return /bgcolor\s*=|background(-color)?\s*:|<style[\s>]/i.test(this.html);
+    },
+
+    get themed() {
+        return this.dark && !this.designed;
+    },
+
+    doc() {
+        const p = this.themed
+            ? { bg: "#151922", fg: "#e3e6ec", muted: "#9ba1ad", link: "#8ea1ff", rule: "#323847" }
+            : { bg: "#ffffff", fg: "#1f2430", muted: "#5a6170", link: "#2f5bff", rule: "#d6dae3" };
+        const img = this.images ? "* data: blob:" : "data:";
+        const csp = `default-src 'none'; img-src ${img}; style-src 'unsafe-inline' https: http:; font-src https: data:; media-src https:`;
+        // Closing tags are built from parts so no "</body>"-style text ever appears in page markup.
+        const end = (tag) => "<" + "/" + tag + ">";
+        const css = [
+            "html,body{margin:0}",
+            `body{padding:20px 22px;font:14px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${p.fg};background:${p.bg};word-wrap:break-word;overflow-wrap:anywhere}`,
+            `a{color:${p.link}}`,
+            "img{max-width:100%;height:auto}table{max-width:100%}",
+            `blockquote{margin:0 0 0 .5em;padding-left:1em;border-left:3px solid ${p.rule};color:${p.muted}}`,
+            `hr{border:0;border-top:1px solid ${p.rule}}`,
+        ].join("");
+        return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><base target="_blank"><style>${css}${end("style")}${end("head")}<body>${this.html}`;
+    },
+
+    fit() {
+        const frame = this.$refs.frame;
+        try {
+            frame.style.height = frame.contentDocument.documentElement.scrollHeight + 4 + "px";
+        } catch {
+            /* cross-origin guard */
+        }
+    },
+}));
