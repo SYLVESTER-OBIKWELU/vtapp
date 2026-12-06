@@ -16,10 +16,17 @@
         ],
         [
             'title' => 'Frontend Lead',
-            'org' => 'NetApps Technologies',
+            'org' => 'NetApps Technologies Limited',
             'period' => '2023 – Present',
             'desc' => 'Manage all of NetApps\' frontend applications: the netapps.ng fintech platform, the NetappsPAY merchant payment gateway and the KYC Insight verification and compliance dashboard, built with Next.js and React.',
             'tags' => ['Next.js', 'React', 'Fintech', 'Payments', 'KYC / AML'],
+        ],
+        [
+            'title' => 'Software Developer Intern',
+            'org' => 'NetApps Technologies Limited',
+            'period' => '2023',
+            'desc' => 'Joined the NetApps engineering team as an intern, building and maintaining PHP back-end features, React interfaces and WordPress sites before moving into the frontend lead role.',
+            'tags' => ['PHP', 'React', 'WordPress'],
         ],
         [
             'title' => 'Senior Full-Stack Developer',
