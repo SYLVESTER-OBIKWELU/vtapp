@@ -8,6 +8,8 @@ namespace MaxMind\WebService\Http;
  * Class RequestFactory.
  *
  * @internal
+ *
+ * @final
  */
 class RequestFactory
 {
@@ -15,25 +17,20 @@ class RequestFactory
      * Keep the cURL resource here, so that if there are multiple API requests
      * done the connection is kept alive, SSL resumption can be used
      * etcetera.
-     *
-     * @var \CurlHandle|null
      */
-    private $ch;
-
-    public function __destruct()
-    {
-        if (!empty($this->ch)) {
-            curl_close($this->ch);
-        }
-    }
+    private ?\CurlHandle $ch = null;
 
     /**
-     * @return \CurlHandle
+     * @throws \RuntimeException if the cURL handle cannot be initialized
      */
-    private function getCurlHandle()
+    private function getCurlHandle(): \CurlHandle
     {
-        if (empty($this->ch)) {
-            $this->ch = curl_init();
+        if ($this->ch === null) {
+            $ch = curl_init();
+            if ($ch === false) {
+                throw new \RuntimeException('Unable to initialize cURL handle');
+            }
+            $this->ch = $ch;
         }
 
         return $this->ch;
@@ -41,11 +38,14 @@ class RequestFactory
 
     /**
      * @param array<string, mixed> $options
+     *
+     * @throws \RuntimeException if the cURL handle cannot be initialized
      */
     public function request(string $url, array $options): Request
     {
         $options['curlHandle'] = $this->getCurlHandle();
 
+        // @phpstan-ignore argument.type (options array is built dynamically by Client)
         return new CurlRequest($url, $options);
     }
 }

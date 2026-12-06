@@ -1,4 +1,4 @@
-@blaze
+@blaze(fold: true)
 
 @props([
     'legend' => null,
@@ -7,6 +7,7 @@
 
 @php
 $classes = Flux::classes()
+    ->add('min-w-0') // This is here to allow nested select elements like flux::select listbox variant to truncate properly...
     ->add('[&[disabled]_[data-flux-label]]:opacity-50') // Dim labels when the fieldset is disabled...
     ->add('[&[disabled]_[data-flux-legend]]:opacity-50') // Dim legend when the fieldset is disabled...
 
@@ -19,11 +20,11 @@ $classes = Flux::classes()
     ->add('[&>[data-flux-field]:last-child]:mb-0!')
 
     // Adjust spacing below legend...
-    ->add('[&>legend]:mb-4')
-    ->add('[&>legend:has(+[data-flux-description])]:mb-2')
+    ->add('[&>[data-flux-legend]]:mb-4')
+    ->add('[&>[data-flux-legend]:has(+[data-flux-description])]:mb-2')
 
     // Adjust spacing below description...
-    ->add('[&>legend+[data-flux-description]]:mb-4')
+    ->add('[&>[data-flux-legend]+[data-flux-description]]:mb-4')
     ;
 @endphp
 

@@ -26,7 +26,7 @@ class Position implements Arrayable
     /**
      * The location's currency code.
      */
-    public ?string $currencyCode;
+    public ?string $currencyCode = null;
 
     /**
      * The location's country code.
@@ -50,6 +50,8 @@ class Position implements Arrayable
 
     /**
      * The location's zip code.
+     *
+     * @deprecated Use $postalCode instead.
      */
     public ?string $zipCode = null;
 
