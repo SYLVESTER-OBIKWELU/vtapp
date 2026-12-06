@@ -385,7 +385,6 @@ function revealErrors(root) {
     });
 }
 
-Livewire.start();
 
 /* ---------- Inbox widescreen reading (state on <html>, so Livewire updates never reset it) ---------- */
 const WIDE_KEY = "vtapp-inbox-wide";
@@ -494,3 +493,6 @@ const restoreLayoutState = () => {
 };
 document.addEventListener("livewire:navigating", (e) => e.detail?.onSwap?.(restoreLayoutState));
 document.addEventListener("livewire:navigated", restoreLayoutState);
+
+// Start last: every Alpine component above must be registered before Alpine boots.
+Livewire.start();
