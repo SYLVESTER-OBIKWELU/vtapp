@@ -8,7 +8,7 @@
 @section('signature', 'The ' . config('app.name') . ' team')
 
 @section('content')
-    @if ($data['greeting'] ?? true)
+    @if ($data['greeting'] ?? false)
         @php $recipient = \Illuminate\Support\Str::of($data['recipient_name'] ?? '')->trim()->before(' ')->ucfirst(); @endphp
         <p class="m-strong" style="margin:0 0 14px; color:#0c0f17; font-weight:500;">Hello{{ $recipient->isNotEmpty() ? ' ' . $recipient : '' }},</p>
     @endif
