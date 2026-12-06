@@ -24,12 +24,31 @@ class Message extends Mailable
         $this->data = $data;
     }
 
-        public function build()
+    public function build()
     {
-        return $this->from(config('mail.from.address'), $this->data['name'])
-                    ->subject($this->data['subject'])
-                    ->view('mail.template')
-                    ->with('data', $this->data);
+        $mail = $this->from(config('mail.from.address'), $this->data['name'])
+            ->subject($this->data['subject'])
+            ->view('mail.template')
+            ->with('data', $this->data);
+
+        // Inbox replies: thread with the original message in the recipient's mail client.
+        $inReplyTo = $this->data['in_reply_to'] ?? null;
+        $references = $this->data['references'] ?? null;
+        if ($inReplyTo || $references) {
+            $mail->withSymfonyMessage(function (\Symfony\Component\Mime\Email $message) use ($inReplyTo, $references) {
+                $headers = $message->getHeaders();
+                if ($inReplyTo) {
+                    $headers->addIdHeader('In-Reply-To', trim($inReplyTo, ' <>'));
+                }
+                $ids = collect(preg_split('/\s+/', trim(($references ?? '') . ' ' . ($inReplyTo ?? ''))))
+                    ->filter()->map(fn ($id) => trim($id, '<>'))->unique()->values()->all();
+                if ($ids) {
+                    $headers->addIdHeader('References', $ids);
+                }
+            });
+        }
+
+        return $mail;
     }
 
 //     public function build()
