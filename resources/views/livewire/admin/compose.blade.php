@@ -98,7 +98,7 @@
             </div>
 
             <div class="flex flex-col-reverse gap-3 border-t border-line bg-surface/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 rounded-b-xl">
-                <p class="text-xs text-subtle">Sent from {{ config('mail.from.address') }} with the VTAPP email design. Light and dark mode supported.</p>
+                <p class="text-xs text-subtle">Sent from {{ $fromAddress }} with the VTAPP email design. Light and dark mode supported.</p>
                 <div class="flex gap-2">
                     <button type="button" class="btn btn-secondary" wire:click="preview" wire:loading.attr="disabled" wire:target="preview">
                         <i class="bi bi-eye" aria-hidden="true"></i> Preview
@@ -114,6 +114,7 @@
 
         {{-- Quick recipients --}}
         <aside class="space-y-4">
+            @if ($isDefaultMailbox)
             <section class="card p-5">
                 <h2 class="text-sm font-semibold text-fg">Add a group</h2>
                 <p class="mt-1 text-xs text-muted">Adds every address in the list to <em>To</em> and switches to individual copies, so addresses stay private.</p>
@@ -131,6 +132,7 @@
                     @endforeach
                 </div>
             </section>
+            @endif
             <section class="card p-5 text-sm text-muted">
                 <h2 class="text-sm font-semibold text-fg">Tips</h2>
                 <ul class="mt-3 space-y-2.5">

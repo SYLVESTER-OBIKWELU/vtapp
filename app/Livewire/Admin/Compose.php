@@ -8,6 +8,7 @@ use App\Models\Contact;
 use App\Models\NewsLetter;
 use App\Models\SentEmail;
 use App\Services\AdminMailer;
+use App\Support\CurrentMailbox;
 use App\Support\EmailHtml;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -62,6 +63,9 @@ class Compose extends Component
 
     public function addAudience(string $audience): void
     {
+        if (! CurrentMailbox::isDefault()) {
+            return; // website lists belong to the default mailbox
+        }
         $emails = match ($audience) {
             'subscribers' => NewsLetter::query()->pluck('email')->all(),
             'contacts' => Contact::query()->distinct()->pluck('email')->all(),
@@ -153,6 +157,7 @@ class Compose extends Component
         }
 
         AdminMailer::queue([
+            'mailbox_id' => CurrentMailbox::id(),
             'type' => 'compose',
             'mode' => $this->mode,
             'subject' => $this->subject,
@@ -181,7 +186,7 @@ class Compose extends Component
 
     public function resend(int $id): void
     {
-        $email = SentEmail::findOrFail($id);
+        $email = SentEmail::forMailbox(CurrentMailbox::id())->findOrFail($id);
         $this->to = $email->to ?? [];
         $this->cc = $email->cc ?? [];
         $this->bcc = $email->bcc ?? [];
@@ -195,7 +200,7 @@ class Compose extends Component
 
     public function render()
     {
-        $history = SentEmail::query()->latest()->paginate(8, ['id', 'type', 'mode', 'subject', 'to', 'cc', 'bcc', 'recipient_count', 'sent_count', 'failed_count', 'status', 'created_at']);
+        $history = SentEmail::forMailbox(CurrentMailbox::id())->latest()->paginate(8, ['id', 'type', 'mode', 'subject', 'to', 'cc', 'bcc', 'recipient_count', 'sent_count', 'failed_count', 'status', 'created_at']);
 
         // Keep polling while anything is still being delivered.
         $pending = $history->getCollection()->contains(fn ($e) => in_array($e->status, ['queued', 'sending'], true));
@@ -207,7 +212,9 @@ class Compose extends Component
                 'subscribers' => NewsLetter::count(),
                 'contacts' => Contact::query()->distinct()->count('email'),
             ],
-            'viewingEmail' => $this->viewing ? SentEmail::find($this->viewing) : null,
+            'viewingEmail' => $this->viewing ? SentEmail::forMailbox(CurrentMailbox::id())->find($this->viewing) : null,
+            'isDefaultMailbox' => CurrentMailbox::isDefault(),
+            'fromAddress' => CurrentMailbox::get()?->email ?? config('mail.from.address'),
         ]);
     }
 }
