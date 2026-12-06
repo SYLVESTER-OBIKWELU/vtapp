@@ -8,15 +8,13 @@
         ],
         // With an added mailbox selected, only its Inbox and Compose apply.
         'Inbox' => \App\Support\CurrentMailbox::isDefault() ? [
-            ['Inbox', route('admin.inbox'), 'icon-envelope', request()->routeIs('admin.inbox') && request('folder') !== 'drafts', $inboxUnread ?? 0],
-            ['Drafts', route('admin.inbox', ['folder' => 'drafts']), 'icon-pencil', request()->routeIs('admin.inbox') && request('folder') === 'drafts'],
+            ['Inbox', route('admin.inbox'), 'icon-envelope', request()->routeIs('admin.inbox'), $inboxUnread ?? 0],
             ['Website enquiries', route('messages'), 'icon-chat-square-text', request()->routeIs('messages'), $newMessages ?? 0],
             ['Compose', route('admin.compose'), 'icon-pencil-square', request()->routeIs('admin.compose')],
             ['Responses', route('responses'), 'icon-reply', request()->routeIs('responses')],
             ['Newsletter', route('newsletter'), 'icon-envelope-paper', request()->routeIs('newsletter')],
         ] : [
-            ['Inbox', route('admin.inbox'), 'icon-envelope', request()->routeIs('admin.inbox') && request('folder') !== 'drafts', $inboxUnread ?? 0],
-            ['Drafts', route('admin.inbox', ['folder' => 'drafts']), 'icon-pencil', request()->routeIs('admin.inbox') && request('folder') === 'drafts'],
+            ['Inbox', route('admin.inbox'), 'icon-envelope', request()->routeIs('admin.inbox'), $inboxUnread ?? 0],
             ['Compose', route('admin.compose'), 'icon-pencil-square', request()->routeIs('admin.compose')],
         ],
         'Analytics' => [
