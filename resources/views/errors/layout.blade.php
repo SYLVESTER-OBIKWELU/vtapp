@@ -3,7 +3,7 @@
     Deliberately self-contained: no database, session or auth calls, so it still
     renders when the application itself is failing.
 
-    Sections: code, title, message, icon (Bootstrap icon), actions (optional, replaces default buttons).
+    Sections: code, title, message, icon (an icon-* class), actions (optional, replaces default buttons).
 --}}
 @php
     $inAdmin = request()->is('vtadmin*') || request()->is('settings*');
