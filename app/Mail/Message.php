@@ -26,7 +26,7 @@ class Message extends Mailable
 
     public function build()
     {
-        $mail = $this->from(config('mail.from.address'), $this->data['name'])
+        $mail = $this->from($this->data['from_address'] ?? config('mail.from.address'), $this->data['name'])
             ->subject($this->data['subject'])
             ->view('mail.template')
             ->with('data', $this->data);

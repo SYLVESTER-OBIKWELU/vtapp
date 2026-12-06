@@ -33,6 +33,7 @@ class AdminMailer
 
         $log = SentEmail::create([
             'user_id' => auth()->id(),
+            'mailbox_id' => $email['mailbox_id'] ?? null,
             'type' => $email['type'] ?? 'compose',
             'mode' => $mode,
             'subject' => $email['subject'],
@@ -62,7 +63,8 @@ class AdminMailer
         $log->update(['status' => 'sending']);
 
         $data = array_merge([
-            'name' => config('app.name'),
+            'name' => $log->mailbox?->name ?: config('app.name'),
+            'from_address' => $log->mailbox?->email,
             'subject' => $log->subject,
             'body' => $log->body,
         ], $extra);
@@ -71,7 +73,7 @@ class AdminMailer
         if (! empty($extra['forward_attachments_from'])) {
             try {
                 $original = \App\Models\InboxMessage::with('folder')->find($extra['forward_attachments_from']);
-                $data['attach'] = $original ? app(Inbox::class)->attachments($original) : [];
+                $data['attach'] = $original ? Inbox::forFolder($original->folder)->attachments($original) : [];
             } catch (Throwable $e) {
                 Log::warning('Forward: could not fetch the original attachments: ' . $e->getMessage());
             }
@@ -80,11 +82,12 @@ class AdminMailer
         $sent = 0;
         $failures = [];
 
+        $mailer = self::mailer($log->mailbox);
         $raw = null;
-        $send = function (array $to, array $cc = [], array $bcc = []) use ($log, $data, &$sent, &$failures, &$raw) {
+        $send = function (array $to, array $cc = [], array $bcc = []) use ($log, $data, $mailer, &$sent, &$failures, &$raw) {
             try {
                 $mailable = $log->type === 'newsletter' ? new NewsLetter($data) : new Message($data);
-                $pending = Mail::to($to);
+                $pending = $mailer->to($to);
                 if ($cc) {
                     $pending->cc($cc);
                 }
@@ -112,7 +115,7 @@ class AdminMailer
         // Replies from the admin inbox: keep a copy in the mailbox's Sent folder and flag the original.
         if ((! empty($extra['inbox_message_id']) || ! empty($extra['save_to_sent'])) && $raw && $sent > 0) {
             try {
-                $inbox = app(Inbox::class);
+                $inbox = Inbox::for($log->mailbox);
                 $inbox->saveToSent($raw);
                 if (! empty($extra['inbox_message_id']) && ($original = \App\Models\InboxMessage::find($extra['inbox_message_id']))) {
                     $inbox->markAnswered($original);
@@ -129,6 +132,24 @@ class AdminMailer
             'failures' => $failures ?: null,
             'status' => $failed === 0 ? 'sent' : ($sent === 0 ? 'failed' : 'partial'),
             'sent_at' => now(),
+        ]);
+    }
+
+    /** SMTP mailer for a mailbox (its own Hostinger login), or the default mailer. */
+    public static function mailer(?\App\Models\Mailbox $mailbox): \Illuminate\Contracts\Mail\Mailer
+    {
+        if (! $mailbox) {
+            return Mail::mailer();
+        }
+
+        return Mail::build([
+            'transport' => 'smtp',
+            'scheme' => 'smtps',
+            'host' => $mailbox->smtp_host,
+            'port' => $mailbox->smtp_port,
+            'username' => $mailbox->email,
+            'password' => $mailbox->password,
+            'timeout' => 30,
         ]);
     }
 
