@@ -39,6 +39,7 @@ $PHP artisan down --retry=15 || true
 echo "→ Updating code"
 # Reset to exactly what was fetched (works even when the clone has no
 # origin/<branch> tracking ref, as with Hostinger Git deployments).
+PREVIOUS_REV=$(git rev-parse HEAD 2>/dev/null || true)
 git fetch --prune origin "$BRANCH"
 git reset --hard FETCH_HEAD
 
@@ -72,6 +73,33 @@ if [ -n "$PUBLIC_PATH" ]; then
         (cd public && find . -path ./storage -prune -o -type f ! -name index.php -print | while read -r f; do
             mkdir -p "$PUBLIC_PATH/$(dirname "$f")" && cp -p "$f" "$PUBLIC_PATH/$f"; done)
     fi
+
+    # The web root also holds things this app does not own, so never mirror-delete.
+    # Remove only files git deleted from public/ since the previous deploy...
+    if [ -n "$PREVIOUS_REV" ] && [ "$PREVIOUS_REV" != "$(git rev-parse HEAD)" ]; then
+        git diff --name-only --diff-filter=D "$PREVIOUS_REV" HEAD -- public/ | while read -r f; do
+            rel="${f#public/}"
+            case "$rel" in index.php|storage|storage/*|''|*..*) continue ;; esac
+            rm -f "${PUBLIC_PATH:?}/${rel:?}" && echo "  removed $rel"
+        done
+    fi
+    # ...and old build files that no deploy references any more.
+    find "$PUBLIC_PATH/build/assets" -type f -mtime +7 2>/dev/null | while read -r f; do
+        name="$(basename "$f")"
+        grep -q "$name" public/build/manifest.json || rm -f "${f:?}"
+    done
+    # One-time cleanup of files removed before this cleanup step existed
+    # (old Bootstrap template, unused images): everything deleted since 089b01ad.
+    if [ ! -f storage/app/.public-cleanup-089b01ad ] && git cat-file -e 089b01ad3b357fa61c9d415e85de944dea080b42 2>/dev/null; then
+        git diff --name-only --diff-filter=D 089b01ad3b357fa61c9d415e85de944dea080b42 HEAD -- public/ | while read -r f; do
+            rel="${f#public/}"
+            case "$rel" in index.php|storage|storage/*|''|*..*) continue ;; esac
+            rm -f "${PUBLIC_PATH:?}/${rel:?}"
+        done
+        echo "  removed files retired since 089b01ad"
+        touch storage/app/.public-cleanup-089b01ad
+    fi
+    find "$PUBLIC_PATH/home" "$PUBLIC_PATH/portfolio" -type d -empty -delete 2>/dev/null || true
 fi
 
 $PHP artisan up
