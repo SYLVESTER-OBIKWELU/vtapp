@@ -7,6 +7,7 @@ use App\Models\InboxMessage;
 use App\Support\EmailHtml;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -113,8 +114,15 @@ class Inbox
      */
     public function sync(): array
     {
+        // Folder discovery is a separate round trip; folders rarely change, so do it hourly.
+        $folders = InboxFolder::query()->get()->keyBy('key')->all();
+        if (! $folders || ! Cache::has('inbox:folders-discovered')) {
+            $folders = $this->discoverFolders();
+            Cache::put('inbox:folders-discovered', true, now()->addHour());
+        }
+
         $result = [];
-        foreach ($this->discoverFolders() as $key => $folder) {
+        foreach ($folders as $key => $folder) {
             try {
                 $result[$key] = $this->syncFolder($folder);
             } catch (Throwable $e) {
@@ -126,6 +134,39 @@ class Inbox
         $this->repairHeaders();
 
         return $result;
+    }
+
+    /** True while a sync is running (page requests never wait for one). */
+    public static function syncing(): bool
+    {
+        return Cache::has('inbox:syncing');
+    }
+
+    /**
+     * Start a sync after the current response has been sent. Returns false if one is
+     * already running. The outcome is kept in the cache for the page to report.
+     */
+    public static function syncInBackground(): bool
+    {
+        if (! self::configured() || ! Cache::add('inbox:syncing', now()->timestamp, 180)) {
+            return false;
+        }
+
+        dispatch(function () {
+            @set_time_limit(170);
+            try {
+                $result = app(self::class)->sync();
+                Cache::put('inbox:last-result', ['new' => array_sum($result), 'at' => now()->timestamp], 600);
+                Cache::forget('inbox:last-error');
+            } catch (Throwable $e) {
+                report($e);
+                Cache::put('inbox:last-error', $e->getMessage(), 600);
+            } finally {
+                Cache::forget('inbox:syncing');
+            }
+        })->afterResponse();
+
+        return true;
     }
 
     public function syncFolder(InboxFolder $folder): int
@@ -162,7 +203,7 @@ class Inbox
         }
 
         // Refresh read/flag state for the most recent messages (changes made in webmail or on a phone).
-        $recent = $folder->messages()->orderByDesc('uid')->limit(100)->pluck('id', 'uid')->all();
+        $recent = $folder->messages()->orderByDesc('uid')->limit(50)->pluck('id', 'uid')->all();
         if ($recent) {
             foreach (array_chunk(array_keys($recent), 50) as $chunk) {
                 foreach ($this->fetch($folder, $chunk, withBody: false) as $message) {
@@ -385,6 +426,36 @@ class Inbox
         } catch (Throwable $e) {
             Log::info('Could not set the answered flag on the mail server: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * All attachments of a message in one fetch (used when forwarding). Stops adding
+     * files once $maxBytes is reached, to stay within SMTP size limits.
+     *
+     * @return array<int, array{name:string, mime:string, content:string}>
+     */
+    public function attachments(InboxMessage $local, int $maxBytes = 20 * 1024 * 1024): array
+    {
+        $message = $this->remote($local, withBody: true);
+        $files = [];
+        $total = 0;
+        foreach ($message?->getAttachments() ?? [] as $index => $attachment) {
+            if (! collect($local->attachments ?? [])->contains('index', $index)) {
+                continue; // inline images were already embedded in the body
+            }
+            $content = (string) $attachment->content;
+            if ($total + strlen($content) > $maxBytes) {
+                break;
+            }
+            $total += strlen($content);
+            $files[] = [
+                'name' => (string) ($attachment->name ?: $attachment->filename ?: 'attachment'),
+                'mime' => (string) ($attachment->getMimeType() ?: 'application/octet-stream'),
+                'content' => $content,
+            ];
+        }
+
+        return $files;
     }
 
     /** @return array{name:string, mime:string, content:string}|null */
