@@ -1,6 +1,6 @@
 <section id="about" class="section">
     <div class="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <div class="lg:col-span-5" data-reveal>
+        <div class="lg:sticky lg:top-24 lg:col-span-5 lg:self-start" data-reveal>
             <div class="relative overflow-hidden rounded-2xl border border-line" style="box-shadow: var(--shadow-lg)">
                 <img decoding="async" src="{{ asset('portfolio/img/portrait-about-1080.jpg') }}"
                         srcset="{{ asset('portfolio/img/portrait-about-640.jpg') }} 640w, {{ asset('portfolio/img/portrait-about-1080.jpg') }} 1080w"
@@ -16,7 +16,7 @@
             </div>
         </div>
 
-        <div class="lg:col-span-7 lg:pt-4">
+        <div class="lg:sticky lg:top-24 lg:col-span-7 lg:self-start lg:pt-4">
             <div data-reveal>
                 <p class="eyebrow">About</p>
                 <h2 class="h-section">Engineering digital products that create measurable business value.</h2>
