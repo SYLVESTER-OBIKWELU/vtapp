@@ -52,12 +52,12 @@ class VisitorService
     }
 
     /**
-     * Get detailed device information
+     * Get detailed device information from a user agent string.
      */
-    public static function getDeviceInfo(Request $request): array
+    public static function getDeviceInfo(Request|string|null $request): array
     {
         $agent = new Agent();
-        $agent->setUserAgent($request->userAgent());
+        $agent->setUserAgent($request instanceof Request ? $request->userAgent() : (string) $request);
 
         // Get device type
         $deviceType = 'Desktop';
@@ -180,34 +180,58 @@ class VisitorService
     }
 
     /**
-     * Track a visitor - main method to call from Livewire components
+     * Record a visit after the response has been sent, so page loads never wait
+     * for the IP location lookup. $model is Visitor (site visits) or Portfolio
+     * (portfolio page views); each IP is counted once per day per model.
+     *
+     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $model
+     */
+    public static function trackLater(Request $request, string $model = Visitor::class): void
+    {
+        $ip = self::getRealIp($request);
+        $userAgent = (string) $request->userAgent();
+
+        dispatch(fn () => self::record($ip, $userAgent, $model))->afterResponse();
+    }
+
+    /**
+     * Track a visitor immediately (kept for existing callers).
      */
     public static function track(Request $request): ?Visitor
     {
-        $ip = self::getRealIp($request);
-        $deviceInfo = self::getDeviceInfo($request);
-        $locationInfo = self::getLocation($ip);
+        return self::record(self::getRealIp($request), (string) $request->userAgent(), Visitor::class);
+    }
 
-        // Check if visitor exists today
-        $visitor = Visitor::where('ip_address', $ip)
-            ->whereDate('created_at', now()->toDateString())
-            ->first();
+    /**
+     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $model
+     */
+    public static function record(string $ip, string $userAgent, string $model = Visitor::class): ?\Illuminate\Database\Eloquent\Model
+    {
+        try {
+            $deviceInfo = self::getDeviceInfo($userAgent);
+            if ($deviceInfo['is_robot']) {
+                return null; // search engines and crawlers are not visitors
+            }
 
-        if ($visitor) {
-            // Update existing visitor
-            $visitor->update([
+            // Returning visitor today: refresh the timestamp only (no location lookup).
+            $existing = $model::where('ip_address', $ip)
+                ->where('created_at', '>=', now()->startOfDay())
+                ->first();
+            if ($existing) {
+                $existing->touch();
+
+                return $existing;
+            }
+
+            return $model::create([
+                'ip_address' => $ip,
                 'device' => $deviceInfo['device_string'],
-                'location' => $locationInfo['location'],
+                'location' => self::getLocation($ip)['location'],
             ]);
-            $visitor->touch();
-            return $visitor;
-        }
+        } catch (\Throwable $e) {
+            Log::warning('Visit tracking failed: ' . $e->getMessage());
 
-        // Create new visitor
-        return Visitor::create([
-            'ip_address' => $ip,
-            'device' => $deviceInfo['device_string'],
-            'location' => $locationInfo['location'],
-        ]);
+            return null;
+        }
     }
 }
