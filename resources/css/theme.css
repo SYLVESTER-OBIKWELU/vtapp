@@ -3,6 +3,8 @@
  * and scrollbar. Imported by site.css (public site) and admin.css (admin panel).
  */
 
+@import "./icons.css"; /* SVG icon set (scripts/build-icons.mjs) */
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------- Design tokens ---------- */
