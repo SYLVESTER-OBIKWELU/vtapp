@@ -2,28 +2,27 @@
 
 namespace App\Livewire\Admin;
 
-use App\Livewire\Concerns\HandlesEditorImages;
-use App\Livewire\Concerns\SuggestsEmails;
 use App\Models\InboxFolder;
 use App\Models\InboxMessage;
-use App\Services\AdminMailer;
 use App\Services\Inbox as InboxService;
 use App\Support\CurrentMailbox;
-use App\Support\EmailHtml;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Throwable;
 
+/**
+ * Admin Inbox: folders, search and the conversation list. The reader is the
+ * InboxReader child component; rows open it in the browser without reloading the list.
+ */
 #[Layout('components.layouts.app')]
 #[Title('Inbox')]
 class Inbox extends Component
 {
-    use HandlesEditorImages, SuggestsEmails, WithPagination;
+    use WithPagination;
 
     #[Url(except: 'inbox')]
     public string $folder = 'inbox';
@@ -34,31 +33,9 @@ class Inbox extends Component
     #[Url(except: false)]
     public bool $unreadOnly = false;
 
+    /** Conversation open when the page loads (?m=); later changes happen in the browser. */
     #[Url(as: 'm', except: null)]
     public ?int $openId = null;
-
-    // Reply composer
-    public bool $replying = false;
-
-    /** @var string[] */
-    public array $to = [];
-
-    /** @var string[] */
-    public array $cc = [];
-
-    public string $subject = '';
-
-    public string $body = '';
-
-    public bool $quote = true;
-
-    /** reply | forward */
-    public string $mode = 'reply';
-
-    public bool $withAttachments = true;
-
-    /** The message in the open conversation that is being replied to or forwarded. */
-    public ?int $targetId = null;
 
     public ?string $syncError = null;
 
@@ -76,6 +53,7 @@ class Inbox extends Component
         }
     }
 
+
     /** A message from the selected mailbox only. */
     private function findMessage(?int $id): InboxMessage
     {
@@ -84,6 +62,7 @@ class Inbox extends Component
             ->findOrFail($id);
     }
 
+
     public function updating(string $name): void
     {
         if (in_array($name, ['search', 'unreadOnly', 'folder'], true)) {
@@ -91,9 +70,11 @@ class Inbox extends Component
         }
         if ($name === 'folder') {
             $this->openId = null;
-            $this->closeReply();
+            $this->dispatch('close-conversation')->to(InboxReader::class);
+            $this->dispatch('conversation-closed');
         }
     }
+
 
     /** Runs after the first render (wire:init), so the page shows cached mail instantly. */
     public function syncIfStale(): void
@@ -104,8 +85,45 @@ class Inbox extends Component
         $last = InboxFolder::forMailbox(CurrentMailbox::id())->max('synced_at');
         if (! $last || now()->diffInSeconds($last, true) > config('inbox.stale_after')) {
             $this->sync(quiet: true);
+
+            return;
         }
+        $this->skipRender();
     }
+
+    /** Fingerprint of the mailbox's local copy, to skip re-rendering when nothing changed. */
+    public string $listVersion = '';
+
+    private function listFingerprint(): string
+    {
+        $row = InboxFolder::forMailbox(CurrentMailbox::id())
+            ->selectRaw('MAX(synced_at) as s, SUM(total) as t, SUM(unread) as u, MAX(updated_at) as m')->first();
+
+        return md5(json_encode($row?->only(['s', 't', 'u', 'm'])));
+    }
+
+    /**
+     * Periodic check from the page: the scheduler keeps the local copy fresh, so this
+     * only re-renders the list when the copy changed (and starts a sync only as a
+     * fallback when the scheduler has not run for a while).
+     */
+    public function refreshList(): void
+    {
+        $fingerprint = $this->listFingerprint();
+        if ($fingerprint === $this->listVersion) {
+            $this->syncIfStale(); // renders only if it actually starts a sync
+
+            return;
+        }
+        $this->listVersion = $fingerprint;
+    }
+
+    /** The reader changed read state: refresh the list (dots and folder counts). */
+    #[On('inbox-counts-changed')]
+    public function refreshCounts(): void
+    {
+    }
+
 
     /**
      * Ask for a sync. It runs after this response (the page never waits on the mail
@@ -118,12 +136,18 @@ class Inbox extends Component
         if (! $quiet) {
             $this->dispatch('alert', text: 'Checking for new mail…', icon: 'info');
         }
+        if (! $this->watchingSync) {
+            $this->skipRender();
+        }
     }
+
 
     /** Called by the short poll while a sync is running. */
     public function checkSync(): void
     {
         if (InboxService::syncing(CurrentMailbox::id())) {
+            $this->skipRender(); // nothing changed yet: keep the poll cheap
+
             return;
         }
         $this->watchingSync = false;
@@ -137,39 +161,6 @@ class Inbox extends Component
         $this->announceSync = false;
     }
 
-    public function open(int $id): void
-    {
-        $message = $this->findMessage($id);
-        $this->openId = $id;
-        $this->closeReply();
-
-        // Opening a conversation reads all of it (like Gmail).
-        $unread = $this->threadQuery($message)->where('seen', false)->with('folder')->limit(50)->get();
-        foreach ($unread as $item) {
-            InboxService::forFolder($item->folder)->setSeen($item, true);
-        }
-    }
-
-    /** All messages of a conversation in the selected mailbox (Trash only when viewing Trash). */
-    private function threadQuery(InboxMessage $message)
-    {
-        return InboxMessage::query()
-            ->whereHas('folder', fn ($q) => $q->forMailbox(CurrentMailbox::id())
-                ->when($this->folder !== 'trash', fn ($q) => $q->where('key', '!=', 'trash'))
-                ->where('key', '!=', 'drafts'))
-            ->when($message->thread_id, fn ($q) => $q->where('thread_id', $message->thread_id), fn ($q) => $q->whereKey($message->id));
-    }
-
-    /** The message a reply/forward applies to: the given one, or the latest received in the conversation. */
-    private function target(?int $id): InboxMessage
-    {
-        if ($id) {
-            return $this->findMessage($id);
-        }
-        $open = $this->findMessage($this->openId);
-
-        return $this->threadQuery($open)->with('folder')->orderByDesc('sent_at')->orderByDesc('id')->first() ?? $open;
-    }
 
     public function deleteDraft(int $id): void
     {
@@ -181,166 +172,10 @@ class Inbox extends Component
         $this->dispatch('alert', text: 'Draft deleted.', icon: 'success');
     }
 
-    public function back(): void
-    {
-        $this->openId = null;
-        $this->closeReply();
-    }
-
-    public function toggleSeen(int $id): void
-    {
-        $message = $this->findMessage($id);
-        InboxService::forFolder($message->folder)->setSeen($message, ! $message->seen);
-        if ($message->seen === false && $this->openId === $id) {
-            $this->openId = null;
-        }
-        $this->dispatch('alert', text: $message->fresh()->seen ? 'Marked as read.' : 'Marked as unread.', icon: 'success');
-    }
-
-    public function reply(bool $all = false, ?int $id = null): void
-    {
-        $message = $this->target($id);
-        $this->targetId = $message->id;
-        $self = strtolower((string) CurrentMailbox::email());
-        $from = strtolower((string) (CurrentMailbox::get()?->email ?? config('mail.from.address')));
-        $isMine = fn ($email) => in_array(strtolower($email), [$self, $from], true);
-
-        // In Sent, "reply" goes back to the original recipients.
-        $primary = $message->folder->key === 'sent'
-            ? collect($message->to)->pluck('email')
-            : collect($message->reply_to ?: [['email' => $message->from_email]])->pluck('email');
-
-        $this->to = $primary->filter()->reject($isMine)->unique()->values()->all();
-        $this->cc = $all
-            ? collect(array_merge($message->to ?? [], $message->cc ?? []))->pluck('email')
-                ->reject($isMine)->reject(fn ($e) => in_array($e, $this->to, true))->unique()->values()->all()
-            : [];
-        if (! $this->to && $this->cc) {
-            $this->to = [array_shift($this->cc)];
-        }
-
-        $subject = (string) $message->subject;
-        $this->subject = preg_match('/^\s*re:/i', $subject) ? $subject : 'Re: ' . $subject;
-        $this->body = '';
-        $this->quote = true;
-        $this->mode = 'reply';
-        $this->replying = true;
-        $this->resetValidation();
-    }
-
-    public function forward(?int $id = null): void
-    {
-        $message = $this->target($id);
-        $this->targetId = $message->id;
-
-        $subject = (string) $message->subject;
-        $this->subject = preg_match('/^\s*(fwd?|fw):/i', $subject) ? $subject : 'Fwd: ' . $subject;
-        $this->to = [];
-        $this->cc = [];
-        $this->body = '';
-        $this->withAttachments = true;
-        $this->mode = 'forward';
-        $this->replying = true;
-        $this->resetValidation();
-    }
-
-    public function closeReply(): void
-    {
-        $this->reset('replying', 'to', 'cc', 'subject', 'body', 'mode', 'targetId');
-        $this->resetValidation();
-    }
-
-    /** The original message, formatted for forwarding. */
-    private function forwardedBlock(InboxMessage $message): string
-    {
-        $list = fn ($people) => collect($people ?? [])->map(fn ($a) => $a['name'] ? "{$a['name']} <{$a['email']}>" : $a['email'])->implode(', ');
-        $from = $message->from_name ? "{$message->from_name} <{$message->from_email}>" : (string) $message->from_email;
-        $original = $message->html ? EmailHtml::clean($message->html) : '<p>' . nl2br(e((string) $message->text)) . '</p>';
-
-        $rows = array_filter([
-            'From' => $from,
-            'Date' => $message->sent_at?->format('D, j M Y \a\t g:i A'),
-            'Subject' => (string) $message->subject,
-            'To' => $list($message->to),
-            'Cc' => $list($message->cc),
-        ]);
-        $header = collect($rows)->map(fn ($v, $k) => '<strong>' . e($k) . ':</strong> ' . e($v))->implode('<br>');
-
-        return '<hr><p>---------- Forwarded message ----------<br>' . $header . '</p>' . $original;
-    }
-
-    public function sendReply(): void
-    {
-        $this->to = AdminMailer::normalise($this->to);
-        $this->cc = AdminMailer::normalise($this->cc);
-        $this->validate([
-            'to' => 'required|array|min:1',
-            'to.*' => 'email',
-            'cc.*' => 'email',
-            'subject' => 'required|string|max:200',
-            'body' => $this->mode === 'forward' ? 'nullable|string|max:200000' : 'required|string|max:200000',
-        ], [
-            'to.required' => 'Add at least one recipient.',
-            'body.required' => 'Write a reply before sending.',
-        ]);
-
-        $message = $this->findMessage($this->targetId ?? $this->openId);
-        $body = EmailHtml::clean($this->body);
-
-        if ($this->mode === 'forward') {
-            $includeFiles = $this->withAttachments && ! empty($message->attachments);
-            AdminMailer::queue([
-                'mailbox_id' => CurrentMailbox::id(),
-                'type' => 'compose',
-                'subject' => $this->subject,
-                'body' => $body . $this->forwardedBlock($message),
-                'to' => $this->to,
-                'cc' => $this->cc,
-                'extra' => array_filter([
-                    'greeting' => false,
-                    'forward_attachments_from' => $includeFiles ? $message->id : null,
-                    'save_to_sent' => true,
-                ], fn ($v) => $v !== null),
-            ]);
-
-            $count = count($this->to) + count($this->cc);
-            $this->closeReply();
-            $this->dispatch('alert', text: 'Forwarded to ' . $count . ' ' . Str::plural('recipient', $count) . ($includeFiles ? ' with attachments.' : '.'), icon: 'success');
-
-            return;
-        }
-
-        if ($this->quote) {
-            $original = Str::limit(InboxService::plainText($message), 4000);
-            $when = $message->sent_at?->format('j M Y \a\t g:i A');
-            $who = $message->from_name ? "{$message->from_name} <{$message->from_email}>" : $message->from_email;
-            $body .= '<p>On ' . e($when) . ', ' . e($who) . ' wrote:</p><blockquote><p>' . nl2br(e($original)) . '</p></blockquote>';
-        }
-
-        $references = trim(($message->references ?? '') . ' ' . ($message->message_id ?? ''));
-
-        AdminMailer::queue([
-            'mailbox_id' => CurrentMailbox::id(),
-            'type' => 'reply',
-            'subject' => $this->subject,
-            'body' => $body,
-            'to' => $this->to,
-            'cc' => $this->cc,
-            'extra' => array_filter([
-                'greeting' => false,
-                'in_reply_to' => $message->message_id,
-                'references' => $references ?: null,
-                'inbox_message_id' => $message->id,
-            ], fn ($v) => $v !== null),
-        ]);
-
-        $count = count($this->to) + count($this->cc);
-        $this->closeReply();
-        $this->dispatch('alert', text: 'Reply is on its way to ' . $count . ' ' . Str::plural('recipient', $count) . '.', icon: 'success');
-    }
 
     public function render()
     {
+        $this->listVersion = $this->listFingerprint();
         $folders = InboxFolder::forMailbox(CurrentMailbox::id())->get()->keyBy('key');
         $current = $folders->get($this->folder);
 
@@ -373,15 +208,6 @@ class Inbox extends Component
                     ->unique()->values()->take(3)->implode(', '),
             ]);
 
-        $message = $this->openId
-            ? InboxMessage::with('folder')->whereHas('folder', fn ($q) => $q->forMailbox(CurrentMailbox::id()))->find($this->openId)
-            : null;
-        $conversation = $message
-            ? $this->threadQuery($message)->with('folder:id,key')->orderBy('sent_at')->orderBy('id')->get()
-            : collect();
-        if ($message && $conversation->isEmpty()) {
-            $conversation = collect([$message]);
-        }
 
         return view('livewire.admin.inbox', [
             'configured' => InboxService::configured(CurrentMailbox::get()),
@@ -391,8 +217,7 @@ class Inbox extends Component
             'threads' => $threads,
             'latest' => $latest,
             'threadInfo' => $threadInfo,
-            'message' => $message,
-            'conversation' => $conversation,
+
             'lastSync' => $folders->max('synced_at'),
             'syncing' => $this->watchingSync || InboxService::syncing(CurrentMailbox::id()),
         ]);
