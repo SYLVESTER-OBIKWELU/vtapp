@@ -493,6 +493,9 @@ html[data-inbox-wide] .inbox-wide-off { display: none; }
 
     html[data-sidebar-collapsed] .adm-sidebar { width: 4.5rem; }
     html[data-sidebar-collapsed] .adm-content { padding-left: 4.5rem; }
+    /* Use the space the sidebar gave up: the page widens along with it (a finite cap so it can animate). */
+    .adm-main { transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    html[data-sidebar-collapsed] .adm-main { max-width: 120rem; }
     html[data-sidebar-collapsed] .adm-collapse-hide,
     html[data-sidebar-collapsed] .adm-nav-text { display: none; }
     html[data-sidebar-collapsed] .adm-collapse-show { display: inline-block; }
@@ -527,7 +530,7 @@ html[data-inbox-wide] .inbox-wide-off { display: none; }
     html[data-sidebar-collapsed] .adm-mbx-menu { right: auto; width: 17rem; }
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
-    .adm-sidebar, .adm-content { transition: none; }
+    .adm-sidebar, .adm-content, .adm-main { transition: none; }
 }
 
 /* Inbox: selected row, mobile list/reader switch and the reader loading state */
