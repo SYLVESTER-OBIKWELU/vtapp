@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Admin\Compose;
 use App\Livewire\Auth\Unsubscribe;
 use App\Livewire\Admin\Projects\ProjectIndex;
 use App\Livewire\Admin\Projects\ProjectCreate;
@@ -56,6 +57,9 @@ Route::middleware(['auth', 'verified'])->prefix('vtadmin')->group(function () {
         return view('admin.projects.edit', compact('project'));
     })->name('admin.projects.edit');
     
+    // Email composer (single, CC/BCC or individual bulk sends)
+    Route::get('compose', Compose::class)->name('admin.compose');
+
     // Reviews
     Route::get('reviews', ReviewIndex::class)->name('admin.reviews.index');
     Route::get('reviews/create', ReviewCreate::class)->name('admin.reviews.create');
