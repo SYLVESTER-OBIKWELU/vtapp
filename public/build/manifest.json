@@ -4,7 +4,7 @@
     "name": "theme"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-BKIBzfcG.css",
+    "file": "assets/admin-CjYoYpLw.css",
     "src": "resources/css/admin.css",
     "isEntry": true
   },
@@ -14,7 +14,7 @@
     "isEntry": true
   },
   "resources/js/admin.js": {
-    "file": "assets/admin-COwamRcy.js",
+    "file": "assets/admin-BNJQpnmp.js",
     "name": "admin",
     "src": "resources/js/admin.js",
     "isEntry": true,
