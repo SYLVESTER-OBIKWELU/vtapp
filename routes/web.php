@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Admin\Compose;
 use App\Livewire\Auth\Unsubscribe;
 use App\Livewire\Admin\Projects\ProjectIndex;
 use App\Livewire\Admin\Projects\ProjectCreate;
@@ -56,6 +57,14 @@ Route::middleware(['auth', 'verified'])->prefix('vtadmin')->group(function () {
         return view('admin.projects.edit', compact('project'));
     })->name('admin.projects.edit');
     
+    // Email composer (single, CC/BCC or individual bulk sends)
+    Route::get('compose', Compose::class)->name('admin.compose');
+
+    // Mailbox (IMAP) with replies
+    Route::get('inbox', \App\Livewire\Admin\Inbox::class)->name('admin.inbox');
+    Route::get('inbox/{message}/attachments/{index}', \App\Http\Controllers\InboxAttachmentController::class)
+        ->whereNumber('index')->name('admin.inbox.attachment');
+
     // Reviews
     Route::get('reviews', ReviewIndex::class)->name('admin.reviews.index');
     Route::get('reviews/create', ReviewCreate::class)->name('admin.reviews.create');
@@ -72,31 +81,30 @@ Route::middleware(['auth'])->group(function () {
     Route::get('settings/appearance', Appearance::class)->name('settings.appearance');
 });
 
-Route::get('vtadmin/run-migrations', function () {
-    Artisan::call('migrate --seed');
-    return 'Migrations and seeders have been run.';
-});
 
 Route::get('unsubscribe', function () {
     return view('home.unsubscribe');
 })->name('unsubscribe');
 
-Route::get('mail', function () {
-    return view('mail.template');
-})->name('mail');
 
 
-Route::get('storage-link', function () {
-    Artisan::call('storage:link');
-    return 'Storage link created.';
-})->name('storage-link');
+// Maintenance helpers: signed-in admins only. Migrations run without seeders.
+Route::middleware(['auth', 'verified'])->prefix('vtadmin')->group(function () {
+    Route::get('run-migrations', function () {
+        Artisan::call('migrate', ['--force' => true]);
+        return 'Migrations have been run.';
+    });
 
-Route::get('clear-cache', function () {
-    Artisan::call('cache:clear');
-    Artisan::call('config:clear');
-    Artisan::call('config:cache');
-    Artisan::call('view:clear');
-    return 'Cache cleared successfully.';
-})->name('clear-cache');
+    Route::get('storage-link', function () {
+        Artisan::call('storage:link');
+        return 'Storage link created.';
+    })->name('storage-link');
+
+    Route::get('clear-cache', function () {
+        Artisan::call('optimize:clear');
+        Artisan::call('optimize');
+        return 'Cache cleared and rebuilt.';
+    })->name('clear-cache');
+});
 
 require __DIR__.'/auth.php';

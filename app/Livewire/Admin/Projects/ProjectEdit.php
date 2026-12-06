@@ -4,222 +4,192 @@ namespace App\Livewire\Admin\Projects;
 
 use App\Models\Project;
 use App\Models\ProjectImage;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
 
+#[Title('Edit project')]
 class ProjectEdit extends Component
 {
     use WithFileUploads;
 
     public Project $project;
-    
-    public $title = '';
-    public $slug = '';
-    public $short_description = '';
-    public $full_description = '';
-    public $category = 'web';
-    public $technologies = '';
-    public $live_url = '';
-    public $github_url = '';
-    public $video_url = '';
-    public $guide_content = '';
+
+    public string $title = '';
+    public string $slug = '';
+    public string $short_description = '';
+    public string $full_description = '';
+    public string $category = 'web';
+    public string $technologies = '';
+    public string $live_url = '';
+    public string $github_url = '';
+    public string $video_url = '';
+    public string $guide_content = '';
     public $featured_image;
     public $new_gallery_images = [];
-    public $gradient_color = 'from-cyan-500 to-blue-500';
-    public $display_order = 0;
-    public $is_active = true;
-    public $show_on_homepage = false;
-    public $show_on_portfolio = true;
+    public string $gradient_color = 'from-cyan-500 to-blue-500';
+    public $display_order = 0; // untyped: an emptied number input sends ""
+    public bool $is_active = true;
+    public bool $show_on_homepage = false;
+    public bool $show_on_portfolio = true;
 
-    public $existingImages = [];
-
-    protected function rules()
+    protected function rules(): array
     {
         return [
             'title' => 'required|min:3|max:255',
-            'slug' => 'nullable|unique:projects,slug,' . $this->project->id . '|max:255',
+            'slug' => 'nullable|alpha_dash|max:255|unique:projects,slug,' . $this->project->id,
             'short_description' => 'nullable|max:500',
             'full_description' => 'nullable',
-            'category' => 'required|in:web,mobile,cross-platform,open-source,design,other',
-            'technologies' => 'nullable',
+            'category' => 'required|in:' . implode(',', array_keys(ProjectIndex::CATEGORIES)),
+            'technologies' => 'nullable|max:1000',
             'live_url' => 'nullable|url|max:255',
             'github_url' => 'nullable|url|max:255',
             'video_url' => 'nullable|url|max:255',
             'guide_content' => 'nullable',
-            'featured_image' => 'nullable|image|max:2048',
-            'new_gallery_images.*' => 'nullable|image|max:2048',
+            'featured_image' => 'nullable|image|max:4096',
+            'new_gallery_images.*' => 'nullable|image|max:4096',
             'gradient_color' => 'required',
-            'display_order' => 'integer|min:0',
+            'display_order' => 'nullable|integer|min:0',
             'is_active' => 'boolean',
             'show_on_homepage' => 'boolean',
             'show_on_portfolio' => 'boolean',
         ];
     }
 
-    public function mount(Project $project)
+    public function mount(Project $project): void
     {
         $this->project = $project;
-        $this->title = $project->title;
-        $this->slug = $project->slug;
-        $this->short_description = $project->short_description;
-        $this->full_description = $project->full_description;
-        $this->category = $project->category;
-        $this->technologies = is_array($project->technologies) ? implode(', ', $project->technologies) : '';
-        $this->live_url = $project->live_url;
-        $this->github_url = $project->github_url;
-        $this->video_url = $project->video_url;
-        $this->guide_content = $project->guide_content;
-        $this->gradient_color = $project->gradient_color;
-        $this->display_order = $project->display_order;
-        $this->is_active = $project->is_active;
-        $this->show_on_homepage = $project->show_on_homepage;
-        $this->show_on_portfolio = $project->show_on_portfolio;
-        
-        $this->loadExistingImages();
+        $this->title = (string) $project->title;
+        $this->slug = (string) $project->slug;
+        $this->short_description = (string) $project->short_description;
+        $this->full_description = (string) $project->full_description;
+        $this->category = array_key_exists($project->category, ProjectIndex::CATEGORIES) ? $project->category : 'other';
+        $this->technologies = implode(', ', $project->technologies_array);
+        $this->live_url = (string) $project->live_url;
+        $this->github_url = (string) $project->github_url;
+        $this->video_url = (string) $project->video_url;
+        $this->guide_content = (string) $project->guide_content;
+        $this->gradient_color = $project->gradient_color ?: 'from-cyan-500 to-blue-500';
+        $this->display_order = (int) $project->display_order;
+        $this->is_active = (bool) $project->is_active;
+        $this->show_on_homepage = (bool) $project->show_on_homepage;
+        $this->show_on_portfolio = (bool) $project->show_on_portfolio;
     }
 
-    public function loadExistingImages()
+    /** Uploaded files live on the public disk; bundled (/home/...) paths and URLs are never deleted. */
+    private static function isStoredPath(?string $path): bool
     {
-        $this->existingImages = $this->project->images()->ordered()->get()->toArray();
+        return $path && ! str_starts_with($path, '/') && ! preg_match('#^https?://#i', $path);
     }
 
-    public function placeholder()
-    {
-        return view('placeholder.spinner');
-    }
-
-    public function generateSlug()
+    public function generateSlug(): void
     {
         $this->slug = Str::slug($this->title);
     }
 
-    public function removeFeaturedImage()
+    /** Discard a newly chosen (not yet saved) featured image. */
+    public function clearNewFeaturedImage(): void
     {
-        if ($this->project->featured_image && Storage::disk('public')->exists($this->project->featured_image)) {
-            Storage::disk('public')->delete($this->project->featured_image);
-        }
-        $this->project->featured_image = null;
-        $this->project->save();
         $this->featured_image = null;
     }
 
-    public function removeExistingImage($imageId)
+    /** Remove the saved featured image. */
+    public function removeFeaturedImage(): void
     {
-        $image = ProjectImage::find($imageId);
-        if ($image && $image->project_id === $this->project->id) {
-            if (Storage::disk('public')->exists($image->image_path)) {
-                Storage::disk('public')->delete($image->image_path);
-            }
-            $image->delete();
-            $this->loadExistingImages();
-            session()->flash('success', 'Image removed successfully!');
+        $path = $this->project->featured_image;
+        if (self::isStoredPath($path) && Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
         }
+        $this->project->update(['featured_image' => null]);
+        $this->featured_image = null;
+        $this->dispatch('alert', text: 'Featured image removed.', icon: 'success');
     }
 
-    public function setAsPrimary($imageId)
+    public function removeExistingImage(int $imageId): void
     {
-        // Reset all images to non-primary
-        $this->project->images()->update(['is_primary' => false]);
-        
-        // Set selected image as primary
-        $image = ProjectImage::find($imageId);
-        if ($image && $image->project_id === $this->project->id) {
-            $image->is_primary = true;
-            $image->save();
-            $this->loadExistingImages();
-            session()->flash('success', 'Primary image updated!');
+        $image = ProjectImage::where('project_id', $this->project->id)->find($imageId);
+        if (! $image) {
+            return;
         }
+        if (self::isStoredPath($image->image_path) && Storage::disk('public')->exists($image->image_path)) {
+            Storage::disk('public')->delete($image->image_path);
+        }
+        $image->delete();
+        $this->dispatch('alert', text: 'Image removed.', icon: 'success');
     }
 
-    public function removeNewGalleryImage($index)
+    public function setAsPrimary(int $imageId): void
+    {
+        $image = ProjectImage::where('project_id', $this->project->id)->find($imageId);
+        if (! $image) {
+            return;
+        }
+        $this->project->images()->where('is_primary', true)->update(['is_primary' => false]);
+        $image->update(['is_primary' => true]);
+        $this->dispatch('alert', text: 'Primary gallery image updated.', icon: 'success');
+    }
+
+    public function removeNewGalleryImage(int $index): void
     {
         array_splice($this->new_gallery_images, $index, 1);
     }
 
-    public function save()
+    public function save(): void
     {
         $this->validate();
 
-        // Process technologies
-        $techArray = [];
-        if (!empty($this->technologies)) {
-            $techArray = array_map('trim', explode(',', $this->technologies));
-            $techArray = array_filter($techArray);
-        }
-
-        // Handle featured image upload
+        $featuredImagePath = $this->project->featured_image;
         if ($this->featured_image) {
-            // Delete old featured image
-            if ($this->project->featured_image && Storage::disk('public')->exists($this->project->featured_image)) {
-                Storage::disk('public')->delete($this->project->featured_image);
+            if (self::isStoredPath($featuredImagePath) && Storage::disk('public')->exists($featuredImagePath)) {
+                Storage::disk('public')->delete($featuredImagePath);
             }
-            $this->project->featured_image = $this->featured_image->store('projects/featured', 'public');
+            $featuredImagePath = $this->featured_image->store('projects/featured', 'public');
         }
 
-        // Update the project
         $this->project->update([
             'title' => $this->title,
             'slug' => $this->slug ?: Str::slug($this->title),
-            'short_description' => $this->short_description,
-            'full_description' => $this->full_description,
+            'short_description' => $this->short_description ?: null,
+            'full_description' => $this->full_description ?: null,
             'category' => $this->category,
-            'technologies' => $techArray,
-            'live_url' => $this->live_url,
-            'github_url' => $this->github_url,
-            'video_url' => $this->video_url,
-            'guide_content' => $this->guide_content,
-            'featured_image' => $this->project->featured_image,
+            'technologies' => ProjectCreate::parseTechnologies($this->technologies),
+            'live_url' => $this->live_url ?: null,
+            'github_url' => $this->github_url ?: null,
+            'video_url' => $this->video_url ?: null,
+            'guide_content' => $this->guide_content ?: null,
+            'featured_image' => $featuredImagePath,
             'gradient_color' => $this->gradient_color,
-            'display_order' => $this->display_order,
+            'display_order' => (int) $this->display_order,
             'is_active' => $this->is_active,
             'show_on_homepage' => $this->show_on_homepage,
             'show_on_portfolio' => $this->show_on_portfolio,
         ]);
 
-        // Handle new gallery images
-        if (!empty($this->new_gallery_images)) {
-            $maxOrder = $this->project->images()->max('display_order') ?? -1;
-            foreach ($this->new_gallery_images as $index => $image) {
-                $path = $image->store('projects/gallery', 'public');
+        if ($this->new_gallery_images) {
+            $order = (int) ($this->project->images()->max('display_order') ?? -1);
+            foreach ($this->new_gallery_images as $image) {
+                $order++;
                 $this->project->images()->create([
-                    'image_path' => $path,
-                    'alt_text' => $this->title . ' - Image ' . ($maxOrder + $index + 2),
+                    'image_path' => $image->store('projects/gallery', 'public'),
+                    'alt_text' => $this->title . ' - Image ' . ($order + 1),
                     'is_primary' => false,
-                    'display_order' => $maxOrder + $index + 1,
+                    'display_order' => $order,
                 ]);
             }
         }
 
-        session()->flash('success', 'Project updated successfully!');
-        return redirect()->route('admin.projects.index');
+        session()->flash('success', "\"{$this->project->title}\" was updated.");
+        $this->redirectRoute('admin.projects.index', navigate: true);
     }
 
     public function render()
     {
-        $categories = [
-            'web' => 'Web Apps',
-            'mobile' => 'Mobile',
-            'cross-platform' => 'Cross-platform',
-            'open-source' => 'Open source',
-            'design' => 'Design',
-            'other' => 'Other',
-        ];
-
-        $gradientOptions = [
-            'from-cyan-500 to-blue-500' => 'Cyan to Blue',
-            'from-purple-500 to-pink-500' => 'Purple to Pink',
-            'from-green-500 to-teal-500' => 'Green to Teal',
-            'from-orange-500 to-red-500' => 'Orange to Red',
-            'from-yellow-500 to-orange-500' => 'Yellow to Orange',
-            'from-indigo-500 to-purple-500' => 'Indigo to Purple',
-            'from-pink-500 to-rose-500' => 'Pink to Rose',
-            'from-teal-500 to-cyan-500' => 'Teal to Cyan',
-            'from-emerald-500 to-teal-500' => 'Emerald to Teal',
-            'from-violet-500 to-purple-500' => 'Violet to Purple',
-        ];
-
-        return view('livewire.admin.projects.project-edit', compact('categories', 'gradientOptions'));
+        return view('livewire.admin.projects.project-edit', [
+            'categories' => ProjectIndex::CATEGORIES,
+            'gradientOptions' => ProjectCreate::gradientOptions(),
+            'existingImages' => $this->project->images()->get(['id', 'image_path', 'alt_text', 'is_primary', 'display_order']),
+        ]);
     }
 }

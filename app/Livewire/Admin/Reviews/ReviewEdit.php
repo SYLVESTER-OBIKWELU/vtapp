@@ -2,31 +2,42 @@
 
 namespace App\Livewire\Admin\Reviews;
 
+use App\Livewire\Admin\Reviews\Concerns\ManagesReviewImages;
 use App\Models\Review;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Facades\Storage;
 
 class ReviewEdit extends Component
 {
-    use WithFileUploads;
+    use ManagesReviewImages, WithFileUploads;
 
     public Review $review;
-    
-    public $reviewer_name = '';
-    public $reviewer_title = '';
-    public $company_name = '';
-    public $company_tagline = '';
-    public $company_website = '';
+
+    public string $reviewer_name = '';
+
+    public string $reviewer_title = '';
+
+    public string $company_name = '';
+
+    public string $company_tagline = '';
+
+    public string $company_website = '';
+
     public $reviewer_image;
-    public $review_text = '';
-    public $rating = 5;
-    public $gradient_color = 'from-cyan-400 to-blue-500';
-    public $is_featured = false;
-    public $is_active = true;
+
+    public string $review_text = '';
+
+    public int $rating = 5;
+
+    public string $gradient_color = 'from-cyan-400 to-blue-500';
+
+    public bool $is_featured = false;
+
+    public bool $is_active = true;
+
     public $display_order = 0;
 
-    protected function rules()
+    protected function rules(): array
     {
         return [
             'reviewer_name' => 'required|min:2|max:255',
@@ -44,37 +55,35 @@ class ReviewEdit extends Component
         ];
     }
 
-    public function mount(Review $review)
+    public function mount(Review $review): void
     {
         $this->review = $review;
-        $this->reviewer_name = $review->reviewer_name;
-        $this->reviewer_title = $review->reviewer_title;
-        $this->company_name = $review->company_name;
-        $this->company_tagline = $review->company_tagline;
-        $this->company_website = $review->company_website;
-        $this->review_text = $review->review_text;
-        $this->rating = $review->rating;
-        $this->gradient_color = $review->gradient_color;
-        $this->is_featured = $review->is_featured;
-        $this->is_active = $review->is_active;
-        $this->display_order = $review->display_order;
+        $this->reviewer_name = (string) $review->reviewer_name;
+        $this->reviewer_title = (string) $review->reviewer_title;
+        $this->company_name = (string) $review->company_name;
+        $this->company_tagline = (string) $review->company_tagline;
+        $this->company_website = (string) $review->company_website;
+        $this->review_text = (string) $review->review_text;
+        $this->rating = (int) ($review->rating ?: 5);
+        $this->gradient_color = (string) ($review->gradient_color ?: 'from-cyan-400 to-blue-500');
+        $this->is_featured = (bool) $review->is_featured;
+        $this->is_active = (bool) $review->is_active;
+        $this->display_order = (int) $review->display_order;
     }
 
-    public function placeholder()
+    public function setRating(int $rating): void
     {
-        return view('placeholder.spinner');
+        $this->rating = max(1, min(5, $rating));
     }
 
-    public function removeExistingImage()
+    public function removeExistingImage(): void
     {
-        if ($this->review->reviewer_image && Storage::disk('public')->exists($this->review->reviewer_image)) {
-            Storage::disk('public')->delete($this->review->reviewer_image);
-        }
-        $this->review->reviewer_image = null;
-        $this->review->save();
+        $this->deleteStoredImage($this->review->reviewer_image);
+        $this->review->update(['reviewer_image' => null]);
+        $this->dispatch('alert', text: 'Photo removed.', icon: 'success');
     }
 
-    public function removeNewImage()
+    public function removeNewImage(): void
     {
         $this->reviewer_image = null;
     }
@@ -83,23 +92,19 @@ class ReviewEdit extends Component
     {
         $this->validate();
 
-        // Handle image upload
+        $imagePath = $this->review->reviewer_image;
         if ($this->reviewer_image) {
-            // Delete old image
-            if ($this->review->reviewer_image && Storage::disk('public')->exists($this->review->reviewer_image)) {
-                Storage::disk('public')->delete($this->review->reviewer_image);
-            }
-            $this->review->reviewer_image = $this->reviewer_image->store('reviews', 'public');
+            $this->deleteStoredImage($imagePath);
+            $imagePath = $this->reviewer_image->store('reviews', 'public');
         }
 
-        // Update the review
         $this->review->update([
             'reviewer_name' => $this->reviewer_name,
-            'reviewer_title' => $this->reviewer_title,
-            'company_name' => $this->company_name,
-            'company_tagline' => $this->company_tagline,
-            'company_website' => $this->company_website,
-            'reviewer_image' => $this->review->reviewer_image,
+            'reviewer_title' => $this->reviewer_title ?: null,
+            'company_name' => $this->company_name ?: null,
+            'company_tagline' => $this->company_tagline ?: null,
+            'company_website' => $this->company_website ?: null,
+            'reviewer_image' => $imagePath,
             'review_text' => $this->review_text,
             'rating' => $this->rating,
             'gradient_color' => $this->gradient_color,
@@ -108,14 +113,14 @@ class ReviewEdit extends Component
             'display_order' => $this->display_order,
         ]);
 
-        session()->flash('success', 'Review updated successfully!');
-        return redirect()->route('admin.reviews.index');
+        session()->flash('success', 'Review updated.');
+        $this->redirectRoute('admin.reviews.index', navigate: true);
     }
 
     public function render()
     {
-        $gradientOptions = Review::getGradientOptions();
-
-        return view('livewire.admin.reviews.review-edit', compact('gradientOptions'));
+        return view('livewire.admin.reviews.review-edit', [
+            'gradientOptions' => Review::getGradientOptions(),
+        ]);
     }
 }

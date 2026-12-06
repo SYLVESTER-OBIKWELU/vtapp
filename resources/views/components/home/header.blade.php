@@ -32,8 +32,8 @@
 
             <button type="button" class="flex size-9 items-center justify-center rounded-md border border-line text-lg lg:hidden"
                 data-nav-toggle aria-expanded="false" aria-controls="mobile-nav">
-                <i class="bi bi-list" data-icon-open aria-hidden="true"></i>
-                <i class="bi bi-x-lg text-base" data-icon-close hidden aria-hidden="true"></i>
+                <i class="icon icon-list" data-icon-open aria-hidden="true"></i>
+                <i class="icon icon-x-lg text-base" data-icon-close hidden aria-hidden="true"></i>
                 <span class="sr-only">Toggle navigation</span>
             </button>
         </div>

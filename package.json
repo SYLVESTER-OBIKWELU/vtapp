@@ -3,10 +3,16 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "icons": "node scripts/build-icons.mjs"
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.0.7",
+        "@tiptap/core": "^3.35.1",
+        "@tiptap/extension-image": "^3.35.1",
+        "@tiptap/extension-placeholder": "^3.35.1",
+        "@tiptap/extension-text-align": "^3.35.1",
+        "@tiptap/starter-kit": "^3.35.1",
         "autoprefixer": "^10.4.20",
         "axios": "^1.7.4",
         "concurrently": "^9.0.1",
@@ -19,5 +25,9 @@
         "@rollup/rollup-linux-x64-gnu": "4.9.5",
         "@tailwindcss/oxide-linux-x64-gnu": "^4.0.1",
         "lightningcss-linux-x64-gnu": "^1.29.1"
+    },
+    "devDependencies": {
+        "lucide-static": "^1.88.0",
+        "simple-icons": "^16.40.0"
     }
 }

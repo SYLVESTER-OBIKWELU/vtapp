@@ -101,7 +101,7 @@ class ExtractFragments
     /**
      * Ensure that Folio pages using fragments have the "@volt" directive.
      *
-     * @throws \Livewire\Volt\Exceptions\VoltDirectiveMissingException
+     * @throws VoltDirectiveMissingException
      */
     protected function ensurePagesUsingFragmentsUseDirective(string $template): void
     {
@@ -132,6 +132,7 @@ class ExtractFragments
             '__livewire' => null,
             '__path' => null,
             '__split' => null,
+            '__blaze' => null,
             '_instance' => null,
             'app' => null,
             'component' => null,

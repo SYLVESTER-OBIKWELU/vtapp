@@ -22,14 +22,14 @@
 
                         <ul class="mt-8 space-y-5">
                             @foreach ([
-                                ['bi-envelope', 'Email', 'theopensly@gmail.com', 'mailto:theopensly@gmail.com'],
-                                ['bi-telephone', 'Phone', '+234 701 850 8896', 'tel:+2347018508896'],
-                                ['bi-geo-alt', 'Location', 'Awka / Abuja, Nigeria', null],
-                                ['bi-linkedin', 'LinkedIn', 'Sylvester Obikwelu', 'https://www.linkedin.com/in/sylvester-obikwelu-997aa9241/'],
+                                ['icon-envelope', 'Email', 'theopensly@gmail.com', 'mailto:theopensly@gmail.com'],
+                                ['icon-telephone', 'Phone', '+234 701 850 8896', 'tel:+2347018508896'],
+                                ['icon-geo-alt', 'Location', 'Awka / Abuja, Nigeria', null],
+                                ['icon-linkedin', 'LinkedIn', 'Sylvester Obikwelu', 'https://www.linkedin.com/in/sylvester-obikwelu-997aa9241/'],
                             ] as [$icon, $label, $value, $href])
                                 <li class="flex items-start gap-4">
                                     <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-[#8fa2ff]">
-                                        <i class="bi {{ $icon }}" aria-hidden="true"></i>
+                                        <i class="icon {{ $icon }}" aria-hidden="true"></i>
                                     </span>
                                     <div>
                                         <p class="text-xs text-white/50">{{ $label }}</p>
@@ -83,10 +83,10 @@
                     </div>
 
                     <div class="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
-                        <p class="flex items-center gap-2 text-xs text-subtle"><i class="bi bi-shield-lock" aria-hidden="true"></i> Your details are used only to respond to this enquiry.</p>
+                        <p class="flex items-center gap-2 text-xs text-subtle"><i class="icon icon-shield-lock" aria-hidden="true"></i> Your details are used only to respond to this enquiry.</p>
                         <button type="submit" class="btn btn-primary px-6 py-3" wire:loading.attr="disabled" wire:target="sendMessage">
-                            <span wire:loading.remove wire:target="sendMessage" class="inline-flex items-center gap-2">Send enquiry <i class="bi bi-send" aria-hidden="true"></i></span>
-                            <span wire:loading wire:target="sendMessage" class="inline-flex items-center gap-2"><i class="bi bi-arrow-repeat animate-spin" aria-hidden="true"></i> Sending…</span>
+                            <span wire:loading.remove wire:target="sendMessage" class="inline-flex items-center gap-2">Send enquiry <i class="icon icon-send" aria-hidden="true"></i></span>
+                            <span wire:loading wire:target="sendMessage" class="inline-flex items-center gap-2"><i class="icon icon-arrow-repeat animate-spin" aria-hidden="true"></i> Sending…</span>
                         </button>
                     </div>
                 </form>

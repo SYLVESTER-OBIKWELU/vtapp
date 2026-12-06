@@ -2,88 +2,21 @@
 
 namespace App\Livewire;
 
-use App\Mail\Confirmed;
-use App\Mail\ThankYou;
-use App\Models\Contact;
+use App\Livewire\Concerns\SubmitsEnquiry;
+use App\Models\Portfolio;
 use App\Services\VisitorService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Livewire\Component;
 
 class PortfolioContactForm extends Component
 {
-    public $email;
-    public $email_to = "theopensly@gmail.com";
-    public $name;
-    public $subject;
-    public $body;
+    use SubmitsEnquiry;
 
-    public function mount(){
-        // Use the VisitorService for accurate tracking
-        VisitorService::track(request());
-    }
-
-    public function sendMessage(){
-
-        if (is_null($this->email) || is_null($this->name) || is_null($this->subject) || is_null($this->body)) {
-            $this->dispatch(
-                'alert',
-                title: 'Error',
-                text: 'All fields are required.',
-                icon: 'error'
-            );
-            return;
-        }
-
-        $this->validate([
-            'email' => 'required|email',
-            'name' => 'required',
-            'subject' => 'required',
-            'body' => 'required',
-        ]);
-        
-
-        $data = [
-            'name'      => $this->name,
-            'email'     => $this->email,
-            'subject'   => $this->subject,
-            'body'      => $this->body,
-        ];
-
-       
-        try{
-            Mail::to($this->email_to) // To Admin
-            ->send((new Confirmed($data))->replyTo($this->email)); // Set Reply-To in the Mailable
-
-            Mail::to($this->email) // To mailer
-            ->send((new ThankYou($data))); 
-
-            Contact::create([
-                'name'    => $this->name,
-                'email'   => $this->email,
-                'subject' => $this->subject,
-                'body'    => $this->body,
-                'ip' => Request::ip(),
-            ]);
-
-        $this->dispatch(
-            'alert',
-            title:'Successful',
-            text:'Email sent successfully',
-            icon:'success'
-        );
-        $this->reset(['name','email','subject','body']);
-        }
-        catch(\Exception $e){
-            $this->dispatch(
-                'alert',
-                title:'Error',
-                text:'Email not sent',
-                icon:'error'
-            );
-        }
-       
-        
+    public function mount(): void
+    {
+        // A portfolio page view also counts as a site visit. Both are recorded after
+        // the response, so the page never waits for the location lookup.
+        VisitorService::trackLater(request());
+        VisitorService::trackLater(request(), Portfolio::class);
     }
 
     public function render()

@@ -30,15 +30,15 @@
 
             <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-reveal style="--reveal-delay:.15s">
                 <a href="#contact" class="btn px-6 py-3.5 text-[15px] bg-white text-[#0c0f17] shadow-lg shadow-black/20 hover:-translate-y-px hover:bg-white/90">
-                    Start a project <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    Start a project <i class="icon icon-arrow-right" aria-hidden="true"></i>
                 </a>
                 @if ($hasHomepageWork ?? false)
                     <a href="#work" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
-                        <i class="bi bi-grid-1x2" aria-hidden="true"></i> View our work
+                        <i class="icon icon-grid-1x2" aria-hidden="true"></i> View our work
                     </a>
                 @else
                     <a href="#services" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
-                        <i class="bi bi-grid-1x2" aria-hidden="true"></i> Explore our services
+                        <i class="icon icon-grid-1x2" aria-hidden="true"></i> Explore our services
                     </a>
                 @endif
             </div>
@@ -52,7 +52,7 @@
                 </div>
                 <div class="text-sm leading-tight">
                     <div class="flex gap-0.5 text-amber-500" aria-hidden="true">
-                        @for ($i = 0; $i < 5; $i++)<i class="bi bi-star-fill text-xs"></i>@endfor
+                        @for ($i = 0; $i < 5; $i++)<i class="icon icon-star-fill text-xs"></i>@endfor
                     </div>
                     <p class="mt-1 text-white/60"><span class="font-semibold text-white">30+ businesses</span> trust VTAPP</p>
                 </div>
@@ -71,7 +71,7 @@
                             <span class="size-2.5 rounded-full bg-[#28c840]"></span>
                         </div>
                         <div class="mx-auto flex w-3/5 items-center justify-center gap-1.5 rounded-md border border-line bg-raised px-3 py-1 text-[11px] text-subtle">
-                            <i class="bi bi-lock-fill text-[9px]" aria-hidden="true"></i> app.yourbrand.com/dashboard
+                            <i class="icon icon-lock-fill text-[9px]" aria-hidden="true"></i> app.yourbrand.com/dashboard
                         </div>
                     </div>
 
@@ -81,9 +81,9 @@
                                 <span class="size-4 rounded bg-brand"></span>
                                 <span class="h-2 w-12 rounded bg-line-strong"></span>
                             </div>
-                            @foreach (['bi-grid', 'bi-bar-chart', 'bi-people', 'bi-bag', 'bi-gear'] as $k => $icon)
+                            @foreach (['icon-grid', 'icon-bar-chart', 'icon-people', 'icon-bag', 'icon-gear'] as $k => $icon)
                                 <div class="flex items-center gap-2 rounded-md px-2 py-1.5 text-[11px] {{ $k === 1 ? 'bg-accent-soft text-accent' : 'text-subtle' }}">
-                                    <i class="bi {{ $icon }}"></i><span class="h-1.5 w-10 rounded bg-current opacity-30"></span>
+                                    <i class="icon {{ $icon }}"></i><span class="h-1.5 w-10 rounded bg-current opacity-30"></span>
                                 </div>
                             @endforeach
                         </aside>
@@ -140,9 +140,9 @@
                                     </div>
                                 </div>
                                 <div class="mt-2.5 space-y-1.5">
-                                    @foreach ([['bi-lightning-charge', 'Electricity', '-₦12,000'], ['bi-phone', 'Airtime', '-₦2,000'], ['bi-arrow-down-left', 'Transfer in', '+₦85,000']] as [$i, $t, $a])
+                                    @foreach ([['icon-lightning-charge', 'Electricity', '-₦12,000'], ['icon-phone', 'Airtime', '-₦2,000'], ['icon-arrow-down-left', 'Transfer in', '+₦85,000']] as [$i, $t, $a])
                                         <div class="flex items-center gap-1.5">
-                                            <span class="flex size-5 items-center justify-center rounded-md bg-accent-soft text-[9px] text-accent"><i class="bi {{ $i }}"></i></span>
+                                            <span class="flex size-5 items-center justify-center rounded-md bg-accent-soft text-[9px] text-accent"><i class="icon {{ $i }}"></i></span>
                                             <span class="flex-1 text-[9px] text-fg">{{ $t }}</span>
                                             <span class="text-[9px] font-medium {{ str_starts_with($a, '+') ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted' }}">{{ $a }}</span>
                                         </div>
@@ -185,15 +185,15 @@
                 <ul class="marquee-track gap-12 pr-12">
                     @foreach (array_merge(range(1, 2)) as $loopIndex)
                         @foreach ([
-                            ['bi-filetype-jsx', 'React'], ['bi-triangle', 'Next.js'], ['bi-filetype-html', 'HTML/CSS'],
-                            ['bi-wind', 'Tailwind CSS'], ['bi-bezier2', 'UI/UX'], ['bi-hdd-stack', 'PostgreSQL'],
-                            ['bi-database', 'SQL'], ['bi-filetype-js', 'Vue.js'], ['bi-lightning-charge', 'Livewire'],
-                            ['bi-filetype-php', 'PHP'], ['bi-boxes', 'Laravel'], ['bi-pc-display', 'NativePHP / Electron'],
-                            ['bi-layout-text-window', 'CMS'], ['bi-cpu', 'AI-assisted development'], ['bi-wordpress', 'WordPress'],
-                            ['bi-hdd-network', 'Hostinger'], ['bi-git', 'Git'], ['bi-diagram-3', 'Infrastructure engineering'],
+                            ['icon-filetype-jsx', 'React'], ['icon-triangle', 'Next.js'], ['icon-filetype-html', 'HTML/CSS'],
+                            ['icon-wind', 'Tailwind CSS'], ['icon-bezier2', 'UI/UX'], ['icon-hdd-stack', 'PostgreSQL'],
+                            ['icon-database', 'SQL'], ['icon-filetype-js', 'Vue.js'], ['icon-lightning-charge', 'Livewire'],
+                            ['icon-filetype-php', 'PHP'], ['icon-boxes', 'Laravel'], ['icon-pc-display', 'NativePHP / Electron'],
+                            ['icon-layout-text-window', 'CMS'], ['icon-cpu', 'AI-assisted development'], ['icon-wordpress', 'WordPress'],
+                            ['icon-hdd-network', 'Hostinger'], ['icon-git', 'Git'], ['icon-diagram-3', 'Infrastructure engineering'],
                         ] as [$icon, $name])
                             <li class="flex shrink-0 items-center gap-2 text-[15px] font-semibold tracking-tight text-white/70" @if ($loopIndex === 2) aria-hidden="true" @endif>
-                                <i class="bi {{ $icon }} text-lg text-[#8fa2ff]"></i>{{ $name }}
+                                <i class="icon {{ $icon }} text-lg text-[#8fa2ff]"></i>{{ $name }}
                             </li>
                         @endforeach
                     @endforeach

@@ -6,8 +6,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
+#[Title('Settings · Profile')]
 class Profile extends Component
 {
     public string $name = '';
@@ -52,6 +54,7 @@ class Profile extends Component
         $user->save();
 
         $this->dispatch('profile-updated', name: $user->name);
+        $this->dispatch('alert', text: $user->wasChanged('email') ? 'Profile saved. Please verify your new email address.' : 'Profile saved.', icon: 'success');
     }
 
     /**

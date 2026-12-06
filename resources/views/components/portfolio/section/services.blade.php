@@ -1,21 +1,21 @@
 @php
     $services = [
-        ['icon' => 'bi-code-square', 'title' => 'Web application development',
+        ['icon' => 'icon-code-square', 'title' => 'Web application development',
          'desc' => 'Custom platforms, portals and SaaS products built with Laravel, Next.js, Vue.js and Livewire.',
          'items' => ['Custom web applications', 'E-commerce solutions', 'API design & integration']],
-        ['icon' => 'bi-phone', 'title' => 'Mobile & desktop apps',
+        ['icon' => 'icon-phone', 'title' => 'Mobile & desktop apps',
          'desc' => 'Native iOS, Android and desktop apps built with NativePHP, sharing logic with your Laravel platform.',
          'items' => ['iOS & Android with NativePHP', 'Windows, macOS & Linux', 'Offline-capable, auto-updating']],
-        ['icon' => 'bi-layout-text-window', 'title' => 'CMS & WordPress',
+        ['icon' => 'icon-layout-text-window', 'title' => 'CMS & WordPress',
          'desc' => 'Custom themes, plugins and headless or bespoke CMS builds, including migration and optimisation.',
          'items' => ['Custom themes & plugins', 'Content migration', 'Editorial workflows']],
-        ['icon' => 'bi-bezier2', 'title' => 'UI/UX design',
+        ['icon' => 'icon-bezier2', 'title' => 'UI/UX design',
          'desc' => 'Research-led interface design, wireframing and prototyping that supports conversion and usability.',
          'items' => ['User research', 'Interactive prototypes', 'Design systems']],
-        ['icon' => 'bi-search', 'title' => 'SEO & performance',
+        ['icon' => 'icon-search', 'title' => 'SEO & performance',
          'desc' => 'Technical SEO, Core Web Vitals optimisation and structured data to improve visibility and speed.',
          'items' => ['Technical SEO audits', 'Page speed optimisation', 'Monthly reporting']],
-        ['icon' => 'bi-diagram-3', 'title' => 'System architecture & infrastructure',
+        ['icon' => 'icon-diagram-3', 'title' => 'System architecture & infrastructure',
          'desc' => 'Architecture for complex platforms, technical leadership, and the hosting, deployment and monitoring to run them.',
          'items' => ['System & API design', 'Deployment & monitoring', 'Security & maintenance']],
     ];
@@ -32,12 +32,12 @@
         <div class="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             @foreach ($services as $i => $service)
                 <article class="card spotlight lift flex flex-col p-5 sm:p-7" data-reveal style="--reveal-delay: {{ ($i % 3) * 0.06 }}s">
-                    <span class="icon-tile"><i class="bi {{ $service['icon'] }}" aria-hidden="true"></i></span>
+                    <span class="icon-tile"><i class="icon {{ $service['icon'] }}" aria-hidden="true"></i></span>
                     <h3 class="mt-5 text-lg font-semibold text-fg">{{ $service['title'] }}</h3>
                     <p class="mt-2 text-sm leading-relaxed text-muted">{{ $service['desc'] }}</p>
                     <ul class="mt-5 space-y-2 border-t border-line pt-5">
                         @foreach ($service['items'] as $item)
-                            <li class="flex gap-2.5 text-sm text-fg"><i class="bi bi-check2 text-accent" aria-hidden="true"></i>{{ $item }}</li>
+                            <li class="flex gap-2.5 text-sm text-fg"><i class="icon icon-check2 text-accent" aria-hidden="true"></i>{{ $item }}</li>
                         @endforeach
                     </ul>
                 </article>
@@ -53,7 +53,7 @@
                     <p class="mt-2 text-white/65">Share your requirements and I will respond with a recommended approach and estimate.</p>
                 </div>
                 <a href="#contact" class="btn shrink-0 bg-white px-6 py-3.5 text-[15px] text-[#0c0f17] hover:bg-white/90">
-                    Start a conversation <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    Start a conversation <i class="icon icon-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
         </div>

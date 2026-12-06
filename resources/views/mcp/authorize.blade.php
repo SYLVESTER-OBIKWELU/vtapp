@@ -43,9 +43,9 @@
                         <div>
                             <p class="text-sm font-medium text-fg">This application will be able to:</p>
                             <ul class="mt-3 space-y-2.5 text-sm text-muted">
-                                <li class="flex gap-2.5"><i class="bi bi-eye text-accent"></i> Read all content and run read-only SQL queries</li>
-                                <li class="flex gap-2.5"><i class="bi bi-pencil-square text-accent"></i> Create, update and delete projects, reviews, messages, subscribers and settings</li>
-                                <li class="flex gap-2.5"><i class="bi bi-exclamation-triangle text-amber-500"></i> Execute raw SQL that changes the live database</li>
+                                <li class="flex gap-2.5"><i class="icon icon-eye text-accent"></i> Read all content and run read-only SQL queries</li>
+                                <li class="flex gap-2.5"><i class="icon icon-pencil-square text-accent"></i> Create, update and delete projects, reviews, messages, subscribers and settings</li>
+                                <li class="flex gap-2.5"><i class="icon icon-exclamation-triangle text-amber-500"></i> Execute raw SQL that changes the live database</li>
                             </ul>
                         </div>
 

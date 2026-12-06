@@ -4,5 +4,11 @@ declare(strict_types=1);
 
 namespace MaxMind\Exception;
 
-// phpcs:disable
-class IpAddressNotFoundException extends InvalidRequestException {}
+/**
+ * Thrown when the IP address is not found in the database.
+ *
+ * @final
+ */
+class IpAddressNotFoundException extends InvalidRequestException
+{
+}

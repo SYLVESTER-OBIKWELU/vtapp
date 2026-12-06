@@ -1,23 +1,23 @@
 @php
     $groups = [
-        ['icon' => 'bi-window', 'title' => 'Front-end engineering',
+        ['icon' => 'icon-window', 'title' => 'Front-end engineering',
          'desc' => 'Accessible, performant interfaces and component systems.',
-         'items' => [['bi-filetype-jsx', 'React'], ['bi-triangle', 'Next.js'], ['bi-filetype-js', 'Vue.js'], ['bi-lightning-charge', 'Livewire'], ['bi-filetype-html', 'HTML/CSS'], ['bi-wind', 'Tailwind CSS']]],
-        ['icon' => 'bi-server', 'title' => 'Back-end & data',
+         'items' => [['icon-filetype-jsx', 'React'], ['icon-triangle', 'Next.js'], ['icon-filetype-js', 'Vue.js'], ['icon-lightning-charge', 'Livewire'], ['icon-filetype-html', 'HTML/CSS'], ['icon-wind', 'Tailwind CSS']]],
+        ['icon' => 'icon-server', 'title' => 'Back-end & data',
          'desc' => 'APIs, business logic and relational data modelling.',
-         'items' => [['bi-filetype-php', 'PHP'], ['bi-boxes', 'Laravel'], ['bi-hdd-stack', 'PostgreSQL'], ['bi-database', 'SQL']]],
-        ['icon' => 'bi-phone', 'title' => 'Mobile, desktop & content',
+         'items' => [['icon-filetype-php', 'PHP'], ['icon-boxes', 'Laravel'], ['icon-hdd-stack', 'PostgreSQL'], ['icon-database', 'SQL']]],
+        ['icon' => 'icon-phone', 'title' => 'Mobile, desktop & content',
          'desc' => 'Native mobile and desktop apps from one codebase, and managed content.',
-         'items' => [['bi-phone', 'NativePHP (iOS & Android)'], ['bi-pc-display', 'NativePHP / Electron (desktop)'], ['bi-layout-text-window', 'CMS development'], ['bi-wordpress', 'WordPress']]],
-        ['icon' => 'bi-bezier2', 'title' => 'Product design',
+         'items' => [['icon-phone', 'NativePHP (iOS & Android)'], ['icon-pc-display', 'NativePHP / Electron (desktop)'], ['icon-layout-text-window', 'CMS development'], ['icon-wordpress', 'WordPress']]],
+        ['icon' => 'icon-bezier2', 'title' => 'Product design',
          'desc' => 'Research-led UX and production-ready interface design.',
-         'items' => [['bi-bezier2', 'UI/UX design'], ['bi-diagram-2', 'Information architecture'], ['bi-phone', 'Responsive design']]],
-        ['icon' => 'bi-diagram-3', 'title' => 'Architecture & infrastructure',
+         'items' => [['icon-bezier2', 'UI/UX design'], ['icon-diagram-2', 'Information architecture'], ['icon-phone', 'Responsive design']]],
+        ['icon' => 'icon-diagram-3', 'title' => 'Architecture & infrastructure',
          'desc' => 'System design, reliable environments, deployments and version control.',
-         'items' => [['bi-diagram-3', 'System architecture'], ['bi-hdd-network', 'Infrastructure engineering'], ['bi-cloud', 'Hostinger'], ['bi-git', 'Git']]],
-        ['icon' => 'bi-cpu', 'title' => 'Modern workflow',
+         'items' => [['icon-diagram-3', 'System architecture'], ['icon-hdd-network', 'Infrastructure engineering'], ['icon-cloud', 'Hostinger'], ['icon-git', 'Git']]],
+        ['icon' => 'icon-cpu', 'title' => 'Modern workflow',
          'desc' => 'Faster, well-reviewed delivery with current tooling.',
-         'items' => [['bi-cpu', 'AI-assisted development'], ['bi-check2-circle', 'Code review & QA'], ['bi-speedometer2', 'Performance optimisation']]],
+         'items' => [['icon-cpu', 'AI-assisted development'], ['icon-check2-circle', 'Code review & QA'], ['icon-speedometer2', 'Performance optimisation']]],
     ];
 @endphp
 
@@ -46,7 +46,7 @@
                     data-reveal style="--reveal-delay: {{ ($i % 3) * 0.06 }}s">
                     <div class="flex items-center gap-3">
                         <span class="flex size-10 items-center justify-center rounded-lg border border-white/15 bg-ink-2 text-lg text-[#8fa2ff]">
-                            <i class="bi {{ $group['icon'] }}" aria-hidden="true"></i>
+                            <i class="icon {{ $group['icon'] }}" aria-hidden="true"></i>
                         </span>
                         <h3 class="text-base font-semibold">{{ $group['title'] }}</h3>
                     </div>
@@ -54,7 +54,7 @@
                     <ul class="mt-5 flex flex-wrap gap-2">
                         @foreach ($group['items'] as [$icon, $name])
                             <li class="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-white/85">
-                                <i class="bi {{ $icon }} text-[#8fa2ff]" aria-hidden="true"></i>{{ $name }}
+                                <i class="icon {{ $icon }} text-[#8fa2ff]" aria-hidden="true"></i>{{ $name }}
                             </li>
                         @endforeach
                     </ul>

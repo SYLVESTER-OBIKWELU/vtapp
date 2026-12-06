@@ -1,3 +1,3 @@
-<x-layouts.app :title="__('Portfolio')">
-    <livewire:admin.portfolio lazy/>
+<x-layouts.app title="Portfolio views">
+    <livewire:admin.portfolio />
 </x-layouts.app>

@@ -1,5 +1,4 @@
-<script src="https://www.google.com/recaptcha/enterprise.js" async defer></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
 
 <script>
     function vtToast(icon, title) {

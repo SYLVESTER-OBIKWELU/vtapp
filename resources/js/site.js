@@ -5,78 +5,9 @@
 
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { applyTheme, initTheme, prefersReducedMotion, storedTheme } from "./theme.js";
 
 let lenis = null;
-
-const STORAGE_KEY = "vtapp-theme";
-const media = window.matchMedia("(prefers-color-scheme: dark)");
-
-function storedTheme() {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value === "light" || value === "dark" ? value : "system";
-}
-
-function applyTheme(theme) {
-    const dark = theme === "dark" || (theme === "system" && media.matches);
-    document.documentElement.classList.toggle("dark", dark);
-
-    document.querySelectorAll("[data-theme-set]").forEach((button) => {
-        button.setAttribute(
-            "aria-pressed",
-            String(button.dataset.themeSet === theme)
-        );
-    });
-}
-
-/** Cross-fade colours briefly (fallback, and for system-driven changes). */
-function fadeTheme(theme) {
-    const root = document.documentElement;
-    root.classList.add("theme-fading");
-    applyTheme(theme);
-    clearTimeout(fadeTheme.timer);
-    fadeTheme.timer = setTimeout(() => root.classList.remove("theme-fading"), 500);
-}
-
-/** Circular reveal from the clicked control, via the View Transitions API. */
-function switchTheme(theme, origin) {
-    const willBeDark = theme === "dark" || (theme === "system" && media.matches);
-    const changes = willBeDark !== document.documentElement.classList.contains("dark");
-
-    if (!changes) return applyTheme(theme);
-    if (!document.startViewTransition || prefersReducedMotion()) return fadeTheme(theme);
-
-    const rect = origin.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-
-    const transition = document.startViewTransition(() => applyTheme(theme));
-    transition.ready.then(() => {
-        document.documentElement.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-            { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
-        );
-    });
-}
-
-function prefersReducedMotion() {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function initTheme() {
-    applyTheme(storedTheme());
-
-    document.querySelectorAll("[data-theme-set]").forEach((button) => {
-        button.addEventListener("click", () => {
-            localStorage.setItem(STORAGE_KEY, button.dataset.themeSet);
-            switchTheme(button.dataset.themeSet, button);
-        });
-    });
-
-    media.addEventListener("change", () => {
-        if (storedTheme() === "system") fadeTheme("system");
-    });
-}
 
 function initSmoothScroll() {
     if (prefersReducedMotion()) return;
@@ -89,6 +20,7 @@ function initSmoothScroll() {
         anchors: { offset: -72 },
         prevent: (node) =>
             document.documentElement.classList.contains("nav-open") ||
+            document.documentElement.classList.contains("modal-open") ||
             node.closest?.("[data-lenis-prevent], .swal2-container") != null,
     });
     window.lenis = lenis;
@@ -380,6 +312,63 @@ function initCarousels() {
     });
 }
 
+// Project details modal and full-size image viewer (x-site.project-dialogs).
+function initProjectDialogs() {
+    const modal = document.getElementById("project-modal");
+    const lightbox = document.getElementById("image-lightbox");
+    if (!modal || !lightbox) return;
+    const body = modal.querySelector("[data-project-modal-body]");
+    const img = lightbox.querySelector("[data-lightbox-img]");
+    const root = document.documentElement;
+
+    const syncLock = () => {
+        // Lock the page like the mobile nav does (Lenis ignores input while
+        // modal-open is set); lenis.stop() would break the sticky header.
+        root.classList.toggle("modal-open", modal.open || lightbox.open);
+    };
+    const show = (dialog) => { if (!dialog.open) dialog.showModal(); syncLock(); };
+
+    const openProject = (card) => {
+        const tpl = card.querySelector("template[data-project-detail]");
+        if (!tpl) return;
+        body.replaceChildren(tpl.content.cloneNode(true));
+        modal.scrollTop = 0;
+        show(modal);
+    };
+    const openImage = (src, alt) => {
+        img.src = src;
+        img.alt = alt || "";
+        lightbox.scrollTop = 0;
+        show(lightbox);
+    };
+
+    document.addEventListener("click", (e) => {
+        const expand = e.target.closest("[data-image-expand]");
+        if (expand) {
+            e.preventDefault();
+            openImage(expand.dataset.src, expand.dataset.alt);
+            return;
+        }
+        const open = e.target.closest("[data-project-open]");
+        if (open) {
+            const card = open.closest("[data-project-card]");
+            if (card) openProject(card);
+        }
+    });
+
+    [modal, lightbox].forEach((dialog) => {
+        dialog.addEventListener("click", (e) => {
+            // Close on the close button, the backdrop, or the empty area around the image.
+            if (e.target.closest("[data-dialog-close]") || e.target === dialog || e.target.matches("[data-lightbox-frame]")) {
+                dialog.close();
+            }
+        });
+        dialog.addEventListener("close", syncLock);
+    });
+    lightbox.addEventListener("close", () => { img.removeAttribute("src"); });
+    modal.addEventListener("close", () => { body.replaceChildren(); });
+}
+
 initTheme();
 initSmoothScroll();
 
@@ -389,6 +378,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initMobileNav();
     initProjectFilter();
     initCarousels();
+    initProjectDialogs();
     initReveal();
     initCounters();
     initSpotlight();

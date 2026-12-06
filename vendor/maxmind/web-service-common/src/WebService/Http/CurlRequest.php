@@ -10,18 +10,13 @@ use MaxMind\Exception\HttpException;
  * This class is for internal use only. Semantic versioning does not not apply.
  *
  * @internal
+ *
+ * @final
  */
 class CurlRequest implements Request
 {
-    /**
-     * @var \CurlHandle
-     */
-    private $ch;
-
-    /**
-     * @var string
-     */
-    private $url;
+    private readonly \CurlHandle $ch;
+    private readonly string $url;
 
     /**
      * @var array{
@@ -34,7 +29,7 @@ class CurlRequest implements Request
      *     userAgent: string
      * }
      */
-    private $options;
+    private readonly array $options;
 
     /**
      * @param array{
@@ -70,6 +65,8 @@ class CurlRequest implements Request
     }
 
     /**
+     * @throws HttpException when the request fails
+     *
      * @return array{0:int, 1:string|null, 2:string|null}
      */
     public function get(): array
@@ -81,10 +78,7 @@ class CurlRequest implements Request
         return $this->execute($curl);
     }
 
-    /**
-     * @return \CurlHandle
-     */
-    private function createCurl()
+    private function createCurl(): \CurlHandle
     {
         curl_reset($this->ch);
 
@@ -92,7 +86,11 @@ class CurlRequest implements Request
         $opts[\CURLOPT_URL] = $this->url;
 
         if (!empty($this->options['caBundle'])) {
-            $opts[\CURLOPT_CAINFO] = $this->options['caBundle'];
+            if (is_dir($this->options['caBundle'])) {
+                $opts[\CURLOPT_CAPATH] = $this->options['caBundle'];
+            } else {
+                $opts[\CURLOPT_CAINFO] = $this->options['caBundle'];
+            }
         }
 
         $opts[\CURLOPT_ENCODING] = '';
@@ -103,7 +101,9 @@ class CurlRequest implements Request
 
         $opts[\CURLOPT_HTTPHEADER] = $this->options['headers'];
         $opts[\CURLOPT_USERAGENT] = $this->options['userAgent'];
-        $opts[\CURLOPT_PROXY] = $this->options['proxy'];
+        if ($this->options['proxy'] !== null) {
+            $opts[\CURLOPT_PROXY] = $this->options['proxy'];
+        }
 
         $connectTimeout = $this->options['connectTimeout'];
         $opts[\CURLOPT_CONNECTTIMEOUT_MS] = (int) ceil($connectTimeout * 1000);
@@ -111,19 +111,18 @@ class CurlRequest implements Request
         $timeout = $this->options['timeout'];
         $opts[\CURLOPT_TIMEOUT_MS] = (int) ceil($timeout * 1000);
 
+        // @phpstan-ignore argument.type (PHPStan's curl stubs require non-empty-string for URL/userAgent)
         curl_setopt_array($this->ch, $opts);
 
         return $this->ch;
     }
 
     /**
-     * @param \CurlHandle $curl
-     *
      * @throws HttpException
      *
      * @return array{0:int, 1:string|null, 2:string|null}
      */
-    private function execute($curl): array
+    private function execute(\CurlHandle $curl): array
     {
         $body = curl_exec($curl);
         if ($errno = curl_errno($curl)) {
@@ -146,7 +145,10 @@ class CurlRequest implements Request
             // CURLINFO_CONTENT_TYPE. However, it will return FALSE if no header
             // is set. To keep our types simple, we return null in this case.
             $contentType === false ? null : $contentType,
-            $body,
+            // curl_exec returns false on failure, but we've already checked
+            // for errors above and thrown an exception. Cast to string to
+            // satisfy PHPStan since curl_exec technically returns string|bool.
+            $body === false ? null : (string) $body,
         ];
     }
 }

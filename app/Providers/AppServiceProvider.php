@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Contact;
 use App\Models\Project;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +38,16 @@ class AppServiceProvider extends ServiceProvider
                 'hasPortfolioWork' => rescue(fn () => Project::portfolio()->active()->exists(), false, false),
             ];
             $view->with($flags);
+        });
+
+        // Unread enquiries badge in the admin sidebar (indexed count, once per request).
+        View::composer('components.layouts.admin', function ($view) {
+            static $counts;
+            $counts ??= [
+                'newMessages' => rescue(fn () => Contact::where('status', 'new')->count(), 0, false),
+                'inboxUnread' => rescue(fn () => (int) \App\Models\InboxFolder::forMailbox(\App\Support\CurrentMailbox::id())->where('key', 'inbox')->value('unread'), 0, false),
+            ];
+            $view->with($counts);
         });
     }
 }

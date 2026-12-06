@@ -2,28 +2,21 @@
 
 namespace App\Livewire\Admin;
 
-use Livewire\Component;
+use App\Livewire\Concerns\VisitAnalytics;
 use App\Models\Visitor;
-use Livewire\Attributes\Url;
-use Livewire\WithPagination;
+use Livewire\Component;
 
 class Visitors extends Component
 {
-    use WithPagination;
+    use VisitAnalytics;
 
-    #[Url(history:true)]
-    public $perPage = 10;
-
-    public function placeholder(){
-        return view('placeholder.spinner');
+    protected function analyticsModel(): string
+    {
+        return Visitor::class;
     }
 
     public function render()
     {
-        // Fetch data for the dashboard
-        $visitors = Visitor::latest()->paginate($this->perPage);
-        $count = 1;
-        
-        return view('livewire.admin.visitors',compact('visitors','count'));
+        return view('livewire.admin.visitors', $this->analyticsData());
     }
 }

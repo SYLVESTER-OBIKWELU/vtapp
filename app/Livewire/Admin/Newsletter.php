@@ -2,114 +2,116 @@
 
 namespace App\Livewire\Admin;
 
-use App\Mail\NewsLetter as MailNewsLetter;
-use App\Models\NewsLetter as ModelsNewsLetter;
-use Illuminate\Support\Facades\Mail;
+use App\Livewire\Concerns\HandlesEditorImages;
+use App\Models\NewsLetter as Subscriber;
+use App\Models\SentEmail;
+use App\Services\AdminMailer;
+use App\Support\EmailHtml;
+use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class Newsletter extends Component
 {
-    use WithPagination;
-    use WithFileUploads;
+    use HandlesEditorImages, WithPagination;
 
-    public $subject;
-    public $body;
+    #[Url(except: 'subscribers')]
+    public string $tab = 'subscribers';
+
+    #[Url(except: '')]
+    public string $search = '';
+
+    #[Url(except: 10)]
+    public int $perPage = 10;
+
+    public string $subject = '';
+
+    public string $body = '';
+
+    /** Optional banner image shown above the newsletter body. */
     public $image;
 
-    public $search = '';
-    public $perPage = 10;
-    public $list = true;
-    public $mailer = false;
+    public ?string $previewHtml = null;
 
-    public function placeholder(){
-        return view('placeholder.spinner');
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
     }
 
-
-    public function openList(){
-        $this->list = true;
-        $this->mailer = false;
+    public function updatingPerPage(): void
+    {
+        $this->resetPage();
     }
 
-    public function openMailer(){
-        $this->list = false;
-        $this->mailer = true;
+    public function deleteSubscriber(int $id): void
+    {
+        Subscriber::whereKey($id)->delete();
+        $this->dispatch('alert', text: 'Subscriber removed.', icon: 'success');
     }
 
-    public function deleteSubscriber(ModelsNewsLetter $subscriber){
-        $subscriber->delete();
-        $this->dispatch(
-                'alert',
-                title: 'Error',
-                text: 'Email has been removed.',
-                icon: 'success'
-            );
+    private function bannerUrl(): ?string
+    {
+        if (! $this->image) {
+            return null;
+        }
+
+        return url('storage/' . $this->image->store('emails', 'public'));
     }
 
-    public function sendNewsletter(){
+    public function preview(): void
+    {
+        $this->validate(['subject' => 'required|string|max:200', 'body' => 'required|string']);
 
+        $this->previewHtml = view('mail.newsletter', ['data' => [
+            'subject' => $this->subject,
+            'body' => EmailHtml::clean($this->body),
+            'image' => $this->image?->temporaryUrl(),
+        ]])->render();
+    }
+
+    public function closePreview(): void
+    {
+        $this->previewHtml = null;
+    }
+
+    public function sendNewsletter(): void
+    {
         $this->validate([
-            'subject' => 'required|string|max:255',
-            'body'    => 'required|string',
-            'image'   => 'nullable|image|max:4096', // Optional image validation
+            'subject' => 'required|string|max:200',
+            'body' => 'required|string|max:200000',
+            'image' => 'nullable|image|max:4096',
+        ], ['body.required' => 'Write the newsletter before sending.']);
+
+        $emails = Subscriber::query()->pluck('email')->all();
+        if (! $emails) {
+            $this->addError('subject', 'There are no subscribers to send to yet.');
+
+            return;
+        }
+
+        AdminMailer::queue([
+            'type' => 'newsletter',
+            'mode' => 'individual',
+            'subject' => $this->subject,
+            'body' => EmailHtml::clean($this->body),
+            'to' => $emails,
+            'extra' => array_filter(['image' => $this->bannerUrl()]),
         ]);
 
-        if ($this->image) {
-            // Store image in public disk
-            $path = $this->image->store('emails', 'public');
-
-            // Generate public URL
-            $url = asset('storage/' . $path);
-        }
-
-        // Prepare the newsletter data
-        $data = [
-            'subject' => $this->subject,
-            'body'    => $this->body,
-            'image'   => $url ?? null,
-        ];
-
-        // Get all subscribers
-        $subscribers = ModelsNewsLetter::all();
-
-        foreach ($subscribers as $subscriber) {
-            try {
-                // Send the newsletter to each subscriber
-                Mail::to($subscriber->email) // To header
-                ->send((new MailNewsLetter($data)));
-
-                // Optionally, you can dispatch a success alert after all emails are sent
-            } catch (\Exception $e) {
-                // Handle errors for each subscriber
-                $this->dispatch(
-                    'alert',
-                    title: 'Error',
-                    text: "Email not sent to {$subscriber->email}",
-                    icon: 'error'
-                );
-            }
-        }
-
-        // Dispatch a single success alert after sending to all subscribers
-        $this->dispatch(
-            'alert',
-            title: 'Successful',
-            text: 'Newsletter sent to all subscribers.',
-            icon: 'success'
-        );
-
-        // Reset form fields if needed
-        $this->reset(['subject', 'body', 'image']);
-
+        $count = count($emails);
+        $this->reset('subject', 'body', 'image', 'previewHtml');
+        $this->dispatch('alert', text: "Newsletter is sending to {$count} " . str('subscriber')->plural($count) . '.', icon: 'success');
     }
 
     public function render()
     {
-        $subscribers = ModelsNewsLetter::search($this->search)->latest()->paginate($this->perPage);
-        $count = 1;
+        $subscribers = Subscriber::query()->search($this->search)->latest()->paginate($this->perPage);
 
-        return view('livewire.admin.newsletter',compact('subscribers','count'));
+        return view('livewire.admin.newsletter', [
+            'subscribers' => $subscribers,
+            'total' => Subscriber::count(),
+            'thisMonth' => Subscriber::where('created_at', '>=', now()->startOfMonth())->count(),
+            'lastIssue' => SentEmail::where('type', 'newsletter')->latest()->first(['id', 'subject', 'status', 'sent_count', 'recipient_count', 'created_at']),
+        ]);
     }
 }

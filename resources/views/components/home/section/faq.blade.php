@@ -21,7 +21,7 @@
 
 <section id="faq" class="section border-t border-line bg-surface">
     <div class="container-site grid gap-12 lg:grid-cols-12">
-        <div class="lg:sticky lg:top-28 lg:col-span-4 lg:self-start" data-reveal>
+        <div class="lg:sticky lg:top-24 lg:col-span-4 lg:self-start" data-reveal>
             <p class="eyebrow">FAQ</p>
             <h2 class="h-section">Frequently asked questions.</h2>
             <p class="lead">
@@ -31,12 +31,12 @@
             </p>
         </div>
 
-        <div class="space-y-3 lg:col-span-7 lg:col-start-6">
+        <div class="space-y-3 lg:sticky lg:top-24 lg:col-span-7 lg:col-start-6 lg:self-start">
             @foreach ($faqs as $faq)
                 <details class="faq-item card group px-6 transition-colors open:border-line-strong" data-reveal>
                     <summary>
                         <span>{{ $faq['q'] }}</span>
-                        <span class="flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface"><i class="bi bi-plus-lg faq-icon !mt-0 text-sm" aria-hidden="true"></i></span>
+                        <span class="flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface"><i class="icon icon-plus-lg faq-icon !mt-0 text-sm" aria-hidden="true"></i></span>
                     </summary>
                     <p class="pb-6 pr-10 text-sm leading-relaxed text-muted">{{ $faq['a'] }}</p>
                 </details>

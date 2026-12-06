@@ -8,28 +8,28 @@
 
     $steps = [
         [
-            'icon' => 'bi-compass',
+            'icon' => 'icon-compass',
             'title' => 'Discovery & scoping',
             'desc' => 'We review your objectives, audience, competitors and technical constraints, then agree scope, budget and milestones in writing.',
             'items' => ['Requirements workshop', 'Competitor & keyword research', 'Technical architecture', 'Fixed-scope proposal'],
             'time' => 'Week 1',
         ],
         [
-            'icon' => 'bi-vector-pen',
+            'icon' => 'icon-vector-pen',
             'title' => 'Design & prototyping',
             'desc' => 'Wireframes and high-fidelity designs are produced in Figma and approved with you before development begins.',
             'items' => ['Information architecture', 'Mobile-first UI design', 'Clickable prototype', 'Structured review rounds'],
             'time' => 'Weeks 1–3',
         ],
         [
-            'icon' => 'bi-code-slash',
+            'icon' => 'icon-code-slash',
             'title' => 'Development & QA',
             'desc' => 'We build in short iterations with regular demonstrations, so progress is visible and feedback is incorporated early.',
             'items' => ['Iterative sprints', 'On-page SEO & structured data', 'Cross-device testing', 'Weekly progress reports'],
             'time' => 'Weeks 2–10',
         ],
         [
-            'icon' => 'bi-rocket-takeoff',
+            'icon' => 'icon-rocket-takeoff',
             'title' => 'Launch & support',
             'desc' => 'We manage deployment, DNS and SSL, then provide maintenance, monitoring and reporting after go-live.',
             'items' => ['Production deployment', 'Uptime & security monitoring', 'Backups & updates', 'Monthly SEO reports'],
@@ -78,7 +78,7 @@
                     data-reveal style="--reveal-delay: {{ $i * 0.08 }}s">
                     <div class="flex items-center justify-between">
                         <span class="relative flex size-11 items-center justify-center rounded-lg border border-white/15 bg-ink-2 text-lg text-[#8fa2ff] transition-colors group-hover:border-[#6d8bff]/60">
-                            <i class="bi {{ $step['icon'] }}" aria-hidden="true"></i>
+                            <i class="icon {{ $step['icon'] }}" aria-hidden="true"></i>
                         </span>
                         <span class="font-mono text-xs text-white/40">{{ sprintf('%02d', $i + 1) }} · {{ $step['time'] }}</span>
                     </div>
@@ -87,7 +87,7 @@
                     <ul class="mt-5 space-y-2 border-t border-white/10 pt-5">
                         @foreach ($step['items'] as $item)
                             <li class="flex gap-2.5 text-sm text-white/80">
-                                <i class="bi bi-check2 text-[#8fa2ff]" aria-hidden="true"></i>{{ $item }}
+                                <i class="icon icon-check2 text-[#8fa2ff]" aria-hidden="true"></i>{{ $item }}
                             </li>
                         @endforeach
                     </ul>

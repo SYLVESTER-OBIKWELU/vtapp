@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Contact extends Model
 {
@@ -16,11 +17,20 @@ class Contact extends Model
         'ip',
     ];
 
-    public function scopeSearch($query, $value){
-        $query->where('email','like',"%{$value}%")->orWhere('subject','like',"%{$value}%");
+    public function responses(): HasMany
+    {
+        return $this->hasMany(Response::class);
     }
 
-    
+    public function scopeSearch($query, $value)
+    {
+        $value = trim((string) $value);
 
-    
+        // Grouped so it combines safely with other filters (e.g. status).
+        return $query->when($value !== '', fn ($q) => $q->where(function ($q) use ($value) {
+            $q->where('name', 'like', "%{$value}%")
+                ->orWhere('email', 'like', "%{$value}%")
+                ->orWhere('subject', 'like', "%{$value}%");
+        }));
+    }
 }

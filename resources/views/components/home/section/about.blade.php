@@ -1,6 +1,6 @@
 <section id="about" class="section border-t border-line">
     <div class="container-site grid gap-12 lg:grid-cols-12">
-        <div class="lg:col-span-6" data-reveal>
+        <div class="lg:sticky lg:top-24 lg:col-span-6 lg:self-start" data-reveal>
             <p class="eyebrow">About VTAPP</p>
             <h2 class="h-section">A focused team of engineers and designers.</h2>
             <div class="mt-6 space-y-4 text-base leading-relaxed text-muted">
@@ -22,12 +22,12 @@
                     <p class="text-sm text-muted">Founder &amp; Lead System Architect</p>
                 </div>
                 <span class="ml-auto flex size-9 items-center justify-center rounded-full border border-line text-fg transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white sm:ml-6">
-                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    <i class="icon icon-arrow-up-right" aria-hidden="true"></i>
                 </span>
             </a>
         </div>
 
-        <dl class="card divide-y divide-line px-6 lg:col-span-5 lg:col-start-8 lg:self-center" data-reveal style="--reveal-delay:.08s">
+        <dl class="card divide-y divide-line px-6 lg:sticky lg:top-24 lg:col-span-5 lg:col-start-8 lg:self-start" data-reveal style="--reveal-delay:.08s">
             @foreach ([
                 ['Mission', 'To give businesses of every size access to well-engineered, well-designed technology, and to support it for the long term.'],
                 ['Vision', 'To be the technology partner of choice for growing brands in Africa and internationally.'],

@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', isset($exception) ? (string) $exception->getStatusCode() : '500')
+@section('icon', 'icon-tools')
+@section('title', 'Service temporarily unavailable')
+@section('message', 'We are having trouble handling your request right now. Please try again shortly.')

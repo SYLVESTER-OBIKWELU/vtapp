@@ -1,52 +1,35 @@
-<div class="flex flex-col gap-6">
-    <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+<div>
+    <x-admin.auth-header title="Sign in to VTAPP Admin" description="Use your administrator account to manage enquiries, projects and communications." />
 
-    <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
+    <x-admin.auth-status :status="session('status')" />
 
-    <form wire:submit="login" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            :label="__('Email address')"
-            type="email"
-            required
-            autofocus
-            autocomplete="email"
-            placeholder="email@example.com"
-        />
+    <form wire:submit="login" class="space-y-5" novalidate>
+        <div>
+            <label class="field-label" for="email">Email address</label>
+            <input id="email" type="email" wire:model="email" required autofocus autocomplete="email" placeholder="name@vtapp.com.ng"
+                @class(['field', 'border-red-500 focus:border-red-500 focus:ring-red-500/20' => $errors->has('email')])
+                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+            @error('email') <span id="email-error" class="field-error">{{ $message }}</span> @enderror
+        </div>
 
-        <!-- Password -->
-        <div class="relative">
-            <flux:input
-                wire:model="password"
-                :label="__('Password')"
-                type="password"
-                required
-                autocomplete="current-password"
-                :placeholder="__('Password')"
-                viewable
-            />
-
+        <x-admin.auth-password id="password" wire:model="password" autocomplete="current-password" placeholder="Your password">
             @if (Route::has('password.request'))
-                <flux:link class="absolute end-0 top-0 text-sm" :href="route('password.request')" wire:navigate>
-                    {{ __('Forgot your password?') }}
-                </flux:link>
+                <x-slot:labelAside>
+                    <a href="{{ route('password.request') }}" wire:navigate class="text-xs font-medium text-accent hover:underline">Forgot password?</a>
+                </x-slot:labelAside>
             @endif
-        </div>
+        </x-admin.auth-password>
 
-        <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" :label="__('Remember me')" />
+        <label class="toggle">
+            <input type="checkbox" wire:model="remember"><span></span>
+            Keep me signed in on this device
+        </label>
 
-        <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('Log in') }}</flux:button>
-        </div>
+        <x-admin.auth-submit target="login">Sign in</x-admin.auth-submit>
     </form>
 
-    @if (Route::has('register'))
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            {{ __('Don\'t have an account?') }}
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-        </div>
-    @endif
+    <p class="mt-8 flex items-center gap-2 text-xs text-subtle">
+        <i class="icon icon-shield-lock" aria-hidden="true"></i>
+        Access is limited to existing administrator accounts.
+    </p>
 </div>

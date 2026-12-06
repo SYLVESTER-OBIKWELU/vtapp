@@ -1,5 +1,12 @@
 <?php
 
+use Stevebauman\Location\Drivers\GeoPlugin;
+use Stevebauman\Location\Drivers\Ip2locationio;
+use Stevebauman\Location\Drivers\IpApi;
+use Stevebauman\Location\Drivers\IpInfo;
+use Stevebauman\Location\Drivers\MaxMind;
+use Stevebauman\Location\Position;
+
 return [
 
     /*
@@ -11,7 +18,7 @@ return [
     |
     */
 
-    'driver' => Stevebauman\Location\Drivers\IpApi::class,
+    'driver' => IpApi::class,
 
     /*
     |--------------------------------------------------------------------------
@@ -26,10 +33,10 @@ return [
     */
 
     'fallbacks' => [
-        Stevebauman\Location\Drivers\Ip2locationio::class,
-        Stevebauman\Location\Drivers\IpInfo::class,
-        Stevebauman\Location\Drivers\GeoPlugin::class,
-        Stevebauman\Location\Drivers\MaxMind::class,
+        Ip2locationio::class,
+        IpInfo::class,
+        GeoPlugin::class,
+        MaxMind::class,
     ],
 
     /*
@@ -43,7 +50,7 @@ return [
     |
     */
 
-    'position' => Stevebauman\Location\Position::class,
+    'position' => Position::class,
 
     /*
     |--------------------------------------------------------------------------
@@ -60,6 +67,19 @@ return [
         'timeout' => 3,
         'connect_timeout' => 3,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Total Timeout
+    |--------------------------------------------------------------------------
+    |
+    | The seconds a lookup may take across the driver above and all of its
+    | fallbacks. Set to null to instead give each driver its own timeout,
+    | which makes a failing lookup take them all added up.
+    |
+    */
+
+    'total_timeout' => null,
 
     /*
     |--------------------------------------------------------------------------
@@ -90,6 +110,8 @@ return [
     |
     | The MaxMind database file can be either City (default) or Country (smaller).
     |
+    | The web "locales" list also sets the name language for the local database.
+    |
     */
 
     'maxmind' => [
@@ -98,7 +120,14 @@ return [
         'web' => [
             'enabled' => false,
             'user_id' => env('MAXMIND_USER_ID'),
+            'locales' => ['en'],
             'options' => ['host' => 'geoip.maxmind.com'],
+        ],
+
+        'storage' => [
+            'disk' => env('MAXMIND_STORAGE_DISK'),
+            'path' => env('MAXMIND_STORAGE_PATH', 'maxmind/GeoLite2-City.mmdb'),
+            'ttl' => env('MAXMIND_STORAGE_TTL', 3600),
         ],
 
         'local' => [

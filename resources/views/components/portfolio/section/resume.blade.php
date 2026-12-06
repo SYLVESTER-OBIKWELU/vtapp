@@ -16,7 +16,7 @@
         ],
         [
             'title' => 'Frontend Lead',
-            'org' => 'NetApps Technologies',
+            'org' => 'NetApps Technologies Limited',
             'period' => '2023 – Present',
             'desc' => 'Manage all of NetApps\' frontend applications: the netapps.ng fintech platform, the NetappsPAY merchant payment gateway and the KYC Insight verification and compliance dashboard, built with Next.js and React.',
             'tags' => ['Next.js', 'React', 'Fintech', 'Payments', 'KYC / AML'],
@@ -33,9 +33,16 @@
     $education = [
         [
             'title' => 'B.Sc. Computer Science',
-            'org' => 'Nnamdi Azikiwe University, Awka',
-            'period' => '2017 – 2022',
+            'org' => 'University of Nigeria, Nsukka (UNN)',
+            'period' => '2019 – 2024',
             'desc' => 'Software engineering, algorithms, data structures and web technologies, with several applied academic and personal projects.',
+        ],
+        [
+            'title' => 'Software Developer Intern',
+            'org' => 'NetApps Technologies Limited',
+            'period' => '2023',
+            'desc' => 'Joined the NetApps engineering team as an intern, building and maintaining PHP back-end features, React interfaces and WordPress sites before moving into the frontend lead role.',
+            'tags' => ['PHP', 'React', 'WordPress'],
         ],
         [
             'title' => 'Continuous Professional Development',
@@ -56,9 +63,9 @@
 
         <div class="mt-14 grid gap-12 lg:grid-cols-12">
             {{-- Experience --}}
-            <div class="lg:col-span-7">
+            <div class="lg:col-span-7 lg:sticky lg:top-24 lg:self-start">
                 <h3 class="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[0.12em] text-subtle" data-reveal>
-                    <i class="bi bi-briefcase text-accent" aria-hidden="true"></i> Work experience
+                    <i class="icon icon-briefcase text-accent" aria-hidden="true"></i> Work experience
                 </h3>
                 <ol class="relative mt-6 space-y-5 border-l border-line-strong pl-8">
                     @foreach ($experience as $i => $item)
@@ -81,9 +88,9 @@
             </div>
 
             {{-- Education --}}
-            <div class="lg:col-span-5">
+            <div class="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
                 <h3 class="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[0.12em] text-subtle" data-reveal>
-                    <i class="bi bi-mortarboard text-accent" aria-hidden="true"></i> Education &amp; training
+                    <i class="icon icon-mortarboard text-accent" aria-hidden="true"></i> Education &amp; training
                 </h3>
                 <div class="card mt-6 divide-y divide-line" data-reveal style="--reveal-delay:.08s">
                     @foreach ($education as $item)
@@ -92,6 +99,11 @@
                             <h4 class="mt-2 text-base font-semibold text-fg">{{ $item['title'] }}</h4>
                             <p class="text-sm font-medium text-accent">{{ $item['org'] }}</p>
                             <p class="mt-2 text-sm leading-relaxed text-muted">{{ $item['desc'] }}</p>
+                            @if (!empty($item['tags']))
+                                <ul class="mt-4 flex flex-wrap gap-1.5">
+                                    @foreach ($item['tags'] as $tag)<li class="tag">{{ $tag }}</li>@endforeach
+                                </ul>
+                            @endif
                         </div>
                     @endforeach
                 </div>

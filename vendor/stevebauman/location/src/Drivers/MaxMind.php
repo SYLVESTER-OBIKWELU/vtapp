@@ -8,6 +8,7 @@ use GeoIp2\Model\City;
 use GeoIp2\Model\Country;
 use GeoIp2\WebService\Client;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Fluent;
@@ -26,8 +27,10 @@ class MaxMind extends Driver implements Updatable
      */
     public function update(Command $command): void
     {
-        @mkdir(
-            $root = Str::of($this->getDatabasePath())->dirname()
+        $database = $this->getLocalDatabase();
+
+        File::ensureDirectoryExists(
+            $root = $database->directory()
         );
 
         $storage = Storage::build([
@@ -39,7 +42,9 @@ class MaxMind extends Driver implements Updatable
             $tarFileName = 'maxmind.tar.gz'
         );
 
-        $response = Http::withOptions(['sink' => $tarFilePath])->get(
+        $response = Http::withOptions([
+            'sink' => $tarFilePath,
+        ])->get(
             $this->getDatabaseUrl()
         );
 
@@ -58,13 +63,12 @@ class MaxMind extends Driver implements Updatable
 
         $archive->extractTo($storage->path('/'), $relativePath, true);
 
-        file_put_contents(
-            $this->getDatabasePath(),
-            fopen($storage->path($relativePath), 'r')
-        );
-
-        $storage->delete($tarFileName);
-        $storage->deleteDirectory($directory);
+        try {
+            $database->install($storage->path($relativePath));
+        } finally {
+            $storage->delete($tarFileName);
+            $storage->deleteDirectory($directory);
+        }
     }
 
     /**
@@ -94,6 +98,7 @@ class MaxMind extends Driver implements Updatable
         $position->regionCode = $location->regionCode;
         $position->regionName = $location->regionName;
         $position->cityName = $location->city;
+        $position->zipCode = $location->postal;
         $position->postalCode = $location->postal;
         $position->metroCode = $location->metro_code;
         $position->timezone = $location->timezone;
@@ -120,9 +125,9 @@ class MaxMind extends Driver implements Updatable
                     'regionName' => $location->mostSpecificSubdivision->name,
                     'postal' => $location->postal->code,
                     'timezone' => $location->location->timeZone,
-                    'latitude' => (string) $location->location->latitude,
-                    'longitude' => (string) $location->location->longitude,
-                    'metro_code' => (string) $location->location->metroCode,
+                    'latitude' => $this->toNullableString($location->location->latitude),
+                    'longitude' => $this->toNullableString($location->location->longitude),
+                    'metro_code' => $this->toNullableString($location->location->metroCode),
                 ]);
             }
 
@@ -136,13 +141,13 @@ class MaxMind extends Driver implements Updatable
     /**
      * Attempt to fetch the location model from Maxmind.
      *
-     * @throws \Exception
+     * @throws Exception
      */
     protected function fetchLocation(string $ip): City|Country
     {
         $maxmind = $this->isWebServiceEnabled()
-            ? $this->newClient($this->getUserId(), $this->getLicenseKey(), $this->getOptions())
-            : $this->newReader($this->getDatabasePath());
+            ? $this->newClient($this->getUserId(), $this->getLicenseKey(), $this->getLocales(), $this->getOptions())
+            : $this->newReader($this->getLocalDatabase()->path());
 
         if ($this->isWebServiceEnabled() || $this->getLocationType() === 'city') {
             return $maxmind->city($ip);
@@ -154,9 +159,9 @@ class MaxMind extends Driver implements Updatable
     /**
      * Get a new MaxMind web service client.
      */
-    protected function newClient(string $userId, string $licenseKey, array $options = []): Client
+    protected function newClient(string|int $userId, string $licenseKey, array $locales, array $options = []): Client
     {
-        return new Client($userId, $licenseKey, $options);
+        return new Client((int) $userId, $licenseKey, $locales, $options);
     }
 
     /**
@@ -164,11 +169,11 @@ class MaxMind extends Driver implements Updatable
      */
     protected function newReader(string $path): Reader
     {
-        return new Reader($path);
+        return new Reader($path, $this->getLocales());
     }
 
     /**
-     * Returns true / false if the MaxMind web service is enabled.
+     * Determine if the MaxMind web service is enabled.
      */
     protected function isWebServiceEnabled(): bool
     {
@@ -176,15 +181,15 @@ class MaxMind extends Driver implements Updatable
     }
 
     /**
-     * Returns the configured MaxMind web user ID.
+     * Get the configured MaxMind web user ID.
      */
-    protected function getUserId(): string
+    protected function getUserId(): string|int
     {
         return config('location.maxmind.web.user_id');
     }
 
     /**
-     * Returns the configured MaxMind web license key.
+     * Get the configured MaxMind web license key.
      */
     protected function getLicenseKey(): string
     {
@@ -192,7 +197,7 @@ class MaxMind extends Driver implements Updatable
     }
 
     /**
-     * Returns the configured MaxMind web option array.
+     * Get the configured MaxMind web option array.
      */
     protected function getOptions(): array
     {
@@ -200,11 +205,28 @@ class MaxMind extends Driver implements Updatable
     }
 
     /**
-     * Returns the MaxMind database file path.
+     * Get the configured MaxMind locales array.
+     *
+     * English is appended when missing, since it is the only
+     * locale MaxMind guarantees a name for.
      */
-    protected function getDatabasePath(): string
+    protected function getLocales(): array
     {
-        return config('location.maxmind.local.path', database_path('maxmind/GeoLite2-City.mmdb'));
+        $locales = array_values((array) config('location.maxmind.web.locales', ['en']));
+
+        if (! in_array('en', $locales, true)) {
+            $locales[] = 'en';
+        }
+
+        return $locales;
+    }
+
+    /**
+     * Get the local MaxMind database.
+     */
+    protected function getLocalDatabase(): LocalMaxMindDatabase
+    {
+        return app(LocalMaxMindDatabase::class);
     }
 
     /**
@@ -219,7 +241,7 @@ class MaxMind extends Driver implements Updatable
     }
 
     /**
-     * Returns the MaxMind location type.
+     * Get the MaxMind location type.
      */
     protected function getLocationType(): string
     {

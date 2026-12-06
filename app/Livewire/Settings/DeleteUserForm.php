@@ -10,6 +10,14 @@ class DeleteUserForm extends Component
 {
     public string $password = '';
 
+    public bool $confirming = false;
+
+    public function cancel(): void
+    {
+        $this->reset('password', 'confirming');
+        $this->resetValidation();
+    }
+
     /**
      * Delete the currently authenticated user.
      */
