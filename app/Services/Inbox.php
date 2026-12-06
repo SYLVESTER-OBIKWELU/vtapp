@@ -244,6 +244,9 @@ class Inbox
 
     public function syncFolder(InboxFolder $folder): int
     {
+        // Read/unread changes made in the admin in the last few minutes (e.g. opening a
+        // message) win over server state this sync reads before they reach the server.
+        $startedAt = now()->subMinutes(2);
         $client = $this->client();
         $status = $client->openFolder($folder->path, true);
         $uidvalidity = (int) ($status['uidvalidity'] ?? 0);
@@ -302,7 +305,9 @@ class Inbox
             foreach (array_chunk(array_keys($recent), 50) as $chunk) {
                 foreach ($this->fetch($folder, $chunk, withBody: false) as $message) {
                     $flags = $this->flags($message);
-                    InboxMessage::whereKey($recent[(int) $message->uid] ?? 0)->update($flags);
+                    InboxMessage::whereKey($recent[(int) $message->uid] ?? 0)
+                        ->where('updated_at', '<', $startedAt)
+                        ->update($flags);
                 }
             }
         }
