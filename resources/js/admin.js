@@ -236,4 +236,73 @@ Alpine.data("emailChips", (model) => ({
     },
 }));
 
+/* ---------- Loading indicators ---------- */
+// 1) A slim progress bar at the top of the page while any Livewire request runs
+//    (shown only if it takes longer than 150 ms, so instant actions stay calm).
+let inFlight = 0;
+let barTimer = null;
+const bar = () => {
+    let el = document.getElementById("adm-progress");
+    if (!el) {
+        el = document.createElement("div");
+        el.id = "adm-progress";
+        el.className = "adm-progress";
+        el.setAttribute("aria-hidden", "true");
+        document.body.appendChild(el);
+    }
+    return el;
+};
+const setBusy = (busy) => {
+    document.documentElement.toggleAttribute("data-busy", busy);
+    clearTimeout(barTimer);
+    if (busy) barTimer = setTimeout(() => bar().classList.add("is-active"), 150);
+    else bar().classList.remove("is-active");
+};
+Livewire.hook("request", ({ respond, fail }) => {
+    inFlight++;
+    setBusy(true);
+    const done = () => {
+        inFlight = Math.max(0, inFlight - 1);
+        if (!inFlight) setBusy(false);
+    };
+    respond(done);
+    fail(done);
+});
+
+// 2) A spinner on the exact control that started the request (buttons, icon
+//    buttons, toggles, submit buttons). The class also blocks double clicks.
+let trigger = null;
+let triggerAt = 0;
+const isWireAction = (el) => el.getAttributeNames().some((n) => n.startsWith("wire:click") || n.startsWith("wire:model.live"));
+const remember = (el) => {
+    trigger = el;
+    triggerAt = Date.now();
+};
+document.addEventListener("click", (e) => {
+    let el = e.target instanceof Element ? e.target : null;
+    while (el && el !== document.body) {
+        if (isWireAction(el)) return remember(el.closest(".toggle") || el);
+        el = el.parentElement;
+    }
+}, true);
+document.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (form.getAttributeNames().some((n) => n.startsWith("wire:submit"))) {
+        remember(e.submitter || form.querySelector('[type="submit"]') || document.querySelector(`[type="submit"][form="${form.id}"]`));
+    }
+}, true);
+Livewire.hook("commit", ({ component, succeed, fail }) => {
+    const el = trigger;
+    if (!el || Date.now() - triggerAt > 1000 || !(component.el.contains(el) || el.form && component.el.contains(el.form))) return;
+    trigger = null;
+    el.classList.add("is-loading");
+    el.setAttribute("aria-busy", "true");
+    const clear = () => {
+        el.classList.remove("is-loading");
+        el.removeAttribute("aria-busy");
+    };
+    succeed(() => queueMicrotask(clear));
+    fail(clear);
+});
+
 Livewire.start();
