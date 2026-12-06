@@ -617,6 +617,41 @@ class Inbox
     }
 
     /** Mark read/unread on the server as well as locally. */
+    /**
+     * Mark several messages read at once: one local query now, then one mail-server
+     * connection after the response (instead of a connection per message).
+     *
+     * @param  \Illuminate\Support\Collection<int, InboxMessage>  $messages
+     */
+    public static function markSeenMany(\Illuminate\Support\Collection $messages): void
+    {
+        $messages = $messages->where('seen', false);
+        if ($messages->isEmpty()) {
+            return;
+        }
+
+        InboxMessage::whereIn('id', $messages->pluck('id'))->update(['seen' => true]);
+        $folderIds = $messages->pluck('inbox_folder_id')->unique();
+        foreach (InboxFolder::whereIn('id', $folderIds)->get() as $folder) {
+            $folder->update(['unread' => $folder->messages()->where('seen', false)->count()]);
+        }
+
+        $ids = $messages->pluck('id')->all();
+        dispatch(function () use ($ids) {
+            $byMailbox = InboxMessage::with('folder')->whereIn('id', $ids)->get()->groupBy(fn ($m) => $m->folder?->mailbox_id ?? 0);
+            foreach ($byMailbox as $items) {
+                $service = static::forFolder($items->first()->folder); // one connection per mailbox
+                foreach ($items as $local) {
+                    try {
+                        $service->remote($local)?->setFlag('Seen');
+                    } catch (Throwable $e) {
+                        Log::info('Could not update the read flag on the mail server: ' . $e->getMessage());
+                    }
+                }
+            }
+        })->afterResponse();
+    }
+
     public function setSeen(InboxMessage $local, bool $seen): void
     {
         $local->update(['seen' => $seen]);
