@@ -25,7 +25,7 @@ export function applyTheme(theme) {
 }
 
 /** Cross-fade colours briefly (fallback, and for system-driven changes). */
-function fadeTheme(theme) {
+export function fadeTheme(theme) {
     const root = document.documentElement;
     root.classList.add("theme-fading");
     applyTheme(theme);
@@ -34,7 +34,7 @@ function fadeTheme(theme) {
 }
 
 /** Circular reveal from the clicked control, via the View Transitions API. */
-function switchTheme(theme, origin) {
+export function switchTheme(theme, origin) {
     const willBeDark = theme === "dark" || (theme === "system" && media.matches);
     const changes = willBeDark !== document.documentElement.classList.contains("dark");
 

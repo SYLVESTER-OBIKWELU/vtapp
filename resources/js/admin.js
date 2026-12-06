@@ -1,0 +1,239 @@
+/**
+ * Admin panel behaviour. Livewire (and Alpine) are bundled here and started
+ * manually, so the editor and chips components are registered before Alpine
+ * boots. The layout uses @livewireScriptConfig instead of auto-injected scripts.
+ */
+import { Livewire, Alpine } from "../../vendor/livewire/livewire/dist/livewire.esm";
+import { applyTheme, fadeTheme, storedTheme, switchTheme } from "./theme.js";
+
+/* ---------- Theme (delegated, so it survives wire:navigate) ---------- */
+const STORAGE_KEY = "vtapp-theme";
+document.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-theme-set]");
+    if (!button) return;
+    localStorage.setItem(STORAGE_KEY, button.dataset.themeSet);
+    switchTheme(button.dataset.themeSet, button);
+});
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (storedTheme() === "system") fadeTheme("system");
+});
+const syncTheme = () => applyTheme(storedTheme());
+document.addEventListener("DOMContentLoaded", syncTheme);
+document.addEventListener("livewire:navigated", syncTheme);
+
+/* ---------- Mobile sidebar ---------- */
+const setSidebar = (open) => {
+    document.documentElement.classList.toggle("sidebar-open", open);
+    document.querySelectorAll("[data-sidebar-toggle]").forEach((b) => b.setAttribute("aria-expanded", String(open)));
+};
+document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-sidebar-toggle]")) setSidebar(!document.documentElement.classList.contains("sidebar-open"));
+    else if (e.target.closest("[data-sidebar-close], .adm-scrim")) setSidebar(false);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setSidebar(false); });
+document.addEventListener("livewire:navigated", () => setSidebar(false));
+
+/* ---------- Toasts ---------- */
+const ICONS = {
+    success: "bi-check-circle-fill text-emerald-500",
+    error: "bi-x-circle-fill text-red-500",
+    warning: "bi-exclamation-triangle-fill text-amber-500",
+    info: "bi-info-circle-fill text-accent",
+};
+export function toast(text, icon = "success") {
+    let region = document.querySelector(".adm-toasts");
+    if (!region) {
+        region = document.createElement("div");
+        region.className = "adm-toasts";
+        region.setAttribute("role", "status");
+        region.setAttribute("aria-live", "polite");
+        document.body.appendChild(region);
+    }
+    const el = document.createElement("div");
+    el.className = "adm-toast";
+    const i = document.createElement("i");
+    i.className = `bi ${ICONS[icon] || ICONS.info} mt-0.5 text-base`;
+    const p = document.createElement("p");
+    p.className = "flex-1 leading-snug";
+    p.textContent = text;
+    el.append(i, p);
+    region.appendChild(el);
+    setTimeout(() => {
+        el.classList.add("is-leaving");
+        setTimeout(() => el.remove(), 250);
+    }, 4200);
+}
+window.toast = toast;
+
+// Livewire: $this->dispatch('alert', text: '...', icon: 'success')
+window.addEventListener("alert", (e) => toast(e.detail?.text || e.detail?.title || "Done", e.detail?.icon));
+window.addEventListener("response", (e) => toast(e.detail?.text || "Done", e.detail?.icon));
+
+// Flash messages rendered by the layout (session 'success' / 'error').
+const showFlash = () => {
+    document.querySelectorAll("[data-flash]").forEach((el) => {
+        toast(el.dataset.flash, el.dataset.flashType || "success");
+        el.remove();
+    });
+};
+document.addEventListener("DOMContentLoaded", showFlash);
+document.addEventListener("livewire:navigated", showFlash);
+
+/* ---------- Rich text editor ---------- */
+// Usage (see x-admin.editor): x-data="richEditor($wire.entangle('body'), { placeholder, uploads })"
+Alpine.data("richEditor", (model, options = {}) => {
+    let editor = null; // kept outside Alpine's reactive proxy on purpose
+    let destroyed = false;
+
+    return {
+        html: model,
+        state: {},
+        uploading: false,
+
+        async init() {
+            const { createEditor } = await import("./editor.js");
+            if (destroyed) return; // removed while the editor chunk was loading
+            editor = createEditor({
+                element: this.$refs.editor,
+                content: this.html,
+                placeholder: options.placeholder,
+                onUpdate: ({ editor: ed }) => {
+                    this.html = ed.isEmpty ? "" : ed.getHTML();
+                },
+                onTransaction: () => this.refresh(),
+            });
+
+            // External resets (e.g. after sending) clear or replace the content.
+            this.$watch("html", (value) => {
+                if (!editor) return;
+                const current = editor.isEmpty ? "" : editor.getHTML();
+                if ((value || "") !== current) editor.commands.setContent(value || "", { emitUpdate: false });
+            });
+            this.refresh();
+        },
+
+        destroy() {
+            destroyed = true;
+            editor?.destroy();
+            editor = null;
+        },
+
+        refresh() {
+            if (!editor) return;
+            const is = (name, attrs) => editor.isActive(name, attrs);
+            this.state = {
+                bold: is("bold"), italic: is("italic"), underline: is("underline"), strike: is("strike"),
+                h2: is("heading", { level: 2 }), h3: is("heading", { level: 3 }),
+                bullet: is("bulletList"), ordered: is("orderedList"), quote: is("blockquote"), link: is("link"),
+                left: editor.isActive({ textAlign: "left" }), center: editor.isActive({ textAlign: "center" }), right: editor.isActive({ textAlign: "right" }),
+                canUndo: editor.can().undo(), canRedo: editor.can().redo(),
+            };
+        },
+
+        run(command, ...args) {
+            const chain = editor.chain().focus();
+            chain[command](...args).run();
+        },
+
+        setLink() {
+            const previous = editor.getAttributes("link").href || "";
+            const url = window.prompt("Link URL (leave empty to remove)", previous || "https://");
+            if (url === null) return;
+            if (url.trim() === "" || url.trim() === "https://") {
+                editor.chain().focus().extendMarkRange("link").unsetLink().run();
+                return;
+            }
+            editor.chain().focus().extendMarkRange("link").setLink({ href: url.trim() }).run();
+        },
+
+        pickImage() {
+            if (options.uploads) this.$refs.file.click();
+            else this.insertImageUrl();
+        },
+
+        insertImageUrl() {
+            const url = window.prompt("Image URL", "https://");
+            if (url && url.trim() !== "https://") editor.chain().focus().setImage({ src: url.trim() }).run();
+        },
+
+        // Uploads through the Livewire component (HandlesEditorImages trait).
+        uploadImage(event) {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (!file) return;
+            if (!file.type.startsWith("image/")) return toast("Please choose an image file.", "error");
+            if (file.size > 4 * 1024 * 1024) return toast("Images must be 4 MB or smaller.", "error");
+
+            this.uploading = true;
+            this.$wire.upload(
+                "editorImage",
+                file,
+                async () => {
+                    try {
+                        const url = await this.$wire.call("storeEditorImage");
+                        if (url) editor.chain().focus().setImage({ src: url, alt: file.name.replace(/\.[^.]+$/, "") }).run();
+                    } finally {
+                        this.uploading = false;
+                    }
+                },
+                () => {
+                    this.uploading = false;
+                    toast("The image could not be uploaded.", "error");
+                }
+            );
+        },
+    };
+});
+
+/* ---------- Email chips input ---------- */
+// Usage (see x-admin.email-chips): x-data="emailChips($wire.entangle('to'))"
+const EMAIL = /^[^\s@<>(),;:"[\]]+@[^\s@<>(),;:"[\]]+\.[^\s@<>(),;:"[\]]{2,}$/i;
+Alpine.data("emailChips", (model) => ({
+    emails: model,
+    draft: "",
+
+    valid(email) {
+        return EMAIL.test(email);
+    },
+
+    add(raw) {
+        const found = String(raw || "")
+            .split(/[\s,;]+/)
+            .map((s) => s.trim().replace(/^<|>$/g, "").toLowerCase())
+            .filter(Boolean);
+        if (!found.length) return;
+        const list = Array.isArray(this.emails) ? [...this.emails] : [];
+        found.forEach((email) => { if (!list.includes(email)) list.push(email); });
+        this.emails = list;
+        this.draft = "";
+    },
+
+    commit() {
+        this.add(this.draft);
+    },
+
+    remove(index) {
+        const list = [...(this.emails || [])];
+        list.splice(index, 1);
+        this.emails = list;
+    },
+
+    keydown(e) {
+        if (["Enter", ",", ";", "Tab"].includes(e.key) && this.draft.trim()) {
+            e.preventDefault();
+            this.commit();
+        } else if (e.key === "Backspace" && !this.draft && this.emails?.length) {
+            this.remove(this.emails.length - 1);
+        }
+    },
+
+    paste(e) {
+        const text = e.clipboardData?.getData("text") || "";
+        if (/[\s,;]/.test(text.trim())) {
+            e.preventDefault();
+            this.add(this.draft + text);
+        }
+    },
+}));
+
+Livewire.start();

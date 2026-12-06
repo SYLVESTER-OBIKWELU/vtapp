@@ -1,0 +1,333 @@
+/*
+ * Admin panel stylesheet. Uses the shared VTAPP design system (theme.css) so the
+ * panel matches the public site, plus admin layout, data and editor components.
+ */
+@import "tailwindcss" source(none);
+
+@source '../views/components/layouts/app.blade.php';
+@source '../views/components/layouts/admin.blade.php';
+@source '../views/components/layouts/auth.blade.php';
+@source '../views/components/layouts/auth';
+@source '../views/components/admin';
+@source '../views/components/site/logo.blade.php';
+@source '../views/components/site/theme-switch.blade.php';
+@source '../views/admin';
+@source '../views/livewire/admin';
+@source '../views/livewire/auth';
+@source '../views/livewire/settings';
+@source '../views/partials/admin';
+@source './admin.js';
+
+@import "./theme.css";
+
+/* ---------- Layout ---------- */
+@layer components {
+    .adm-sidebar {
+        @apply fixed inset-y-0 left-0 z-40 flex w-68 flex-col text-white;
+        background:
+            radial-gradient(120% 60% at 0% 0%, rgb(47 91 255 / 0.18), transparent 60%),
+            linear-gradient(180deg, #070b24 0%, #0a0f30 100%);
+        border-right: 1px solid rgb(255 255 255 / 0.06);
+        transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .adm-nav-label {
+        @apply px-3 pb-2 pt-6 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-white/40;
+    }
+
+    .adm-nav-item {
+        @apply relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white;
+    }
+    .adm-nav-item i { @apply text-base; }
+    .adm-nav-item[aria-current="page"] {
+        @apply bg-white/[0.09] text-white;
+    }
+    .adm-nav-item[aria-current="page"]::before {
+        content: "";
+        @apply absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-accent;
+    }
+
+    .adm-count {
+        @apply ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white;
+    }
+
+    .adm-topbar {
+        @apply sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-bg/95 px-4 sm:px-6 lg:px-8;
+    }
+
+    .adm-main {
+        @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8;
+    }
+
+    /* ---------- Page header ---------- */
+    .adm-title {
+        @apply text-2xl font-semibold tracking-tight text-fg sm:text-[1.75rem];
+    }
+    .adm-subtitle {
+        @apply mt-1 text-sm text-muted;
+    }
+
+    /* ---------- Buttons (extends .btn from theme.css) ---------- */
+    .btn-ghost {
+        @apply text-muted hover:bg-surface hover:text-fg;
+    }
+    .btn-danger {
+        @apply bg-red-600 text-white hover:bg-red-700;
+    }
+    .btn-sm {
+        @apply px-3 py-1.5 text-xs;
+    }
+    .icon-btn {
+        @apply inline-flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-fg disabled:opacity-50;
+    }
+    .icon-btn-danger {
+        @apply hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400;
+    }
+
+    /* ---------- Stat cards ---------- */
+    .stat {
+        @apply relative overflow-hidden rounded-xl border border-line bg-raised p-5;
+        box-shadow: 0 1px 2px rgb(12 15 23 / 0.04);
+    }
+    .stat-label {
+        @apply text-xs font-medium uppercase tracking-[0.1em] text-subtle;
+    }
+    .stat-value {
+        @apply mt-2 font-semibold tracking-tight text-fg tabular-nums text-3xl;
+    }
+
+    /* ---------- Tables ---------- */
+    .table-wrap {
+        @apply overflow-x-auto;
+    }
+    .adm-table {
+        @apply w-full min-w-[40rem] text-left text-sm;
+    }
+    .adm-table thead th {
+        @apply whitespace-nowrap border-b border-line bg-surface px-4 py-3 text-xs font-medium uppercase tracking-[0.08em] text-subtle first:pl-5 last:pr-5;
+    }
+    .adm-table tbody td {
+        @apply border-b border-line px-4 py-3.5 align-middle text-muted first:pl-5 last:pr-5;
+    }
+    .adm-table tbody tr:last-child td { @apply border-b-0; }
+    .adm-table tbody tr { @apply transition-colors hover:bg-surface/60; }
+
+    /* ---------- Badges ---------- */
+    .badge {
+        @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium;
+    }
+    .badge-dot::before {
+        content: "";
+        @apply size-1.5 rounded-full bg-current;
+    }
+    .badge-neutral { @apply border-line bg-surface text-muted; }
+    .badge-accent { @apply border-accent/25 bg-accent-soft text-accent; }
+    .badge-green { @apply border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400; }
+    .badge-amber { @apply border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400; }
+    .badge-red { @apply border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-400; }
+
+    /* ---------- Forms (extends .field from theme.css) ---------- */
+    select.field {
+        @apply appearance-none bg-no-repeat pr-9;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%238a909c' viewBox='0 0 16 16'%3E%3Cpath d='M1.6 5.1a.5.5 0 0 1 .7 0L8 10.8l5.7-5.7a.5.5 0 1 1 .7.7l-6 6a.5.5 0 0 1-.7 0l-6-6a.5.5 0 0 1 0-.7'/%3E%3C/svg%3E");
+        background-position: right 0.75rem center;
+        background-size: 0.75rem;
+    }
+    .field-hint {
+        @apply mt-1.5 block text-xs text-subtle;
+    }
+    .field-sm {
+        @apply py-2;
+    }
+
+    /* Toggle switch: <label class="toggle"><input type="checkbox"><span></span> Label</label> */
+    .toggle {
+        @apply inline-flex cursor-pointer items-center gap-3 text-sm text-fg select-none;
+    }
+    .toggle input { @apply sr-only; }
+    .toggle span {
+        @apply relative inline-block h-5 w-9 shrink-0 rounded-full bg-line-strong transition-colors;
+    }
+    .toggle span::after {
+        content: "";
+        @apply absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow transition-transform;
+    }
+    .toggle input:checked + span { @apply bg-accent; }
+    .toggle input:checked + span::after { transform: translateX(1rem); }
+    .toggle input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    /* Segmented tabs */
+    .seg {
+        @apply inline-flex items-center gap-1 rounded-lg border border-line bg-surface p-1;
+    }
+    .seg > * {
+        @apply rounded-md px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-fg;
+    }
+    .seg > [aria-pressed="true"],
+    .seg > [aria-current="page"] {
+        @apply bg-raised text-fg shadow-sm;
+    }
+
+    /* Email chips input */
+    .chips {
+        @apply flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-md border border-line-strong bg-raised px-2 py-1.5 transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20;
+    }
+    .chip {
+        @apply inline-flex max-w-full items-center gap-1 rounded-md border border-line bg-surface py-0.5 pl-2 pr-1 text-xs font-medium text-fg;
+    }
+    .chip-invalid {
+        @apply border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-400;
+    }
+    .chips input {
+        @apply min-w-40 flex-1 border-0 bg-transparent px-1 py-1 text-sm text-fg outline-none placeholder:text-subtle focus:ring-0;
+    }
+}
+
+/* ---------- Mobile sidebar ---------- */
+@media (max-width: 1023.98px) {
+    .adm-sidebar { translate: -100% 0; }
+    html.sidebar-open .adm-sidebar { translate: 0 0; box-shadow: var(--shadow-xl); }
+    html.sidebar-open { overflow: hidden; }
+}
+.adm-scrim { display: none; }
+@media (max-width: 1023.98px) {
+    html.sidebar-open .adm-scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 35;
+        background: rgb(4 7 18 / 0.55);
+    }
+}
+
+/* Thin, quiet scrollbar inside the navy sidebar */
+.adm-sidebar nav { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.15) transparent; }
+
+/* ---------- Modals ---------- */
+.adm-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 1rem;
+    background: rgb(4 7 18 / 0.6);
+    animation: adm-fade 0.2s ease;
+}
+@media (min-width: 640px) {
+    .adm-modal { align-items: center; padding: 2rem; }
+}
+.adm-modal-panel {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--raised);
+    box-shadow: var(--shadow-xl);
+    animation: adm-rise 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes adm-fade { from { opacity: 0; } }
+@keyframes adm-rise { from { opacity: 0; translate: 0 12px; } }
+
+/* ---------- Toasts ---------- */
+.adm-toasts {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(24rem, calc(100% - 2rem));
+}
+.adm-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--raised);
+    color: var(--fg);
+    font-size: 0.875rem;
+    box-shadow: var(--shadow-xl);
+    animation: adm-rise 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.adm-toast.is-leaving { opacity: 0; translate: 0 8px; transition: opacity 0.2s, translate 0.2s; }
+
+/* ---------- Rich text editor (Tiptap) ---------- */
+.rte {
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+    background: var(--raised);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.rte:focus-within {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 20%, transparent);
+}
+.rte-toolbar {
+    position: sticky;
+    top: 4rem;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.375rem;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: var(--surface);
+}
+.rte-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.4rem;
+    border-radius: 0.375rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    transition: background-color 0.15s, color 0.15s;
+}
+.rte-btn:hover { background: var(--raised); color: var(--fg); }
+.rte-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.rte-btn:disabled { opacity: 0.4; }
+.rte-sep { width: 1px; height: 1.25rem; margin: 0 0.25rem; background: var(--line-strong); }
+
+.rte-content .ProseMirror {
+    min-height: 14rem;
+    max-height: 32rem;
+    overflow-y: auto;
+    padding: 1rem 1.125rem;
+    outline: none;
+    color: var(--fg);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+}
+.rte-content.is-tall .ProseMirror { min-height: 20rem; max-height: 44rem; }
+
+/* Shared prose styles for the editor and rendered email bodies */
+.rte-content .ProseMirror > * + *,
+.prose-mail > * + * { margin-top: 0.75em; }
+.rte-content .ProseMirror h2, .prose-mail h2 { font-size: 1.375rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: var(--fg); }
+.rte-content .ProseMirror h3, .prose-mail h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.35; color: var(--fg); }
+.rte-content .ProseMirror a, .prose-mail a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.rte-content .ProseMirror ul, .prose-mail ul { list-style: disc; padding-left: 1.4em; }
+.rte-content .ProseMirror ol, .prose-mail ol { list-style: decimal; padding-left: 1.4em; }
+.rte-content .ProseMirror li + li, .prose-mail li + li { margin-top: 0.25em; }
+.rte-content .ProseMirror li p, .prose-mail li p { margin: 0; }
+.rte-content .ProseMirror blockquote, .prose-mail blockquote { border-left: 3px solid var(--accent); padding-left: 1em; color: var(--muted); }
+.rte-content .ProseMirror hr, .prose-mail hr { border: 0; border-top: 1px solid var(--line); margin: 1.25em 0; }
+.rte-content .ProseMirror img, .prose-mail img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+.rte-content .ProseMirror img.ProseMirror-selectednode { outline: 3px solid var(--accent); }
+.rte-content .ProseMirror code, .prose-mail code { font-family: var(--font-mono); font-size: 0.875em; padding: 0.1em 0.35em; border-radius: 0.25rem; background: var(--surface); }
+.rte-content .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--subtle);
+    pointer-events: none;
+}
