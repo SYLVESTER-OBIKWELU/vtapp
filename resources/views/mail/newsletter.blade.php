@@ -2,7 +2,7 @@
 @extends('mail.layouts.base')
 
 @section('title', $data['subject'])
-@section('preheader', \Illuminate\Support\Str::limit(strip_tags($data['body'] ?? ''), 110))
+@section('preheader', \App\Support\EmailHtml::excerpt($data['body'] ?? '', 110))
 @section('header_label', 'Newsletter')
 @section('hero_badge', 'VTAPP Insights · ' . now()->format('F Y'))
 @section('hero_title', $data['subject'])
@@ -16,7 +16,7 @@
 
     @if (!empty($data['body']))
         <div class="m-body" style="font-size:15px; line-height:1.8; color:#4a5160;">
-            {!! nl2br(e($data['body'])) !!}
+            {!! \App\Support\EmailHtml::forEmail($data['body']) !!}
         </div>
     @endif
 

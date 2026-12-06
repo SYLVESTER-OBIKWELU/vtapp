@@ -2,16 +2,19 @@
 @extends('mail.layouts.base')
 
 @section('title', $data['subject'])
-@section('preheader', \Illuminate\Support\Str::limit(strip_tags($data['body'] ?? ''), 110))
+@section('preheader', \App\Support\EmailHtml::excerpt($data['body'] ?? '', 110))
 @section('header_label', 'Message from VTAPP')
 @section('hero_title', $data['subject'])
 @section('signature', 'The ' . config('app.name') . ' team')
 
 @section('content')
-    <p class="m-strong" style="margin:0; color:#0c0f17; font-weight:500;">Hello{{ !empty($data['name']) ? ' ' . \Illuminate\Support\Str::of($data['name'])->trim()->before(' ')->ucfirst() : '' }},</p>
+    @if ($data['greeting'] ?? true)
+        @php $recipient = \Illuminate\Support\Str::of($data['recipient_name'] ?? '')->trim()->before(' ')->ucfirst(); @endphp
+        <p class="m-strong" style="margin:0 0 14px; color:#0c0f17; font-weight:500;">Hello{{ $recipient->isNotEmpty() ? ' ' . $recipient : '' }},</p>
+    @endif
 
-    <div class="m-body" style="margin:14px 0 0; font-size:15px; line-height:1.75; color:#4a5160;">
-        {!! nl2br(e($data['body'] ?? '')) !!}
+    <div class="m-body" style="font-size:15px; line-height:1.75; color:#4a5160;">
+        {!! \App\Support\EmailHtml::forEmail($data['body'] ?? '') !!}
     </div>
 
     @if (!empty($data['image']))
