@@ -63,7 +63,7 @@ class PortfolioContactForm extends Component
                 'email'   => $this->email,
                 'subject' => $this->subject,
                 'body'    => $this->body,
-                'ip' => Request::ip(),
+                'ip' => request()->ip(),
             ]);
 
         $this->dispatch(
