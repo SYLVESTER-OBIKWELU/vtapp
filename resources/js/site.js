@@ -89,6 +89,7 @@ function initSmoothScroll() {
         anchors: { offset: -72 },
         prevent: (node) =>
             document.documentElement.classList.contains("nav-open") ||
+            document.documentElement.classList.contains("modal-open") ||
             node.closest?.("[data-lenis-prevent], .swal2-container") != null,
     });
     window.lenis = lenis;
@@ -380,6 +381,63 @@ function initCarousels() {
     });
 }
 
+// Project details modal and full-size image viewer (x-site.project-dialogs).
+function initProjectDialogs() {
+    const modal = document.getElementById("project-modal");
+    const lightbox = document.getElementById("image-lightbox");
+    if (!modal || !lightbox) return;
+    const body = modal.querySelector("[data-project-modal-body]");
+    const img = lightbox.querySelector("[data-lightbox-img]");
+    const root = document.documentElement;
+
+    const syncLock = () => {
+        // Lock the page like the mobile nav does (Lenis ignores input while
+        // modal-open is set); lenis.stop() would break the sticky header.
+        root.classList.toggle("modal-open", modal.open || lightbox.open);
+    };
+    const show = (dialog) => { if (!dialog.open) dialog.showModal(); syncLock(); };
+
+    const openProject = (card) => {
+        const tpl = card.querySelector("template[data-project-detail]");
+        if (!tpl) return;
+        body.replaceChildren(tpl.content.cloneNode(true));
+        modal.scrollTop = 0;
+        show(modal);
+    };
+    const openImage = (src, alt) => {
+        img.src = src;
+        img.alt = alt || "";
+        lightbox.scrollTop = 0;
+        show(lightbox);
+    };
+
+    document.addEventListener("click", (e) => {
+        const expand = e.target.closest("[data-image-expand]");
+        if (expand) {
+            e.preventDefault();
+            openImage(expand.dataset.src, expand.dataset.alt);
+            return;
+        }
+        const open = e.target.closest("[data-project-open]");
+        if (open) {
+            const card = open.closest("[data-project-card]");
+            if (card) openProject(card);
+        }
+    });
+
+    [modal, lightbox].forEach((dialog) => {
+        dialog.addEventListener("click", (e) => {
+            // Close on the close button, the backdrop, or the empty area around the image.
+            if (e.target.closest("[data-dialog-close]") || e.target === dialog || e.target.matches("[data-lightbox-frame]")) {
+                dialog.close();
+            }
+        });
+        dialog.addEventListener("close", syncLock);
+    });
+    lightbox.addEventListener("close", () => { img.removeAttribute("src"); });
+    modal.addEventListener("close", () => { body.replaceChildren(); });
+}
+
 initTheme();
 initSmoothScroll();
 
@@ -389,6 +447,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initMobileNav();
     initProjectFilter();
     initCarousels();
+    initProjectDialogs();
     initReveal();
     initCounters();
     initSpotlight();
