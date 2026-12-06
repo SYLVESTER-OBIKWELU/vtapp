@@ -45,7 +45,7 @@ class AppServiceProvider extends ServiceProvider
             static $counts;
             $counts ??= [
                 'newMessages' => rescue(fn () => Contact::where('status', 'new')->count(), 0, false),
-                'inboxUnread' => rescue(fn () => (int) \App\Models\InboxFolder::where('key', 'inbox')->value('unread'), 0, false),
+                'inboxUnread' => rescue(fn () => (int) \App\Models\InboxFolder::forMailbox(\App\Support\CurrentMailbox::id())->where('key', 'inbox')->value('unread'), 0, false),
             ];
             $view->with($counts);
         });

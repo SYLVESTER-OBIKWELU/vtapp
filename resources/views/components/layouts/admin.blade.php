@@ -6,12 +6,16 @@
         'Overview' => [
             ['Dashboard', route('dashboard'), 'bi-grid-1x2', request()->routeIs('dashboard')],
         ],
-        'Inbox' => [
+        // With an added mailbox selected, only its Inbox and Compose apply.
+        'Inbox' => \App\Support\CurrentMailbox::isDefault() ? [
             ['Inbox', route('admin.inbox'), 'bi-envelope', request()->routeIs('admin.inbox'), $inboxUnread ?? 0],
             ['Website enquiries', route('messages'), 'bi-chat-square-text', request()->routeIs('messages'), $newMessages ?? 0],
             ['Compose', route('admin.compose'), 'bi-pencil-square', request()->routeIs('admin.compose')],
             ['Responses', route('responses'), 'bi-reply', request()->routeIs('responses')],
             ['Newsletter', route('newsletter'), 'bi-envelope-paper', request()->routeIs('newsletter')],
+        ] : [
+            ['Inbox', route('admin.inbox'), 'bi-envelope', request()->routeIs('admin.inbox'), $inboxUnread ?? 0],
+            ['Compose', route('admin.compose'), 'bi-pencil-square', request()->routeIs('admin.compose')],
         ],
         'Analytics' => [
             ['Site visitors', route('visitors'), 'bi-graph-up', request()->routeIs('visitors')],
@@ -44,6 +48,8 @@
                 <i class="bi bi-x-lg" aria-hidden="true"></i>
             </button>
         </div>
+
+        <livewire:admin.mailbox-switcher :return-url="url()->full()" />
 
         <nav class="flex-1 overflow-y-auto px-3 pb-4">
             @foreach ($nav as $group => $items)
