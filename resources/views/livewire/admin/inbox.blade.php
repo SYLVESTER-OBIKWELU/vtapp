@@ -1,10 +1,13 @@
-<div wire:init="syncIfStale" @if ($configured) wire:poll.120s.visible="sync(true)" @endif>
+<div wire:init="syncIfStale" @if ($configured && $syncing) wire:poll.3s="checkSync" @elseif ($configured) wire:poll.120s.visible="sync(true)" @endif>
     <x-admin.page-header title="Inbox" :subtitle="$configured ? 'Mail sent to ' . config('inbox.username') . ', synced from your mail server.' : 'Read and reply to your mailbox from the admin panel.'">
         <x-slot:actions>
             @if ($configured)
                 <span class="hidden text-xs text-subtle sm:inline" title="Last synced">
-                    <span wire:loading.remove wire:target="sync,syncIfStale">{{ $lastSync ? 'Synced ' . \Illuminate\Support\Carbon::parse($lastSync)->diffForHumans() : 'Not synced yet' }}</span>
-                    <span wire:loading wire:target="sync,syncIfStale" class="inline-flex items-center gap-2"><span class="spinner spinner-sm"></span> Checking for mail…</span>
+                    @if ($syncing)
+                        <span class="inline-flex items-center gap-2"><span class="spinner spinner-sm"></span> Checking for mail…</span>
+                    @else
+                        {{ $lastSync ? 'Synced ' . \Illuminate\Support\Carbon::parse($lastSync)->diffForHumans() : 'Not synced yet' }}
+                    @endif
                 </span>
                 <button type="button" class="btn btn-secondary" wire:click="sync"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh</button>
             @endif
@@ -119,6 +122,7 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                                         </button>
                                         <button type="button" class="icon-btn" wire:click="reply" title="Reply"><i class="bi bi-reply" aria-hidden="true"></i></button>
                                         <button type="button" class="icon-btn" wire:click="reply(true)" title="Reply all"><i class="bi bi-reply-all" aria-hidden="true"></i></button>
+                                        <button type="button" class="icon-btn" wire:click="forward" title="Forward"><i class="bi bi-forward" aria-hidden="true"></i></button>
                                         <button type="button" class="icon-btn" wire:click="toggleSeen({{ $message->id }})" title="Mark as unread"><i class="bi bi-envelope" aria-hidden="true"></i></button>
                                     </div>
                                 </div>
@@ -137,18 +141,8 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                             @endif
 
                             {{-- Body: sandboxed (no scripts), links open in a new tab --}}
-                            <div wire:ignore wire:key="body-{{ $message->id }}" class="bg-white"
-                                x-data="{
-                                    images: true,
-                                    html: @js(\App\Services\Inbox::displayHtml($message)),
-                                    doc() {
-                                        const img = this.images ? '* data: blob:' : 'data:';
-                                        return `<!doctype html><html><head><meta charset='utf-8'><meta http-equiv='Content-Security-Policy' content=&quot;default-src 'none'; img-src ${img}; style-src 'unsafe-inline' https: http:; font-src https: data:; media-src https:&quot;><base target='_blank'><style>html,body{margin:0}body{padding:20px 22px;font:14px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2430;background:#fff;word-wrap:break-word;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{max-width:100%}blockquote{margin:0 0 0 .5em;padding-left:1em;border-left:3px solid #d6dae3;color:#5a6170}</style></head><body>${this.html}</body></html>`;
-                                    },
-                                    fit() {
-                                        try { this.$refs.frame.style.height = (this.$refs.frame.contentDocument.documentElement.scrollHeight + 4) + 'px'; } catch (e) {}
-                                    },
-                                }">
+                            <div wire:ignore wire:key="body-{{ $message->id }}" class="bg-raised"
+                                x-data="mailFrame(@js(\App\Services\Inbox::displayHtml($message)))" :style="themed ? '' : 'background:#fff'">
                                 <div class="flex items-center justify-end gap-2 border-b border-line bg-surface px-5 py-1.5 text-xs text-muted">
                                     <button type="button" class="hover:text-fg" x-on:click="images = !images" x-text="images ? 'Hide images' : 'Show images'"></button>
                                 </div>
@@ -162,7 +156,9 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                                 @if ($replying)
                                     <form wire:submit="sendReply" class="space-y-4" novalidate>
                                         <div class="flex items-center justify-between">
-                                            <h3 class="text-sm font-semibold text-fg"><i class="bi bi-reply mr-1.5 text-accent" aria-hidden="true"></i>Reply</h3>
+                                            <h3 class="text-sm font-semibold text-fg">
+                                                <i class="bi {{ $mode === 'forward' ? 'bi-forward' : 'bi-reply' }} mr-1.5 text-accent" aria-hidden="true"></i>{{ $mode === 'forward' ? 'Forward' : 'Reply' }}
+                                            </h3>
                                             <button type="button" class="icon-btn" wire:click="closeReply" aria-label="Discard reply"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                         </div>
                                         <div class="grid gap-3 sm:grid-cols-[3rem_1fr] sm:items-start">
@@ -184,14 +180,22 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                                             </div>
                                         </div>
                                         <div>
-                                            <x-admin.editor wire:model="body" uploads placeholder="Write your reply…" />
+                                            <x-admin.editor wire:model="body" uploads :placeholder="$mode === 'forward' ? 'Add a note above the forwarded message (optional)…' : 'Write your reply…'" />
                                             @error('body') <span class="field-error">{{ $message }}</span> @enderror
                                         </div>
                                         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                            <label class="toggle text-sm"><input type="checkbox" wire:model="quote"><span></span> Include the original message</label>
+                                            @if ($mode === 'forward')
+                                                @if ($message->attachments)
+                                                    <label class="toggle text-sm"><input type="checkbox" wire:model="withAttachments"><span></span> Include {{ count($message->attachments) }} {{ \Illuminate\Support\Str::plural('attachment', count($message->attachments)) }}</label>
+                                                @else
+                                                    <p class="text-xs text-subtle"><i class="bi bi-info-circle mr-1" aria-hidden="true"></i>The original message is included below your note.</p>
+                                                @endif
+                                            @else
+                                                <label class="toggle text-sm"><input type="checkbox" wire:model="quote"><span></span> Include the original message</label>
+                                            @endif
                                             <div class="flex gap-2">
                                                 <button type="button" class="btn btn-secondary" wire:click="closeReply">Discard</button>
-                                                <button type="submit" class="btn btn-primary"><i class="bi bi-send" aria-hidden="true"></i> Send reply</button>
+                                                <button type="submit" class="btn btn-primary"><i class="bi bi-send" aria-hidden="true"></i> {{ $mode === 'forward' ? 'Forward' : 'Send reply' }}</button>
                                             </div>
                                         </div>
                                     </form>
@@ -201,6 +205,7 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                                         @if (count($message->to ?? []) + count($message->cc ?? []) > 1)
                                             <button type="button" class="btn btn-secondary" wire:click="reply(true)"><i class="bi bi-reply-all" aria-hidden="true"></i> Reply all</button>
                                         @endif
+                                        <button type="button" class="btn btn-secondary" wire:click="forward"><i class="bi bi-forward" aria-hidden="true"></i> Forward</button>
                                     </div>
                                 @endif
                             </div>
