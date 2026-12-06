@@ -23,6 +23,7 @@ return [
     'initial_limit' => (int) env('IMAP_INITIAL_LIMIT', 150),
     'batch_limit' => (int) env('IMAP_BATCH_LIMIT', 200),
 
-    // Re-sync automatically when the inbox page opens and the last sync is older than this (seconds).
-    'stale_after' => 60,
+    // The scheduler (cron) syncs every minute. The inbox page only starts a sync
+    // itself when the last one is older than this (seconds), e.g. without cron.
+    'stale_after' => 180,
 ];
