@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SentEmail extends Model
 {
     protected $fillable = [
-        'user_id', 'type', 'mode', 'subject', 'body', 'to', 'cc', 'bcc',
+        'user_id', 'mailbox_id', 'type', 'mode', 'subject', 'body', 'to', 'cc', 'bcc',
         'recipient_count', 'sent_count', 'failed_count', 'failures', 'status', 'sent_at',
     ];
 
@@ -19,6 +19,16 @@ class SentEmail extends Model
         'failures' => 'array',
         'sent_at' => 'datetime',
     ];
+
+    public function mailbox(): BelongsTo
+    {
+        return $this->belongsTo(Mailbox::class);
+    }
+
+    public function scopeForMailbox($query, ?int $mailboxId)
+    {
+        return $mailboxId ? $query->where('mailbox_id', $mailboxId) : $query->whereNull('mailbox_id');
+    }
 
     public function user(): BelongsTo
     {

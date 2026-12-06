@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class InboxFolder extends Model
 {
-    protected $fillable = ['key', 'path', 'name', 'uidvalidity', 'last_uid', 'total', 'unread', 'synced_at'];
+    protected $fillable = ['mailbox_id', 'key', 'path', 'name', 'uidvalidity', 'last_uid', 'total', 'unread', 'synced_at'];
 
     protected $casts = ['synced_at' => 'datetime'];
 
@@ -18,6 +18,17 @@ class InboxFolder extends Model
         'junk' => ['Spam', 'bi-exclamation-octagon'],
         'trash' => ['Trash', 'bi-trash3'],
     ];
+
+    public function mailbox(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Mailbox::class);
+    }
+
+    /** Folders of one mailbox (null = the default .env mailbox). */
+    public function scopeForMailbox($query, ?int $mailboxId)
+    {
+        return $mailboxId ? $query->where('mailbox_id', $mailboxId) : $query->whereNull('mailbox_id');
+    }
 
     public function messages(): HasMany
     {
