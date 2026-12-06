@@ -63,7 +63,7 @@
 
         <div class="mt-14 grid gap-12 lg:grid-cols-12">
             {{-- Experience --}}
-            <div class="lg:col-span-7">
+            <div class="lg:col-span-7 lg:sticky lg:top-24 lg:self-start">
                 <h3 class="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[0.12em] text-subtle" data-reveal>
                     <i class="bi bi-briefcase text-accent" aria-hidden="true"></i> Work experience
                 </h3>
@@ -88,7 +88,7 @@
             </div>
 
             {{-- Education --}}
-            <div class="lg:col-span-5">
+            <div class="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
                 <h3 class="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[0.12em] text-subtle" data-reveal>
                     <i class="bi bi-mortarboard text-accent" aria-hidden="true"></i> Education &amp; training
                 </h3>
