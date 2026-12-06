@@ -71,10 +71,18 @@ class Review extends Model
      */
     public function getReviewerImageUrlAttribute()
     {
-        if ($this->reviewer_image) {
-            return asset('storage/' . $this->reviewer_image);
+        $path = $this->reviewer_image;
+
+        if (! $path) {
+            return null;
         }
-        return asset('home/img/testimonials/default-avatar.png');
+
+        // Full URLs and /public paths are used as-is; anything else is an upload on the public disk.
+        if (preg_match('#^https?://#i', $path)) {
+            return $path;
+        }
+
+        return str_starts_with($path, '/') ? asset(ltrim($path, '/')) : asset('storage/' . $path);
     }
 
     /**
