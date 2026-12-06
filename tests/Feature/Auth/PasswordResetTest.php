@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 test('reset password link screen can be rendered', function () {
-    $response = $this->get('/forgot-password');
+    $response = $this->get(route('password.request'));
 
     $response->assertStatus(200);
 });
@@ -35,7 +35,7 @@ test('reset password screen can be rendered', function () {
         ->call('sendPasswordResetLink');
 
     Notification::assertSentTo($user, ResetPasswordNotification::class, function ($notification) {
-        $response = $this->get('/reset-password/'.$notification->token);
+        $response = $this->get(route('password.reset', $notification->token));
 
         $response->assertStatus(200);
 

@@ -5,7 +5,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 test('login screen can be rendered', function () {
-    $response = $this->get('/login');
+    $response = $this->get(route('login'));
 
     $response->assertStatus(200);
 });
