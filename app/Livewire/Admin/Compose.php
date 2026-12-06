@@ -5,9 +5,11 @@ namespace App\Livewire\Admin;
 use App\Livewire\Concerns\HandlesEditorImages;
 use App\Livewire\Concerns\SuggestsEmails;
 use App\Models\Contact;
+use App\Models\InboxMessage;
 use App\Models\NewsLetter;
 use App\Models\SentEmail;
 use App\Services\AdminMailer;
+use App\Services\Inbox;
 use App\Support\CurrentMailbox;
 use App\Support\EmailHtml;
 use Livewire\Attributes\Layout;
@@ -50,6 +52,9 @@ class Compose extends Component
 
     public ?int $viewing = null;
 
+    /** The mailbox draft being edited (local inbox_messages id), if any. */
+    public ?int $draftId = null;
+
     /** Optional one-off prefill from links: ?to=email or ?audience=subscribers|contacts */
     public function mount(): void
     {
@@ -58,6 +63,64 @@ class Compose extends Component
         }
         if (in_array($audience = request()->query('audience'), ['subscribers', 'contacts'], true)) {
             $this->addAudience($audience);
+        }
+        if ($draft = $this->findDraft((int) request()->query('draft'))) {
+            $emails = fn ($list) => collect($list ?? [])->pluck('email')->filter()->values()->all();
+            $this->draftId = $draft->id;
+            $this->to = $emails($draft->to);
+            $this->cc = $emails($draft->cc);
+            $this->showCopies = (bool) $this->cc;
+            $this->subject = $draft->subject === '(no subject)' ? '' : (string) $draft->subject;
+            $this->body = $draft->html ? EmailHtml::clean($draft->html) : ($draft->text ? '<p>' . nl2br(e($draft->text)) . '</p>' : '');
+        }
+    }
+
+    /** A draft from the selected mailbox's Drafts folder. */
+    private function findDraft(?int $id): ?InboxMessage
+    {
+        if (! $id) {
+            return null;
+        }
+
+        return InboxMessage::with('folder')
+            ->whereHas('folder', fn ($q) => $q->forMailbox(CurrentMailbox::id())->where('key', 'drafts'))
+            ->find($id);
+    }
+
+    /** Save (or update) this email as a draft in the mailbox, so it also shows in webmail. */
+    public function saveDraft(): void
+    {
+        $this->validate([
+            'to.*' => ['email'], 'cc.*' => ['email'], 'bcc.*' => ['email'],
+            'subject' => ['nullable', 'string', 'max:200'],
+            'body' => ['nullable', 'string', 'max:200000'],
+        ]);
+        if (! $this->to && trim($this->subject) === '' && trim(strip_tags($this->body)) === '') {
+            $this->dispatch('alert', text: 'Add a recipient, subject or message before saving a draft.', icon: 'info');
+
+            return;
+        }
+        if (! Inbox::configured(CurrentMailbox::get())) {
+            $this->dispatch('alert', text: 'Drafts need the mailbox connection (IMAP settings).', icon: 'error');
+
+            return;
+        }
+
+        try {
+            @set_time_limit(60);
+            $saved = Inbox::for(CurrentMailbox::get())->saveDraft(
+                AdminMailer::normalise($this->to),
+                AdminMailer::normalise($this->cc),
+                AdminMailer::normalise($this->bcc),
+                trim($this->subject),
+                EmailHtml::clean($this->body),
+                $this->findDraft($this->draftId),
+            );
+            $this->draftId = $saved?->id;
+            $this->dispatch('alert', text: 'Draft saved to your mailbox.', icon: 'success');
+        } catch (\Throwable $e) {
+            report($e);
+            $this->dispatch('alert', text: 'Could not save the draft: ' . str($e->getMessage())->limit(120), icon: 'error');
         }
     }
 
@@ -168,7 +231,16 @@ class Compose extends Component
             'extra' => $this->mailData(),
         ]);
 
-        $this->reset('to', 'cc', 'bcc', 'subject', 'body', 'ctaText', 'ctaLink', 'previewHtml', 'showCopies', 'greeting');
+        // The draft has been sent: remove it from the mailbox's Drafts folder.
+        if ($draft = $this->findDraft($this->draftId)) {
+            try {
+                Inbox::forFolder($draft->folder)->deleteMessage($draft);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        $this->reset('to', 'cc', 'bcc', 'subject', 'body', 'ctaText', 'ctaLink', 'previewHtml', 'showCopies', 'greeting', 'draftId');
         $this->mode = 'single';
         $this->resetPage();
         $this->dispatch('alert', text: "Sending to {$total} " . str('recipient')->plural($total) . '. Delivery status updates below.', icon: 'success');

@@ -100,6 +100,9 @@
             <div class="flex flex-col-reverse gap-3 border-t border-line bg-surface/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 rounded-b-xl">
                 <p class="text-xs text-subtle">Sent from {{ $fromAddress }} with the VTAPP email design. Light and dark mode supported.</p>
                 <div class="flex gap-2">
+                    <button type="button" class="btn btn-ghost" wire:click="saveDraft" title="Save to your mailbox's Drafts folder">
+                        <i class="icon icon-pencil" aria-hidden="true"></i> {{ $draftId ? 'Update draft' : 'Save draft' }}
+                    </button>
                     <button type="button" class="btn btn-secondary" wire:click="preview" wire:loading.attr="disabled" wire:target="preview">
                         <i class="icon icon-eye" aria-hidden="true"></i> Preview
                     </button>
