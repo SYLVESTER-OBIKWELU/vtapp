@@ -31,8 +31,6 @@
                     'https://github.com/SYLVESTER-OBIKWELU',
                     'https://gitlab.com/SYLVESTER-OBIKWELU',
                     'https://x.com/Donvestar',
-                    'https://www.instagram.com/iam_donvest/',
-                    'https://web.facebook.com/DONVESTER1',
                 ],
             ],
         ],

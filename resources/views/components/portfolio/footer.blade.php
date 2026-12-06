@@ -14,8 +14,6 @@
                     ['bi-github', 'GitHub', 'https://github.com/SYLVESTER-OBIKWELU'],
                     ['bi-gitlab', 'GitLab', 'https://gitlab.com/SYLVESTER-OBIKWELU'],
                     ['bi-twitter-x', 'X', 'https://x.com/Donvestar'],
-                    ['bi-instagram', 'Instagram', 'https://www.instagram.com/iam_donvest/'],
-                    ['bi-facebook', 'Facebook', 'https://web.facebook.com/DONVESTER1'],
                 ] as [$icon, $label, $url])
                     <li>
                         <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $label }}"
