@@ -3,24 +3,37 @@
 namespace App\Livewire\Admin\Reviews;
 
 use App\Models\Review;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
+#[Title('New review')]
 class ReviewCreate extends Component
 {
     use WithFileUploads;
 
-    public $reviewer_name = '';
-    public $reviewer_title = '';
-    public $company_name = '';
-    public $company_tagline = '';
-    public $company_website = '';
+    public string $reviewer_name = '';
+
+    public string $reviewer_title = '';
+
+    public string $company_name = '';
+
+    public string $company_tagline = '';
+
+    public string $company_website = '';
+
     public $reviewer_image;
-    public $review_text = '';
-    public $rating = 5;
-    public $gradient_color = 'from-cyan-400 to-blue-500';
-    public $is_featured = false;
-    public $is_active = true;
+
+    public string $review_text = '';
+
+    public int $rating = 5;
+
+    public string $gradient_color = 'from-cyan-400 to-blue-500';
+
+    public bool $is_featured = false;
+
+    public bool $is_active = true;
+
     public $display_order = 0;
 
     protected $rules = [
@@ -38,12 +51,12 @@ class ReviewCreate extends Component
         'display_order' => 'integer|min:0',
     ];
 
-    public function placeholder()
+    public function setRating(int $rating): void
     {
-        return view('placeholder.spinner');
+        $this->rating = max(1, min(5, $rating));
     }
 
-    public function removeImage()
+    public function removeImage(): void
     {
         $this->reviewer_image = null;
     }
@@ -52,20 +65,13 @@ class ReviewCreate extends Component
     {
         $this->validate();
 
-        // Handle image upload
-        $imagePath = null;
-        if ($this->reviewer_image) {
-            $imagePath = $this->reviewer_image->store('reviews', 'public');
-        }
-
-        // Create the review
         Review::create([
             'reviewer_name' => $this->reviewer_name,
-            'reviewer_title' => $this->reviewer_title,
-            'company_name' => $this->company_name,
-            'company_tagline' => $this->company_tagline,
-            'company_website' => $this->company_website,
-            'reviewer_image' => $imagePath,
+            'reviewer_title' => $this->reviewer_title ?: null,
+            'company_name' => $this->company_name ?: null,
+            'company_tagline' => $this->company_tagline ?: null,
+            'company_website' => $this->company_website ?: null,
+            'reviewer_image' => $this->reviewer_image ? $this->reviewer_image->store('reviews', 'public') : null,
             'review_text' => $this->review_text,
             'rating' => $this->rating,
             'gradient_color' => $this->gradient_color,
@@ -74,14 +80,14 @@ class ReviewCreate extends Component
             'display_order' => $this->display_order,
         ]);
 
-        session()->flash('success', 'Review created successfully!');
-        return redirect()->route('admin.reviews.index');
+        session()->flash('success', 'Review created.');
+        $this->redirectRoute('admin.reviews.index', navigate: true);
     }
 
     public function render()
     {
-        $gradientOptions = Review::getGradientOptions();
-
-        return view('livewire.admin.reviews.review-create', compact('gradientOptions'));
+        return view('livewire.admin.reviews.review-create', [
+            'gradientOptions' => Review::getGradientOptions(),
+        ]);
     }
 }
