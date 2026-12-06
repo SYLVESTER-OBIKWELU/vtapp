@@ -66,7 +66,9 @@
         <div class="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none" data-reveal style="--reveal-delay:.12s">
             <div class="relative" data-tilt="4">
                 <div class="overflow-hidden rounded-2xl border border-white/15 bg-white/5 p-2" style="box-shadow: 0 40px 80px -20px rgb(0 0 0 / .6)">
-                    <img decoding="async" src="{{ asset('portfolio/img/Portfolio_zoom.jpg') }}" alt="Portrait of Sylvester Obikwelu"
+                    <img decoding="async" src="{{ asset('portfolio/img/portrait-hero-1080.jpg') }}"
+                        srcset="{{ asset('portfolio/img/portrait-hero-640.jpg') }} 640w, {{ asset('portfolio/img/portrait-hero-1080.jpg') }} 1080w"
+                        sizes="(min-width: 1024px) 34vw, 90vw" width="1080" height="1350" alt="Portrait of Sylvester Obikwelu"
                         class="aspect-[4/5] w-full rounded-xl object-cover object-top">
                 </div>
 

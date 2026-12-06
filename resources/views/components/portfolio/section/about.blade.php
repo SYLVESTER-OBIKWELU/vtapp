@@ -2,7 +2,9 @@
     <div class="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div class="lg:col-span-5" data-reveal>
             <div class="relative overflow-hidden rounded-2xl border border-line" style="box-shadow: var(--shadow-lg)">
-                <img decoding="async" src="{{ asset('portfolio/img/Portfolio_side-800.jpg') }}" alt="Sylvester Obikwelu at work" loading="lazy"
+                <img decoding="async" src="{{ asset('portfolio/img/portrait-about-1080.jpg') }}"
+                        srcset="{{ asset('portfolio/img/portrait-about-640.jpg') }} 640w, {{ asset('portfolio/img/portrait-about-1080.jpg') }} 1080w"
+                        sizes="(min-width: 1024px) 38vw, 90vw" width="1080" height="1350" alt="Sylvester Obikwelu at work" loading="lazy"
                     class="aspect-[4/5] w-full object-cover">
                 <div class="absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl border border-white/15 bg-ink/70 px-4 py-3 text-white">
                     <div>
