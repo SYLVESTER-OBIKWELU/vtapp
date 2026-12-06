@@ -42,6 +42,6 @@
 @section('footer_extra')
     <p style="margin:12px 0 0;">
         You are receiving this email because you subscribed on our website.
-        <a href="{{ route('unsubscribe') }}" class="m-body" style="color:#4a5160; text-decoration:underline;">Unsubscribe</a>
+        <a href="{{ route('unsubscribe', array_filter(['email' => $data['recipient_email'] ?? null])) }}" class="m-body" style="color:#4a5160; text-decoration:underline;">Unsubscribe</a>
     </p>
 @endsection

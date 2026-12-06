@@ -86,7 +86,9 @@ class AdminMailer
         $raw = null;
         $send = function (array $to, array $cc = [], array $bcc = []) use ($log, $data, $mailer, &$sent, &$failures, &$raw) {
             try {
-                $mailable = $log->type === 'newsletter' ? new NewsLetter($data) : new Message($data);
+                // Each newsletter copy carries its recipient, for a one-click unsubscribe link.
+                $mailData = $log->type === 'newsletter' && count($to) === 1 ? $data + ['recipient_email' => $to[0]] : $data;
+                $mailable = $log->type === 'newsletter' ? new NewsLetter($mailData) : new Message($mailData);
                 $pending = $mailer->to($to);
                 if ($cc) {
                     $pending->cc($cc);
