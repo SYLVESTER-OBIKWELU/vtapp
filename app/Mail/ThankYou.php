@@ -26,7 +26,7 @@ class ThankYou extends Mailable
 
         public function build()
     {
-        return $this->from(env('MAIL_FROM_ADDRESS'), $this->data['name'])
+        return $this->from(config('mail.from.address'), config('app.name'))
                     ->subject($this->data['subject'])
                     ->view('mail.thank-you')
                     ->with('data', $this->data);

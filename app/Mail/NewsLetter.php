@@ -26,7 +26,7 @@ class NewsLetter extends Mailable
 
         public function build()
     {
-        return $this->from(env('MAIL_FROM_ADDRESS'), 'VTAPP')
+        return $this->from(config('mail.from.address'), 'VTAPP')
                     ->subject($this->data['subject'])
                     ->view('mail.newsletter')
                     ->with('data', $this->data);

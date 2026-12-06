@@ -26,7 +26,7 @@ class Message extends Mailable
 
         public function build()
     {
-        return $this->from(env('MAIL_FROM_ADDRESS'), $this->data['name'])
+        return $this->from(config('mail.from.address'), $this->data['name'])
                     ->subject($this->data['subject'])
                     ->view('mail.template')
                     ->with('data', $this->data);
@@ -54,7 +54,7 @@ class Message extends Mailable
 //         });
 //     }
 
-//     return $this->from(env('MAIL_FROM_ADDRESS'), $this->data['name'])
+//     return $this->from(config('mail.from.address'), $this->data['name'])
 //         ->subject($this->data['subject'])
 //         ->view('mail.template')
 //         ->with(['data' => $this->data]);
