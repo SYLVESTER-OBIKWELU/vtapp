@@ -60,6 +60,11 @@ Route::middleware(['auth', 'verified'])->prefix('vtadmin')->group(function () {
     // Email composer (single, CC/BCC or individual bulk sends)
     Route::get('compose', Compose::class)->name('admin.compose');
 
+    // Mailbox (IMAP) with replies
+    Route::get('inbox', \App\Livewire\Admin\Inbox::class)->name('admin.inbox');
+    Route::get('inbox/{message}/attachments/{index}', \App\Http\Controllers\InboxAttachmentController::class)
+        ->whereNumber('index')->name('admin.inbox.attachment');
+
     // Reviews
     Route::get('reviews', ReviewIndex::class)->name('admin.reviews.index');
     Route::get('reviews/create', ReviewCreate::class)->name('admin.reviews.create');
