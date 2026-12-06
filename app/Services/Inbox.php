@@ -255,14 +255,35 @@ class Inbox
         $serverUids = array_map('intval', array_values((array) $client->getConnection()->getUid()->validatedData()));
         rsort($serverUids);
 
-        // New messages, newest first (bounded so the first sync stays quick).
-        $limit = $folder->last_uid ? config('inbox.batch_limit') : config('inbox.initial_limit');
-        $new = array_slice(array_values(array_filter($serverUids, fn ($uid) => $uid > $folder->last_uid)), 0, $limit);
+        // Keep a local copy of the newest messages (initial_limit) plus anything newer
+        // than we have seen. Imports are capped per run (smaller when triggered from a
+        // web request) and the rest continues on the next sync, so no run times out.
+        $lastUid = (int) $folder->last_uid;
+        $wanted = array_values(array_unique(array_merge(
+            array_slice($serverUids, 0, (int) config('inbox.initial_limit')),
+            array_filter($serverUids, fn ($uid) => $uid > $lastUid),
+        )));
+        $local = $folder->messages()->pluck('uid')->map(fn ($u) => (int) $u)->all();
+        $missing = array_values(array_diff($wanted, $local));
+        rsort($missing);
+        $perRun = app()->runningInConsole() ? (int) config('inbox.batch_limit') : 40;
+        $new = array_slice($missing, 0, $perRun);
 
         foreach (array_chunk($new, 20) as $chunk) {
-            $messages = $this->fetch($folder, $chunk, withBody: true);
+            try {
+                $messages = $this->fetch($folder, $chunk, withBody: true);
+            } catch (Throwable $e) {
+                Log::warning("Inbox: could not fetch messages from {$folder->path}: " . $e->getMessage());
+
+                continue;
+            }
             foreach ($messages as $message) {
-                $this->store($folder, $message);
+                try {
+                    $this->store($folder, $message);
+                } catch (Throwable $e) {
+                    // One unusual message must not block the rest of the folder.
+                    Log::warning("Inbox: skipped message {$message->uid} in {$folder->path}: " . $e->getMessage());
+                }
             }
         }
 
@@ -286,7 +307,8 @@ class Inbox
 
         $folder->fill([
             'uidvalidity' => $uidvalidity ?: $folder->uidvalidity,
-            'last_uid' => max($folder->last_uid, $new[0] ?? 0),
+            // Advance only once everything missing is imported, so nothing gets skipped.
+            'last_uid' => count($missing) <= $perRun ? max($lastUid, $serverUids[0] ?? 0) : $lastUid,
             'total' => count($serverUids),
             'unread' => $folder->messages()->where('seen', false)->count(),
             'synced_at' => now(),
