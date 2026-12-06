@@ -1,0 +1,377 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\InboxFolder;
+use App\Models\InboxMessage;
+use App\Support\EmailHtml;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use RuntimeException;
+use Throwable;
+use Webklex\PHPIMAP\Address;
+use Webklex\PHPIMAP\Client;
+use Webklex\PHPIMAP\ClientManager;
+use Webklex\PHPIMAP\Folder;
+use Webklex\PHPIMAP\Message;
+
+/**
+ * Reads the IMAP mailbox configured in config/inbox.php and keeps a local copy in
+ * inbox_folders / inbox_messages, so the admin Inbox is fast and works offline.
+ */
+class Inbox
+{
+    private ?Client $client = null;
+
+    public static function configured(): bool
+    {
+        return filled(config('inbox.username')) && filled(config('inbox.password'));
+    }
+
+    public function client(): Client
+    {
+        if ($this->client) {
+            return $this->client;
+        }
+        if (! self::configured()) {
+            throw new RuntimeException('The inbox is not configured. Add IMAP_USERNAME and IMAP_PASSWORD to the server .env file.');
+        }
+
+        $manager = new ClientManager([
+            'options' => [
+                'fetch' => \Webklex\PHPIMAP\IMAP::FT_PEEK, // reading here never marks mail as read
+                'fetch_order' => 'desc',
+                'soft_fail' => true,
+            ],
+        ]);
+
+        $this->client = $manager->make([
+            'host' => config('inbox.host'),
+            'port' => config('inbox.port'),
+            'encryption' => config('inbox.encryption'),
+            'validate_cert' => config('inbox.validate_cert'),
+            'username' => config('inbox.username'),
+            'password' => config('inbox.password'),
+            'protocol' => 'imap',
+            'timeout' => config('inbox.timeout'),
+        ]);
+        $this->client->connect();
+
+        return $this->client;
+    }
+
+    /**
+     * Find the Inbox, Sent, Spam and Trash folders and record their IMAP paths.
+     *
+     * @return array<string, InboxFolder>
+     */
+    public function discoverFolders(): array
+    {
+        $found = [];
+        foreach ($this->client()->getFolders(false) as $folder) {
+            /** @var Folder $folder */
+            if ($folder->no_select) {
+                continue;
+            }
+            $key = $this->folderKey($folder);
+            if ($key && ! isset($found[$key])) {
+                $found[$key] = $folder;
+            }
+        }
+
+        $models = [];
+        foreach ($found as $key => $folder) {
+            $models[$key] = InboxFolder::updateOrCreate(['key' => $key], [
+                'path' => $folder->path,
+                'name' => InboxFolder::LABELS[$key][0],
+            ]);
+        }
+
+        return $models;
+    }
+
+    private function folderKey(Folder $folder): ?string
+    {
+        $path = strtolower($folder->path);
+        $name = strtolower($folder->name);
+
+        return match (true) {
+            $path === 'inbox' => 'inbox',
+            str_contains($name, 'sent') => 'sent',
+            str_contains($name, 'junk') || str_contains($name, 'spam') => 'junk',
+            str_contains($name, 'trash') || str_contains($name, 'deleted') || str_contains($name, 'bin') => 'trash',
+            default => null,
+        };
+    }
+
+    /**
+     * Import new mail, drop messages removed on the server and refresh read flags.
+     *
+     * @return array<string, int> new messages per folder
+     */
+    public function sync(): array
+    {
+        $result = [];
+        foreach ($this->discoverFolders() as $key => $folder) {
+            try {
+                $result[$key] = $this->syncFolder($folder);
+            } catch (Throwable $e) {
+                Log::warning("Inbox sync failed for {$folder->path}: " . $e->getMessage());
+                $result[$key] = 0;
+            }
+        }
+
+        return $result;
+    }
+
+    public function syncFolder(InboxFolder $folder): int
+    {
+        $client = $this->client();
+        $status = $client->openFolder($folder->path, true);
+        $uidvalidity = (int) ($status['uidvalidity'] ?? 0);
+
+        // The server renumbered this folder: start again.
+        if ($folder->uidvalidity && $uidvalidity && $folder->uidvalidity !== $uidvalidity) {
+            $folder->messages()->delete();
+            $folder->last_uid = 0;
+        }
+
+        $serverUids = array_map('intval', array_values((array) $client->getConnection()->getUid()->validatedData()));
+        rsort($serverUids);
+
+        // New messages, newest first (bounded so the first sync stays quick).
+        $limit = $folder->last_uid ? config('inbox.batch_limit') : config('inbox.initial_limit');
+        $new = array_slice(array_values(array_filter($serverUids, fn ($uid) => $uid > $folder->last_uid)), 0, $limit);
+
+        foreach (array_chunk($new, 20) as $chunk) {
+            $messages = $this->fetch($folder, $chunk, withBody: true);
+            foreach ($messages as $message) {
+                $this->store($folder, $message);
+            }
+        }
+
+        // Forget messages deleted or moved elsewhere.
+        if ($serverUids) {
+            $folder->messages()->whereNotIn('uid', $serverUids)->delete();
+        } else {
+            $folder->messages()->delete();
+        }
+
+        // Refresh read/flag state for the most recent messages (changes made in webmail or on a phone).
+        $recent = $folder->messages()->orderByDesc('uid')->limit(100)->pluck('id', 'uid')->all();
+        if ($recent) {
+            foreach (array_chunk(array_keys($recent), 50) as $chunk) {
+                foreach ($this->fetch($folder, $chunk, withBody: false) as $message) {
+                    $flags = $this->flags($message);
+                    InboxMessage::whereKey($recent[(int) $message->uid] ?? 0)->update($flags);
+                }
+            }
+        }
+
+        $folder->fill([
+            'uidvalidity' => $uidvalidity ?: $folder->uidvalidity,
+            'last_uid' => max($folder->last_uid, $new[0] ?? 0),
+            'total' => count($serverUids),
+            'unread' => $folder->messages()->where('seen', false)->count(),
+            'synced_at' => now(),
+        ])->save();
+
+        return count($new);
+    }
+
+    /** @return iterable<Message> */
+    private function fetch(InboxFolder $folder, array $uids, bool $withBody): iterable
+    {
+        if (! $uids) {
+            return [];
+        }
+        $imapFolder = $this->client()->getFolderByPath($folder->path);
+
+        return $imapFolder->query()
+            ->whereUidIn($uids)
+            ->setFetchBody($withBody)
+            ->setFetchFlags(true)
+            ->leaveUnread()
+            ->get();
+    }
+
+    private function flags(Message $message): array
+    {
+        $flags = collect($message->getFlags()->toArray())->map(fn ($f) => strtolower(ltrim((string) $f, '\\')));
+
+        return [
+            'seen' => $flags->contains('seen'),
+            'flagged' => $flags->contains('flagged'),
+            'answered' => $flags->contains('answered'),
+        ];
+    }
+
+    private function store(InboxFolder $folder, Message $message): void
+    {
+        $from = $this->addresses($message->getFrom())[0] ?? null;
+        $html = $message->hasHTMLBody() ? $message->getHTMLBody() : null;
+        $text = $message->hasTextBody() ? $message->getTextBody() : null;
+
+        // Inline images (cid:) become data URIs so they display; real attachments are listed.
+        $attachments = [];
+        foreach ($message->getAttachments() as $index => $attachment) {
+            $cid = trim((string) $attachment->id, '<>');
+            $mime = (string) ($attachment->getMimeType() ?: $attachment->content_type ?: 'application/octet-stream');
+            $isInlineImage = $cid !== '' && $html && str_contains($html, 'cid:' . $cid) && str_starts_with($mime, 'image/');
+            if ($isInlineImage && strlen((string) $attachment->content) <= 400 * 1024) {
+                $html = str_replace('cid:' . $cid, 'data:' . $mime . ';base64,' . base64_encode($attachment->content), $html);
+
+                continue;
+            }
+            $attachments[] = [
+                'index' => $index,
+                'name' => (string) ($attachment->name ?: $attachment->filename ?: 'attachment'),
+                'size' => (int) $attachment->size,
+                'mime' => $mime,
+            ];
+        }
+
+        $plain = $text ?: ($html ? html_entity_decode(strip_tags(preg_replace('/<(style|script)\b[^>]*>.*?<\/\1>/is', '', $html)), ENT_QUOTES | ENT_HTML5) : '');
+        $date = $this->date($message);
+
+        InboxMessage::updateOrCreate(
+            ['inbox_folder_id' => $folder->id, 'uid' => (int) $message->uid],
+            array_merge($this->flags($message), [
+                'message_id' => $this->header($message, 'message_id'),
+                'in_reply_to' => $this->header($message, 'in_reply_to'),
+                'references' => Str::limit((string) $this->header($message, 'references'), 4000, ''),
+                'from_name' => $from['name'] ?? null,
+                'from_email' => $from['email'] ?? null,
+                'to' => $this->addresses($message->getTo()),
+                'cc' => $this->addresses($message->getCc()) ?: null,
+                'reply_to' => $this->addresses($message->getReplyTo()) ?: null,
+                'subject' => Str::limit($this->header($message, 'subject') ?? '', 250, ''),
+                'snippet' => Str::limit(trim(preg_replace('/\s+/u', ' ', $plain)), 280, '…'),
+                'html' => $html,
+                'text' => $text,
+                'attachments' => $attachments ?: null,
+                'sent_at' => $date,
+            ])
+        );
+    }
+
+    private function header(Message $message, string $name): ?string
+    {
+        try {
+            $value = $message->get($name);
+            $value = is_object($value) && method_exists($value, 'toString') ? $value->toString() : (string) $value;
+            $value = trim($value);
+
+            return $value === '' ? null : $value;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    private function date(Message $message): ?Carbon
+    {
+        try {
+            return Carbon::instance($message->getDate()->toDate())->setTimezone(config('app.timezone'));
+        } catch (Throwable) {
+            return now();
+        }
+    }
+
+    /** @return array<int, array{name:?string, email:string}> */
+    private function addresses($attribute): array
+    {
+        $list = [];
+        foreach (Arr::wrap($attribute?->all() ?? []) as $address) {
+            if ($address instanceof Address && $address->mail) {
+                $list[] = ['name' => $address->personal ?: null, 'email' => strtolower($address->mail)];
+            }
+        }
+
+        return $list;
+    }
+
+    private function remote(InboxMessage $local, bool $withBody = false): ?Message
+    {
+        $folder = $local->folder;
+        $this->client()->openFolder($folder->path, true);
+
+        foreach ($this->fetch($folder, [$local->uid], $withBody) as $message) {
+            return $message;
+        }
+
+        return null;
+    }
+
+    /** Mark read/unread on the server as well as locally. */
+    public function setSeen(InboxMessage $local, bool $seen): void
+    {
+        $local->update(['seen' => $seen]);
+        $local->folder->update(['unread' => $local->folder->messages()->where('seen', false)->count()]);
+
+        try {
+            $message = $this->remote($local);
+            $seen ? $message?->setFlag('Seen') : $message?->unsetFlag('Seen');
+        } catch (Throwable $e) {
+            Log::info('Could not update the read flag on the mail server: ' . $e->getMessage());
+        }
+    }
+
+    public function markAnswered(InboxMessage $local): void
+    {
+        $local->update(['answered' => true]);
+
+        try {
+            $this->remote($local)?->setFlag('Answered');
+        } catch (Throwable $e) {
+            Log::info('Could not set the answered flag on the mail server: ' . $e->getMessage());
+        }
+    }
+
+    /** @return array{name:string, mime:string, content:string}|null */
+    public function attachment(InboxMessage $local, int $index): ?array
+    {
+        $message = $this->remote($local, withBody: true);
+        $attachment = $message?->getAttachments()->get($index);
+        if (! $attachment) {
+            return null;
+        }
+
+        return [
+            'name' => (string) ($attachment->name ?: $attachment->filename ?: 'attachment'),
+            'mime' => (string) ($attachment->getMimeType() ?: 'application/octet-stream'),
+            'content' => (string) $attachment->content,
+        ];
+    }
+
+    /** Save a copy of a sent message (raw MIME) in the mailbox's Sent folder, so it shows in webmail too. */
+    public function saveToSent(string $raw): void
+    {
+        $sent = InboxFolder::where('key', 'sent')->first() ?? ($this->discoverFolders()['sent'] ?? null);
+        if (! $sent) {
+            return;
+        }
+        $this->client()->getFolderByPath($sent->path)?->appendMessage($raw, ['\\Seen']);
+    }
+
+    /** Body as safe HTML for display in a sandboxed frame. */
+    public static function displayHtml(InboxMessage $message): string
+    {
+        if ($message->html) {
+            return $message->html;
+        }
+
+        return '<div style="white-space:pre-wrap;font:14px/1.6 -apple-system,Segoe UI,Roboto,sans-serif">' . e((string) $message->text) . '</div>';
+    }
+
+    /** Plain-text version of a message, for quoting in replies. */
+    public static function plainText(InboxMessage $message): string
+    {
+        if ($message->text) {
+            return $message->text;
+        }
+
+        return trim(html_entity_decode(strip_tags(EmailHtml::clean((string) $message->html)), ENT_QUOTES | ENT_HTML5));
+    }
+}
