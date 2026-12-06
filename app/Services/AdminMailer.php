@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Services;
+
+use App\Mail\Message;
+use App\Mail\NewsLetter;
+use App\Models\SentEmail;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
+
+/**
+ * Sends emails composed in the admin panel.
+ *
+ * queue() records the email and delivers it after the HTTP response has been sent,
+ * so the admin UI responds immediately (no queue worker needed on shared hosting).
+ * Progress and failures are written back to the sent_emails row.
+ */
+class AdminMailer
+{
+    /** Hard cap per send, to stay inside hosting SMTP limits. */
+    public const MAX_RECIPIENTS = 300;
+
+    /**
+     * @param  array{type?:string, mode?:string, subject:string, body:string, to:array, cc?:array, bcc?:array, extra?:array}  $email
+     */
+    public static function queue(array $email): SentEmail
+    {
+        $to = self::normalise($email['to'] ?? []);
+        $cc = self::normalise($email['cc'] ?? []);
+        $bcc = self::normalise($email['bcc'] ?? []);
+        $mode = $email['mode'] ?? 'single';
+
+        $log = SentEmail::create([
+            'user_id' => auth()->id(),
+            'type' => $email['type'] ?? 'compose',
+            'mode' => $mode,
+            'subject' => $email['subject'],
+            'body' => $email['body'],
+            'to' => $to,
+            'cc' => $cc ?: null,
+            'bcc' => $bcc ?: null,
+            'recipient_count' => $mode === 'individual' ? count($to) : count($to) + count($cc) + count($bcc),
+            'status' => 'queued',
+        ]);
+
+        $extra = $email['extra'] ?? [];
+        dispatch(fn () => self::deliver($log->id, $extra))->afterResponse();
+
+        return $log;
+    }
+
+    public static function deliver(int $id, array $extra = []): void
+    {
+        $log = SentEmail::find($id);
+        if (! $log || ! in_array($log->status, ['queued', 'failed', 'partial'], true)) {
+            return;
+        }
+
+        @set_time_limit(0);
+        ignore_user_abort(true);
+        $log->update(['status' => 'sending']);
+
+        $data = array_merge([
+            'name' => config('app.name'),
+            'subject' => $log->subject,
+            'body' => $log->body,
+        ], $extra);
+
+        $sent = 0;
+        $failures = [];
+
+        $send = function (array $to, array $cc = [], array $bcc = []) use ($log, $data, &$sent, &$failures) {
+            try {
+                $mailable = $log->type === 'newsletter' ? new NewsLetter($data) : new Message($data);
+                $pending = Mail::to($to);
+                if ($cc) {
+                    $pending->cc($cc);
+                }
+                if ($bcc) {
+                    $pending->bcc($bcc);
+                }
+                $pending->send($mailable);
+                $sent += count($to) + count($cc) + count($bcc);
+            } catch (Throwable $e) {
+                Log::warning('Admin email failed', ['sent_email_id' => $log->id, 'to' => $to, 'error' => $e->getMessage()]);
+                foreach (array_merge($to, $cc, $bcc) as $address) {
+                    $failures[] = ['email' => $address, 'error' => mb_substr($e->getMessage(), 0, 300)];
+                }
+            }
+        };
+
+        if ($log->mode === 'individual') {
+            foreach ($log->to as $address) {
+                $send([$address]);
+            }
+        } else {
+            $send($log->to, $log->cc ?? [], $log->bcc ?? []);
+        }
+
+        $failed = count($failures);
+        $log->update([
+            'sent_count' => $sent,
+            'failed_count' => $failed,
+            'failures' => $failures ?: null,
+            'status' => $failed === 0 ? 'sent' : ($sent === 0 ? 'failed' : 'partial'),
+            'sent_at' => now(),
+        ]);
+    }
+
+    /** Lower-case, trim, de-duplicate and keep only valid addresses. */
+    public static function normalise(array $emails): array
+    {
+        return collect($emails)
+            ->flatMap(fn ($e) => preg_split('/[\s,;]+/', (string) $e))
+            ->map(fn ($e) => strtolower(trim($e, " \t\n\r\0\x0B<>")))
+            ->filter(fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL))
+            ->unique()
+            ->values()
+            ->all();
+    }
+}
