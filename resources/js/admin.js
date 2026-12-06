@@ -188,9 +188,14 @@ Alpine.data("richEditor", (model, options = {}) => {
 /* ---------- Email chips input ---------- */
 // Usage (see x-admin.email-chips): x-data="emailChips($wire.entangle('to'))"
 const EMAIL = /^[^\s@<>(),;:"[\]]+@[^\s@<>(),;:"[\]]+\.[^\s@<>(),;:"[\]]{2,}$/i;
-Alpine.data("emailChips", (model) => ({
+Alpine.data("emailChips", (model, options = {}) => ({
     emails: model,
     draft: "",
+    suggestions: [],
+    active: -1,
+    open: false,
+    _timer: null,
+    _seq: 0,
 
     valid(email) {
         return EMAIL.test(email);
@@ -206,6 +211,7 @@ Alpine.data("emailChips", (model) => ({
         found.forEach((email) => { if (!list.includes(email)) list.push(email); });
         this.emails = list;
         this.draft = "";
+        this.close();
     },
 
     commit() {
@@ -218,13 +224,64 @@ Alpine.data("emailChips", (model) => ({
         this.emails = list;
     },
 
+    // Suggestions from people you have emailed, enquiries and subscribers.
+    lookup() {
+        if (!options.suggest) return;
+        clearTimeout(this._timer);
+        const q = this.draft.trim();
+        if (!q || /[\s,;]/.test(q)) return this.close();
+        this._timer = setTimeout(async () => {
+            const seq = ++this._seq;
+            try {
+                const results = await this.$wire.suggestEmails(q, this.emails || []);
+                if (seq !== this._seq || this.draft.trim() !== q) return; // a newer search is in flight
+                this.suggestions = results || [];
+                this.active = this.suggestions.length ? 0 : -1;
+                this.open = this.suggestions.length > 0;
+            } catch {
+                this.close();
+            }
+        }, 180);
+    },
+
+    pick(item) {
+        if (item) this.add(item.email);
+        this.$refs.input?.focus();
+    },
+
+    close() {
+        this.open = false;
+        this.suggestions = [];
+        this.active = -1;
+    },
+
     keydown(e) {
+        if (this.open && ["ArrowDown", "ArrowUp"].includes(e.key)) {
+            e.preventDefault();
+            const n = this.suggestions.length;
+            this.active = (this.active + (e.key === "ArrowDown" ? 1 : -1) + n) % n;
+            return;
+        }
+        if (this.open && e.key === "Escape") {
+            e.preventDefault();
+            return this.close();
+        }
+        if (this.open && this.active >= 0 && ["Enter", "Tab"].includes(e.key)) {
+            e.preventDefault();
+            return this.pick(this.suggestions[this.active]);
+        }
         if (["Enter", ",", ";", "Tab"].includes(e.key) && this.draft.trim()) {
             e.preventDefault();
             this.commit();
         } else if (e.key === "Backspace" && !this.draft && this.emails?.length) {
             this.remove(this.emails.length - 1);
         }
+    },
+
+    blur() {
+        // Clicking a suggestion keeps focus (mousedown.prevent), so this is a real blur.
+        this.commit();
+        this.close();
     },
 
     paste(e) {

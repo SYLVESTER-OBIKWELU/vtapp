@@ -18,7 +18,7 @@
                             @endif
                         </div>
                     </div>
-                    <x-admin.email-chips wire:model="to" id="to-input" placeholder="name@example.com, or paste a list" />
+                    <x-admin.email-chips wire:model="to" suggest placeholder="Start typing a name or email, or paste a list" />
                     <span class="field-hint" x-data><span x-text="($wire.to || []).length + (($wire.to || []).length === 1 ? ' recipient' : ' recipients')">{{ count($to) }} recipients</span>. Press Enter or comma after each address; pasted lists are split automatically.</span>
                     @error('to') <span class="field-error">{{ $message }}</span> @enderror
                     @error('to.*') <span class="field-error">{{ $message }}</span> @enderror
@@ -28,12 +28,12 @@
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
                             <label class="field-label">CC <span class="font-normal text-subtle">(visible to everyone)</span></label>
-                            <x-admin.email-chips wire:model="cc" placeholder="Add CC" />
+                            <x-admin.email-chips wire:model="cc" suggest placeholder="Add CC" />
                             @error('cc.*') <span class="field-error">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="field-label">BCC <span class="font-normal text-subtle">(hidden)</span></label>
-                            <x-admin.email-chips wire:model="bcc" placeholder="Add BCC" />
+                            <x-admin.email-chips wire:model="bcc" suggest placeholder="Add BCC" />
                             @error('bcc.*') <span class="field-error">{{ $message }}</span> @enderror
                         </div>
                     </div>
