@@ -12,6 +12,7 @@
                 @foreach ([
                     ['bi-linkedin', 'LinkedIn', 'https://www.linkedin.com/in/sylvester-obikwelu-997aa9241/'],
                     ['bi-github', 'GitHub', 'https://github.com/SYLVESTER-OBIKWELU'],
+                    ['bi-gitlab', 'GitLab', 'https://gitlab.com/SYLVESTER-OBIKWELU'],
                     ['bi-twitter-x', 'X', 'https://x.com/Donvestar'],
                     ['bi-instagram', 'Instagram', 'https://www.instagram.com/iam_donvest/'],
                     ['bi-facebook', 'Facebook', 'https://web.facebook.com/DONVESTER1'],
