@@ -233,7 +233,11 @@ class Inbox
             ];
         }
 
-        $plain = $text ?: ($html ? html_entity_decode(strip_tags(preg_replace('/<(style|script)\b[^>]*>.*?<\/\1>/is', '', $html)), ENT_QUOTES | ENT_HTML5) : '');
+        $plain = $text ?: ($html ? html_entity_decode(strip_tags(preg_replace(
+            ['/<(style|script|head)\b[^>]*>.*?<\/\1>/is', '/<\/(p|div|h[1-6]|li|tr|td|blockquote)>|<br\s*\/?>/i'],
+            ['', ' '],
+            $html
+        )), ENT_QUOTES | ENT_HTML5) : '');
         $date = $this->date($message);
 
         InboxMessage::updateOrCreate(
@@ -292,7 +296,7 @@ class Inbox
         return $list;
     }
 
-    private function remote(InboxMessage $local, bool $withBody = false): ?Message
+    public function remote(InboxMessage $local, bool $withBody = false): ?Message
     {
         $folder = $local->folder;
         $this->client()->openFolder($folder->path, true);
@@ -310,12 +314,17 @@ class Inbox
         $local->update(['seen' => $seen]);
         $local->folder->update(['unread' => $local->folder->messages()->where('seen', false)->count()]);
 
-        try {
-            $message = $this->remote($local);
-            $seen ? $message?->setFlag('Seen') : $message?->unsetFlag('Seen');
-        } catch (Throwable $e) {
-            Log::info('Could not update the read flag on the mail server: ' . $e->getMessage());
-        }
+        // Update the server after the response, so opening a message is instant.
+        $id = $local->id;
+        dispatch(function () use ($id, $seen) {
+            try {
+                $local = InboxMessage::with('folder')->find($id);
+                $message = $local ? app(self::class)->remote($local) : null;
+                $seen ? $message?->setFlag('Seen') : $message?->unsetFlag('Seen');
+            } catch (Throwable $e) {
+                Log::info('Could not update the read flag on the mail server: ' . $e->getMessage());
+            }
+        })->afterResponse();
     }
 
     public function markAnswered(InboxMessage $local): void
