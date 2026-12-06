@@ -461,3 +461,36 @@ Alpine.data("mailFrame", (html) => ({
         }
     },
 }));
+
+/* ---------- Collapsible sidebar (desktop) ---------- */
+// State lives on <html> (set before first paint in partials/admin/head), so
+// wire:navigate page swaps keep it.
+const COLLAPSE_KEY = "vtapp-sidebar-collapsed";
+const syncCollapseButton = () => {
+    const collapsed = document.documentElement.hasAttribute("data-sidebar-collapsed");
+    document.querySelectorAll("[data-sidebar-collapse]").forEach((b) => {
+        const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+        b.setAttribute("aria-label", label);
+        b.setAttribute("title", label);
+        b.setAttribute("aria-expanded", String(!collapsed));
+    });
+};
+document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-sidebar-collapse]")) return;
+    const collapsed = !document.documentElement.hasAttribute("data-sidebar-collapsed");
+    document.documentElement.toggleAttribute("data-sidebar-collapsed", collapsed);
+    localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
+    syncCollapseButton();
+});
+document.addEventListener("DOMContentLoaded", syncCollapseButton);
+document.addEventListener("livewire:navigated", syncCollapseButton);
+
+// wire:navigate replaces <html> attributes with the new page's, so put the
+// remembered layout states back during the swap, before the browser paints.
+const restoreLayoutState = () => {
+    document.documentElement.toggleAttribute("data-sidebar-collapsed", localStorage.getItem(COLLAPSE_KEY) === "1");
+    applyWide();
+    syncCollapseButton();
+};
+document.addEventListener("livewire:navigating", (e) => e.detail?.onSwap?.(restoreLayoutState));
+document.addEventListener("livewire:navigated", restoreLayoutState);
