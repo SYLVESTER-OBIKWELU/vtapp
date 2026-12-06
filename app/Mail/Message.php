@@ -31,6 +31,11 @@ class Message extends Mailable
             ->view('mail.template')
             ->with('data', $this->data);
 
+        // Forwarded attachments (fetched from the mailbox just before sending).
+        foreach ($this->data['attach'] ?? [] as $file) {
+            $mail->attachData($file['content'], $file['name'], ['mime' => $file['mime']]);
+        }
+
         // Inbox replies: thread with the original message in the recipient's mail client.
         $inReplyTo = $this->data['in_reply_to'] ?? null;
         $references = $this->data['references'] ?? null;

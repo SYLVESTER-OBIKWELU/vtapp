@@ -67,6 +67,16 @@ class AdminMailer
             'body' => $log->body,
         ], $extra);
 
+        // Forwarding from the inbox: pull the original attachments from the mailbox now.
+        if (! empty($extra['forward_attachments_from'])) {
+            try {
+                $original = \App\Models\InboxMessage::with('folder')->find($extra['forward_attachments_from']);
+                $data['attach'] = $original ? app(Inbox::class)->attachments($original) : [];
+            } catch (Throwable $e) {
+                Log::warning('Forward: could not fetch the original attachments: ' . $e->getMessage());
+            }
+        }
+
         $sent = 0;
         $failures = [];
 
@@ -100,11 +110,11 @@ class AdminMailer
         }
 
         // Replies from the admin inbox: keep a copy in the mailbox's Sent folder and flag the original.
-        if (! empty($extra['inbox_message_id']) && $raw && $sent > 0) {
+        if ((! empty($extra['inbox_message_id']) || ! empty($extra['save_to_sent'])) && $raw && $sent > 0) {
             try {
                 $inbox = app(Inbox::class);
                 $inbox->saveToSent($raw);
-                if ($original = \App\Models\InboxMessage::find($extra['inbox_message_id'])) {
+                if (! empty($extra['inbox_message_id']) && ($original = \App\Models\InboxMessage::find($extra['inbox_message_id']))) {
                     $inbox->markAnswered($original);
                 }
             } catch (Throwable $e) {
