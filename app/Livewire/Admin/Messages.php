@@ -2,145 +2,147 @@
 
 namespace App\Livewire\Admin;
 
-use App\Mail\Message;
+use App\Livewire\Concerns\HandlesEditorImages;
 use App\Models\Contact;
 use App\Models\Response;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
+use App\Services\AdminMailer;
+use App\Support\EmailHtml;
+use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class Messages extends Component
 {
-    use WithPagination;
-    use WithFileUploads;
+    use HandlesEditorImages, WithPagination;
 
-    public $search = '';
-    public $perPage = 10;
+    #[Url(except: '')]
+    public string $search = '';
 
-    public $body = null;
+    #[Url(except: '')]
+    public string $status = '';
 
-    public $mail = false;
-    public $reply = false;
+    #[Url(except: 10)]
+    public int $perPage = 10;
 
-    public $reply_id = '';
-    public $replies = '';
-    public $image;
+    public ?int $openId = null;
 
-    public function placeholder(){
-        return view('placeholder.spinner');
+    public ?int $replyId = null;
+
+    public string $replySubject = '';
+
+    public string $replyBody = '';
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
     }
 
-    public function closeModal(){
-        $this->mail = false;
-        $this->reply = false;
-        $this->reply_id = false;
+    public function updatingStatus(): void
+    {
+        $this->resetPage();
     }
 
-    public function openMail($id){
+    public function updatingPerPage(): void
+    {
+        $this->resetPage();
+    }
+
+    public function openMessage(int $id): void
+    {
         $contact = Contact::findOrFail($id);
-         
         if ($contact->status === 'new') {
-            $contact->status ='read';
-            $contact->save();
+            $contact->update(['status' => 'read']);
         }
-
-        $this->mail = true;
-        $this->reply = false;
-        $this->body = $contact->body;
+        $this->replyId = null;
+        $this->openId = $id;
     }
 
-    public function openReply($id){
-        $this->mail = false;
-        $this->reply = true;
-
-        $contact = Contact::findOrFail($id);  
-        $this->reply_id =$contact->id;
-
+    public function closeMessage(): void
+    {
+        $this->openId = null;
     }
 
-    public function submitReply($id){
+    public function markUnread(int $id): void
+    {
+        Contact::whereKey($id)->update(['status' => 'new']);
+        $this->openId = null;
+        $this->dispatch('alert', text: 'Marked as unread.', icon: 'success');
+    }
+
+    public function openReply(int $id): void
+    {
         $contact = Contact::findOrFail($id);
-        $contact_id =$contact->id;
-        $email =$contact->email;
-        $subject =$contact->subject;
+        if ($contact->status === 'new') {
+            $contact->update(['status' => 'read']);
+        }
+        $this->resetValidation();
+        $this->openId = null;
+        $this->replyId = $id;
+        $this->replySubject = str_starts_with(strtolower((string) $contact->subject), 're:') ? (string) $contact->subject : 'Re: ' . $contact->subject;
+        $this->replyBody = '';
+    }
 
+    public function closeReply(): void
+    {
+        $this->reset('replyId', 'replySubject', 'replyBody');
+        $this->resetValidation();
+    }
+
+    public function sendReply(): void
+    {
         $this->validate([
-            'replies' => 'required',
+            'replySubject' => 'required|string|max:200',
+            'replyBody' => 'required|string|max:200000',
+        ], ['replyBody.required' => 'Write a reply before sending.']);
+
+        $contact = Contact::findOrFail($this->replyId);
+        $body = EmailHtml::clean($this->replyBody);
+
+        AdminMailer::queue([
+            'type' => 'reply',
+            'subject' => $this->replySubject,
+            'body' => $body,
+            'to' => [$contact->email],
+            'extra' => ['recipient_name' => $contact->name],
         ]);
 
-        // Validate the email address
-        $url = null;
-        if ($this->image) {
-            // Store image in public disk
-            $path = $this->image->store('emails', 'public');
-            // Generate public URL
-            $url = Storage::disk('public')->url($path);
-        }
-
-        $replies = $this->replies;
-        $data = [
-            'name'      => 'VTAPP',
-            'email'     => $email,
-            'subject'   => $subject,
-            'body'      => $replies,
-            'image'   => $url ?? null,
-        ];
-
-        try{
-            Mail::to($email) // To mailer
-            ->send((new Message($data))); 
-
-        $this->dispatch(
-            'alert',
-            title:'Successful',
-            text:'Email sent successfully',
-            icon:'success'
-        );
-        }
-        catch(\Exception $e){
-            $this->dispatch(
-                'alert',
-                title:'Error',
-                text:$e->getMessage(),
-                icon:'error'
-            );
-        }
-
-        sleep(1);
         Response::create([
-                'email' => $email,
-                'contact_id' => $contact_id,
-                'body' => $replies,
-            ]);
-            $this->dispatch(
-                'response',
-                title:'Successful',
-                text:'Email sent and response recorded successfully',
-                icon:'success'
-            );
-            $this->reset(['replies', 'reply_id', 'image']);
-            $this->closeModal();
+            'email' => $contact->email,
+            'contact_id' => $contact->id,
+            'body' => $body,
+        ]);
 
+        $contact->update(['status' => 'replied']);
+
+        $this->closeReply();
+        $this->dispatch('alert', text: "Reply to {$contact->email} is on its way.", icon: 'success');
     }
 
-    public function deleteMessage(Contact $message){
-        $message->delete();
-         $this->dispatch(
-                'alert',
-                title: 'Error',
-                text: 'Message has been removed.',
-                icon: 'success'
-            );
+    public function deleteMessage(int $id): void
+    {
+        Contact::whereKey($id)->delete();
+        if ($this->openId === $id) {
+            $this->openId = null;
+        }
+        $this->dispatch('alert', text: 'Message deleted.', icon: 'success');
     }
 
     public function render()
     {
-        $messages = Contact::search($this->search)->latest()->paginate($this->perPage);
-        $count = 1;
+        $messages = Contact::query()
+            ->search($this->search)
+            ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
+            ->withCount('responses')
+            ->latest()
+            ->paginate($this->perPage);
 
-        return view('livewire.admin.messages',compact('messages','count'));
+        $counts = Contact::query()->selectRaw("COUNT(*) as total, SUM(status = 'new') as unread, SUM(status = 'replied') as replied")->first();
+
+        return view('livewire.admin.messages', [
+            'messages' => $messages,
+            'counts' => $counts,
+            'open' => $this->openId ? Contact::with(['responses' => fn ($q) => $q->latest()])->find($this->openId) : null,
+            'replyTo' => $this->replyId ? Contact::find($this->replyId) : null,
+        ]);
     }
 }
