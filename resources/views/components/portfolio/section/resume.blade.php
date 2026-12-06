@@ -22,13 +22,6 @@
             'tags' => ['Next.js', 'React', 'Fintech', 'Payments', 'KYC / AML'],
         ],
         [
-            'title' => 'Software Developer Intern',
-            'org' => 'NetApps Technologies Limited',
-            'period' => '2023',
-            'desc' => 'Joined the NetApps engineering team as an intern, building and maintaining PHP back-end features, React interfaces and WordPress sites before moving into the frontend lead role.',
-            'tags' => ['PHP', 'React', 'WordPress'],
-        ],
-        [
             'title' => 'Senior Full-Stack Developer',
             'org' => 'Freelance & Contract',
             'period' => '2022 – 2025',
@@ -49,6 +42,13 @@
             'org' => 'Self-directed engineering practice',
             'period' => 'Ongoing',
             'desc' => 'Ongoing specialisation in system architecture, Laravel and the PHP ecosystem, modern React and Next.js, NativePHP for desktop and mobile, AI integration and infrastructure engineering.',
+        ],
+        [
+            'title' => 'Software Developer Intern',
+            'org' => 'NetApps Technologies Limited',
+            'period' => '2023',
+            'desc' => 'Joined the NetApps engineering team as an intern, building and maintaining PHP back-end features, React interfaces and WordPress sites before moving into the frontend lead role.',
+            'tags' => ['PHP', 'React', 'WordPress'],
         ],
     ];
 @endphp
@@ -99,6 +99,11 @@
                             <h4 class="mt-2 text-base font-semibold text-fg">{{ $item['title'] }}</h4>
                             <p class="text-sm font-medium text-accent">{{ $item['org'] }}</p>
                             <p class="mt-2 text-sm leading-relaxed text-muted">{{ $item['desc'] }}</p>
+                            @if (!empty($item['tags']))
+                                <ul class="mt-4 flex flex-wrap gap-1.5">
+                                    @foreach ($item['tags'] as $tag)<li class="tag">{{ $tag }}</li>@endforeach
+                                </ul>
+                            @endif
                         </div>
                     @endforeach
                 </div>
