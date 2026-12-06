@@ -444,3 +444,16 @@ html[data-inbox-wide] .inbox-wide-off { display: none; }
 @media (prefers-reduced-motion: reduce) {
     .inbox-grid, .inbox-list { transition: none; }
 }
+
+/* Reader stays in view while the message list scrolls */
+@media (min-width: 1024px) {
+    .inbox-reader {
+        position: sticky;
+        top: 4rem; /* below the admin top bar */
+        align-self: start;
+        max-height: calc(100vh - 4rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+}

@@ -31,7 +31,7 @@ IMAP_PASSWORD=your-mailbox-password</pre>
             </div>
         @endif
 
-        <section class="card overflow-hidden">
+        <section class="card overflow-clip">
             {{-- Toolbar --}}
             <div class="flex flex-col gap-3 border-b border-line p-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
                 <div class="seg overflow-x-auto" role="tablist" aria-label="Folders">
@@ -93,7 +93,7 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                 </div>
 
                 {{-- Reader --}}
-                <div @class(['min-w-0', 'hidden lg:block' => ! $message])>
+                <div @class(['inbox-reader min-w-0', 'hidden lg:block' => ! $message])>
                     @if ($message)
                         <article wire:key="reader-{{ $message->id }}">
                             <div class="flex items-start gap-3 border-b border-line px-5 py-4">
