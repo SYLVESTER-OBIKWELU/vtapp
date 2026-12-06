@@ -2,28 +2,21 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\Portfolio as ModelsPortfolio;
-use Livewire\Attributes\Url;
+use App\Livewire\Concerns\VisitAnalytics;
+use App\Models\Portfolio as PortfolioView;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Portfolio extends Component
 {
-    use WithPagination;
+    use VisitAnalytics;
 
-    #[Url(history:true)]
-    public $perPage = 10;
-
-    public function placeholder(){
-        return view('placeholder.spinner');
+    protected function analyticsModel(): string
+    {
+        return PortfolioView::class;
     }
 
     public function render()
     {
-        // Fetch data for the portfolio page
-        $visitors = ModelsPortfolio::latest()->paginate($this->perPage);
-        $count = 1;
-        
-        return view('livewire.admin.portfolio',compact('visitors','count'));
+        return view('livewire.admin.portfolio', $this->analyticsData());
     }
 }
