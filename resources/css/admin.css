@@ -451,7 +451,7 @@ html[data-inbox-wide] .inbox-wide-off { display: none; }
         position: sticky;
         top: 4rem; /* below the admin top bar */
         align-self: start;
-        max-height: calc(100vh - 4rem);
+        max-height: calc(100dvh - 6.5rem); /* top bar + the page's bottom padding, so it never slides under the bar */
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
@@ -536,7 +536,8 @@ html[data-inbox-wide] .inbox-wide-off { display: none; }
     html[data-inbox-reading] .inbox-list { display: none; }
     html:not([data-inbox-reading]) .inbox-reader { display: none; }
 }
-.inbox-reader { position: relative; }
+/* Phones only: on desktop the reader is sticky (set above), which already anchors the loading spinner. */
+@media (max-width: 1023.98px) { .inbox-reader { position: relative; } }
 .inbox-reader.is-loading > * { opacity: 0.45; pointer-events: none; transition: opacity 0.15s; }
 .inbox-reader.is-loading::after {
     content: "";
