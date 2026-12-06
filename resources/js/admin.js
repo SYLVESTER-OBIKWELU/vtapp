@@ -494,5 +494,41 @@ const restoreLayoutState = () => {
 document.addEventListener("livewire:navigating", (e) => e.detail?.onSwap?.(restoreLayoutState));
 document.addEventListener("livewire:navigated", restoreLayoutState);
 
+/* ---------- Inbox list: open conversations without reloading the list ---------- */
+// Rows update instantly (selection, unread dot, reader placeholder); only the
+// InboxReader component makes a request. Page state lives on <html> so list
+// re-renders never undo it.
+Alpine.data("inboxList", (initialId) => ({
+    init() {
+        this.setActive(initialId);
+        this._closed = () => this.close();
+        window.addEventListener("conversation-closed", this._closed);
+        this._unhook = Livewire.hook("commit", ({ component, succeed }) => {
+            if (component.name === "admin.inbox") succeed(() => queueMicrotask(() => this.setActive(this.$root.dataset.active || null)));
+            if (component.name === "admin.inbox-reader") succeed(() => queueMicrotask(() => this.$root.querySelector(".inbox-reader")?.classList.remove("is-loading")));
+        });
+    },
+    destroy() {
+        window.removeEventListener("conversation-closed", this._closed);
+        this._unhook?.();
+    },
+    setActive(id) {
+        this.$root.dataset.active = id ?? "";
+        document.documentElement.toggleAttribute("data-inbox-reading", Boolean(id));
+        this.$root.querySelectorAll("[data-row]").forEach((row) => row.classList.toggle("is-active", String(id) === row.dataset.row));
+    },
+    open(id, el) {
+        this.setActive(id);
+        el.closest("[data-row]")?.querySelector("[data-unread-dot]")?.classList.replace("bg-accent", "bg-transparent");
+        this.$root.querySelector(".inbox-reader")?.classList.add("is-loading");
+        this.$wire.$set("openId", id, false); // keeps ?m= in the address bar, no request
+        Livewire.dispatchTo("admin.inbox-reader", "open-conversation", { id });
+    },
+    close() {
+        this.setActive(null);
+        this.$wire.$set("openId", null, false);
+    },
+}));
+
 // Start last: every Alpine component above must be registered before Alpine boots.
 Livewire.start();

@@ -430,8 +430,8 @@
         transition: opacity 0.25s ease, border-color 0.4s ease;
     }
     .inbox-list > * { width: 24rem; } /* keeps rows from reflowing while the column slides */
-    html[data-inbox-wide] .inbox-grid.has-message { --inbox-list: 0rem; }
-    html[data-inbox-wide] .inbox-grid.has-message .inbox-list {
+    html[data-inbox-wide][data-inbox-reading] .inbox-grid { --inbox-list: 0rem; }
+    html[data-inbox-wide][data-inbox-reading] .inbox-grid .inbox-list {
         opacity: 0;
         pointer-events: none;
         border-color: transparent;
@@ -528,4 +528,26 @@ html[data-inbox-wide] .inbox-wide-off { display: none; }
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
     .adm-sidebar, .adm-content { transition: none; }
+}
+
+/* Inbox: selected row, mobile list/reader switch and the reader loading state */
+.inbox-list [data-row].is-active { background: color-mix(in oklab, var(--accent-soft) 70%, transparent); }
+@media (max-width: 1023.98px) {
+    html[data-inbox-reading] .inbox-list { display: none; }
+    html:not([data-inbox-reading]) .inbox-reader { display: none; }
+}
+.inbox-reader { position: relative; }
+.inbox-reader.is-loading > * { opacity: 0.45; pointer-events: none; transition: opacity 0.15s; }
+.inbox-reader.is-loading::after {
+    content: "";
+    position: absolute;
+    top: 6rem;
+    left: 50%;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: -0.75rem;
+    border-radius: 999px;
+    border: 2px solid color-mix(in oklab, var(--accent) 25%, transparent);
+    border-top-color: var(--accent);
+    animation: adm-spin 0.7s linear infinite;
 }
