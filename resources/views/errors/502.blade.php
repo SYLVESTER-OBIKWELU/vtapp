@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '502')
+@section('icon', 'bi-hdd-network')
+@section('title', 'Bad gateway')
+@section('message', 'Our server received an invalid response while handling your request. Please try again in a moment.')

@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '405')
+@section('icon', 'bi-sign-stop')
+@section('title', 'Action not allowed')
+@section('message', 'This page cannot be reached in the way it was requested. Please return to the previous page and try again.')
