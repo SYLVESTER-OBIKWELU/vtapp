@@ -145,10 +145,10 @@
         @apply inline-flex cursor-pointer items-center gap-3 text-sm text-fg select-none;
     }
     .toggle input { @apply sr-only; }
-    .toggle span {
+    .toggle > input + span {
         @apply relative inline-block h-5 w-9 shrink-0 rounded-full bg-line-strong transition-colors;
     }
-    .toggle span::after {
+    .toggle > input + span::after {
         content: "";
         @apply absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow transition-transform;
     }
