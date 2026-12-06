@@ -1,3 +1,3 @@
-<x-layouts.app :title="__('Messages')">
-    <livewire:admin.messages lazy/>
+<x-layouts.app title="Messages">
+    <livewire:admin.messages />
 </x-layouts.app>

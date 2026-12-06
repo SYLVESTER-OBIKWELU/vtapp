@@ -1,3 +1,3 @@
-<x-layouts.app :title="__('Visitors')">
-    <livewire:admin.visitors lazy/>
+<x-layouts.app title="Site visitors">
+    <livewire:admin.visitors />
 </x-layouts.app>
