@@ -1,243 +1,109 @@
-<div class="flex h-full w-full flex-1 flex-col gap-6 p-6">
-    <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Newsletter</h1>
-            <p class="text-gray-500 dark:text-gray-400 mt-1">Manage subscribers and send newsletters</p>
-        </div>
-        <div class="flex items-center gap-3">
-            <!-- Toggle Buttons -->
-            <button wire:click='openList'
-                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl {{ $list ? 'bg-gradient-to-r from-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-500/30' : 'bg-gray-100 dark:bg-zinc-700 text-gray-700 dark:text-gray-300' }} font-medium transition-all duration-300 hover:shadow-lg">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
-                    </path>
-                </svg>
-                Subscribers
-            </button>
-            <button wire:click='openMailer'
-                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl {{ $mailer ? 'bg-gradient-to-r from-indigo-600 to-purple-700 text-white shadow-lg shadow-indigo-500/30' : 'bg-gray-100 dark:bg-zinc-700 text-gray-700 dark:text-gray-300' }} font-medium transition-all duration-300 hover:shadow-lg">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                </svg>
-                Send Newsletter
-            </button>
-        </div>
+<div>
+    <x-admin.page-header title="Newsletter" subtitle="Manage subscribers and send branded newsletters to your list.">
+        <x-slot:actions>
+            <div class="seg" role="tablist" aria-label="Newsletter sections">
+                <button type="button" role="tab" wire:click="$set('tab', 'subscribers')" aria-pressed="{{ $tab === 'subscribers' ? 'true' : 'false' }}"><i class="bi bi-people mr-1.5" aria-hidden="true"></i>Subscribers</button>
+                <button type="button" role="tab" wire:click="$set('tab', 'write')" aria-pressed="{{ $tab === 'write' ? 'true' : 'false' }}"><i class="bi bi-pencil-square mr-1.5" aria-hidden="true"></i>Write newsletter</button>
+            </div>
+        </x-slot:actions>
+    </x-admin.page-header>
+
+    <div class="mb-4 grid gap-4 sm:grid-cols-3">
+        <x-admin.stat label="Subscribers" :value="$total" icon="bi-people" />
+        <x-admin.stat label="New this month" :value="$thisMonth" icon="bi-person-plus" tone="green" />
+        <x-admin.stat label="Last newsletter" :value="$lastIssue ? $lastIssue->created_at->format('j M') : '—'" icon="bi-envelope-paper" tone="violet"
+            :hint="$lastIssue ? \Illuminate\Support\Str::limit($lastIssue->subject, 40) . ' · ' . $lastIssue->sent_count . '/' . $lastIssue->recipient_count . ' delivered' : 'Not sent yet'" />
     </div>
 
-    <!-- Subscribers List -->
-    @if ($list)
-    <div
-        class="relative overflow-hidden rounded-2xl bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 shadow-sm">
-        <!-- Top Bar -->
-        <div
-            class="flex flex-col sm:flex-row items-center justify-between gap-4 p-6 border-b border-gray-200 dark:border-zinc-700">
-            <!-- Search -->
-            <div class="relative w-full sm:w-80">
-                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                </div>
-                <input wire:model.live.debounce.300ms='search' type="text"
-                    class="w-full pl-11 pr-4 py-3 rounded-xl bg-gray-50 dark:bg-zinc-700 border border-gray-200 dark:border-zinc-600 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                    placeholder="Search subscribers...">
-            </div>
-
-            <!-- Per Page -->
-            <div class="flex items-center gap-3">
-                <label class="text-sm font-medium text-gray-600 dark:text-gray-300">Show</label>
-                <select wire:model.live='perPage'
-                    class="px-4 py-2 rounded-xl bg-gray-50 dark:bg-zinc-700 border border-gray-200 dark:border-zinc-600 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
-                    <option value="10">10</option>
-                    <option value="20">20</option>
-                    <option value="50">50</option>
-                    <option value="75">75</option>
-                    <option value="100">100</option>
-                </select>
-                <span class="text-sm text-gray-600 dark:text-gray-300">entries</span>
-            </div>
-        </div>
-
-        <!-- Table -->
-        <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead>
-                    <tr class="bg-gray-50 dark:bg-zinc-700/50">
-                        <th
-                            class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                            S/N</th>
-                        <th
-                            class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                            Email</th>
-                        <th
-                            class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                            Date Joined</th>
-                        <th
-                            class="px-6 py-4 text-center text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                            Action</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100 dark:divide-zinc-700">
-                    @if (count($subscribers) != 0)
-                    @foreach ($subscribers as $user)
-                    <tr wire:key='{{$user->id}}' class="hover:bg-gray-50 dark:hover:bg-zinc-700/30 transition-colors">
-                        <td class="px-6 py-4">
-                            <span
-                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-pink-600 text-white text-sm font-semibold">
-                                {{$count++}}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-semibold">
-                                    {{ strtoupper(substr($user->email, 0, 1)) }}
-                                </div>
-                                <a href="mailto:{{$user->email}}"
-                                    class="text-sm font-medium text-gray-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">{{$user->email}}</a>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4">
-                            <span
-                                class="text-sm text-gray-500 dark:text-gray-400">{{$user->created_at->diffForHumans()}}</span>
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex items-center justify-center">
-                                <button
-                                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors text-sm font-medium"
-                                    onclick="deletion(event)">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                                        </path>
-                                    </svg>
-                                    Delete
-                                    <button wire:click='deleteSubscriber({{$user->id}})' id="deleteBtn"
-                                        class="hidden"></button>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                    @endforeach
-                    @else
-                    <tr>
-                        <td colspan="4" class="px-6 py-20">
-                            <div class="flex flex-col items-center justify-center text-center">
-                                <div
-                                    class="w-20 h-20 rounded-full bg-gray-100 dark:bg-zinc-700 flex items-center justify-center mb-4">
-                                    <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
-                                        </path>
-                                    </svg>
-                                </div>
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">No Subscribers Yet
-                                </h3>
-                                <p class="text-gray-500 dark:text-gray-400">Subscribers will appear here once they sign
-                                    up.</p>
-                            </div>
-                        </td>
-                    </tr>
+    @if ($tab === 'subscribers')
+        <section class="card">
+            <div class="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <x-admin.search wire:model.live.debounce.300ms="search" placeholder="Search email" />
+                <div class="flex items-center gap-3">
+                    <x-admin.per-page wire:model.live="perPage" />
+                    @if ($total)
+                        <a href="{{ route('admin.compose', ['audience' => 'subscribers']) }}" wire:navigate class="btn btn-secondary btn-sm"><i class="bi bi-send" aria-hidden="true"></i> Email all subscribers</a>
                     @endif
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Pagination -->
-        <div class="px-6 py-4 border-t border-gray-200 dark:border-zinc-700">
-            {{$subscribers->links()}}
-        </div>
-    </div>
-    @endif
-
-    <!-- Newsletter Composer -->
-    @if ($mailer)
-    <div
-        class="relative overflow-hidden rounded-2xl bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 shadow-sm">
-        <div class="p-6 border-b border-gray-200 dark:border-zinc-700">
-            <div class="flex items-center gap-4">
-                <div
-                    class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 flex items-center justify-center">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
-                        </path>
-                    </svg>
+                </div>
+            </div>
+            <div wire:loading.delay.class="opacity-60" class="transition-opacity">
+                @if ($subscribers->count())
+                    <div class="table-wrap">
+                        <table class="adm-table">
+                            <thead><tr><th>Email</th><th>Subscribed</th><th class="text-right">Actions</th></tr></thead>
+                            <tbody>
+                                @foreach ($subscribers as $subscriber)
+                                    <tr wire:key="sub-{{ $subscriber->id }}">
+                                        <td>
+                                            <div class="flex items-center gap-3">
+                                                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">{{ strtoupper(mb_substr($subscriber->email, 0, 1)) }}</span>
+                                                <a href="mailto:{{ $subscriber->email }}" class="font-medium text-fg hover:text-accent">{{ $subscriber->email }}</a>
+                                            </div>
+                                        </td>
+                                        <td class="whitespace-nowrap text-xs" title="{{ $subscriber->created_at?->format('j M Y, g:i A') }}">{{ $subscriber->created_at?->format('j M Y') }}</td>
+                                        <td class="whitespace-nowrap text-right">
+                                            <a href="{{ route('admin.compose', ['to' => $subscriber->email]) }}" wire:navigate class="icon-btn" title="Email"><i class="bi bi-envelope" aria-hidden="true"></i></a>
+                                            <button type="button" class="icon-btn icon-btn-danger" wire:click="deleteSubscriber({{ $subscriber->id }})" wire:confirm="Remove {{ $subscriber->email }} from the newsletter?" title="Remove"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    {{ $subscribers->links('components.admin.pagination') }}
+                @else
+                    <x-admin.empty icon="bi-envelope-paper" :title="$search ? 'No subscribers match that search' : 'No subscribers yet'" :text="$search ? null : 'People who join from the website footer will appear here.'" />
+                @endif
+            </div>
+        </section>
+    @else
+        <form wire:submit="sendNewsletter" class="card" novalidate>
+            <div class="space-y-5 p-5 sm:p-6">
+                <div class="flex items-start gap-3 rounded-lg border border-accent/20 bg-accent-soft/60 p-3.5 text-sm text-fg">
+                    <i class="bi bi-info-circle mt-0.5 text-accent" aria-hidden="true"></i>
+                    <p>Each of your <strong>{{ number_format($total) }}</strong> {{ \Illuminate\Support\Str::plural('subscriber', $total) }} receives a private copy with an unsubscribe link. Delivery runs in the background.</p>
                 </div>
                 <div>
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Compose Newsletter</h2>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Send a newsletter to all your subscribers</p>
+                    <label class="field-label" for="nl-subject">Subject</label>
+                    <input id="nl-subject" type="text" wire:model="subject" class="field" placeholder="e.g. What we shipped this quarter" maxlength="200">
+                    @error('subject') <span class="field-error">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <span class="field-label">Banner image <span class="font-normal text-subtle">(optional)</span></span>
+                    <div class="flex flex-wrap items-center gap-4">
+                        @if ($image && method_exists($image, 'temporaryUrl'))
+                            <img src="{{ $image->temporaryUrl() }}" alt="" class="h-20 w-36 rounded-lg border border-line object-cover">
+                            <button type="button" class="btn btn-ghost btn-sm" wire:click="$set('image', null)"><i class="bi bi-x-lg" aria-hidden="true"></i> Remove</button>
+                        @else
+                            <label class="flex h-20 w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line-strong text-sm text-muted transition-colors hover:border-accent hover:text-fg sm:w-72">
+                                <span wire:loading.remove wire:target="image"><i class="bi bi-image mr-1" aria-hidden="true"></i> Choose an image</span>
+                                <span wire:loading wire:target="image"><i class="bi bi-arrow-repeat animate-spin mr-1" aria-hidden="true"></i> Uploading…</span>
+                                <span class="text-xs text-subtle">JPG, PNG or WebP, up to 4 MB</span>
+                                <input type="file" wire:model="image" accept="image/*" class="sr-only">
+                            </label>
+                        @endif
+                    </div>
+                    @error('image') <span class="field-error">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <span class="field-label">Content</span>
+                    <x-admin.editor wire:model="body" uploads tall placeholder="Write your newsletter. Add headings, lists, links and images." />
+                    @error('body') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
             </div>
-        </div>
-
-        <form wire:submit.prevent="sendNewsletter" class="p-6 space-y-6">
-            <!-- Subject -->
-            <div>
-                <label for="subject"
-                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Subject</label>
-                <input wire:model.defer="subject" type="text" id="subject"
-                    class="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-zinc-700 border border-gray-200 dark:border-zinc-600 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                    placeholder="Enter newsletter subject">
-                @error('subject') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
-            </div>
-
-            <!-- Image Upload -->
-            <div>
-                <label for="image" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Image
-                    (Optional)</label>
-                <div class="relative">
-                    <input wire:model="image" type="file" id="image"
-                        class="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-zinc-700 border border-gray-200 dark:border-zinc-600 text-gray-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-100 file:text-emerald-700 hover:file:bg-emerald-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
-                </div>
-                @if ($image)
-                <div class="mt-3">
-                    <img src="{{ $image->temporaryUrl() }}" class="h-32 rounded-xl object-cover shadow-lg"
-                        alt="Preview">
-                </div>
-                @endif
-                @error('image') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
-            </div>
-
-            <!-- Message -->
-            <div>
-                <label for="message"
-                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message</label>
-                <textarea wire:model.defer="body" id="message" rows="8"
-                    class="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-zinc-700 border border-gray-200 dark:border-zinc-600 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none"
-                    placeholder="Write your newsletter message here..."></textarea>
-                @error('body') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
-            </div>
-
-            <!-- Submit -->
-            <div class="flex items-center gap-4">
-                <button type="submit"
-                    class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-700 text-white font-semibold shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all duration-300 hover:-translate-y-0.5">
-                    <span wire:loading.remove wire:target='sendNewsletter'>
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                        </svg>
-                    </span>
-                    <span wire:loading wire:target='sendNewsletter'>
-                        <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                            </circle>
-                            <path class="opacity-75" fill="currentColor"
-                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                            </path>
-                        </svg>
-                    </span>
-                    <span wire:loading.remove wire:target='sendNewsletter'>Send Newsletter</span>
-                    <span wire:loading wire:target='sendNewsletter'>Sending...</span>
+            <div class="flex flex-wrap justify-end gap-2 rounded-b-xl border-t border-line bg-surface/60 px-5 py-4 sm:px-6">
+                <button type="button" class="btn btn-secondary" wire:click="preview" wire:loading.attr="disabled" wire:target="preview"><i class="bi bi-eye" aria-hidden="true"></i> Preview</button>
+                <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="sendNewsletter" wire:confirm="Send this newsletter to {{ number_format($total) }} {{ \Illuminate\Support\Str::plural('subscriber', $total) }}?">
+                    <i class="bi bi-send" aria-hidden="true"></i> Send to {{ number_format($total) }}
                 </button>
             </div>
         </form>
-    </div>
     @endif
+
+    <x-admin.modal :show="(bool) $previewHtml" close="closePreview" title="Newsletter preview" :subtitle="$subject" width="max-w-3xl">
+        <iframe class="h-[70vh] w-full rounded-lg border border-line bg-white" srcdoc="{{ $previewHtml }}" title="Newsletter preview"></iframe>
+        <x-slot:footer>
+            <button type="button" class="btn btn-secondary" wire:click="closePreview">Keep editing</button>
+        </x-slot:footer>
+    </x-admin.modal>
 </div>
