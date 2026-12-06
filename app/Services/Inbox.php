@@ -123,6 +123,8 @@ class Inbox
             }
         }
 
+        $this->repairHeaders();
+
         return $result;
     }
 
@@ -251,7 +253,7 @@ class Inbox
                 'to' => $this->addresses($message->getTo()),
                 'cc' => $this->addresses($message->getCc()) ?: null,
                 'reply_to' => $this->addresses($message->getReplyTo()) ?: null,
-                'subject' => Str::limit($this->header($message, 'subject') ?? '', 250, ''),
+                'subject' => Str::limit(self::decodeHeader($this->header($message, 'subject')) ?? '', 250, ''),
                 'snippet' => Str::limit(trim(preg_replace('/\s+/u', ' ', $plain)), 280, '…'),
                 'html' => $html,
                 'text' => $text,
@@ -259,6 +261,53 @@ class Inbox
                 'sent_at' => $date,
             ])
         );
+    }
+
+    /**
+     * Decode MIME encoded-words (=?UTF-8?Q?...?= / =?UTF-8?B?...?=), including long
+     * headers split into several words, and drop quotes wrapped around display names.
+     */
+    public static function decodeHeader(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        if (str_contains($value, '=?')) {
+            // Whitespace between adjacent encoded words is not part of the text (RFC 2047).
+            $value = preg_replace('/(\?=)\s+(=\?)/', '$1$2', $value);
+            $decoded = mb_decode_mimeheader($value);
+            $value = $decoded !== '' ? $decoded : $value;
+        }
+        $value = trim(preg_replace('/\s+/u', ' ', $value));
+        if (preg_match('/^"(.*)"$/su', $value, $m) || preg_match("/^'(.*)'$/su", $value, $m)) {
+            $value = trim(stripslashes($m[1]));
+        }
+
+        return $value === '' ? null : $value;
+    }
+
+    /** Fix subjects and names stored before headers were decoded. */
+    public function repairHeaders(): int
+    {
+        $fixed = 0;
+        InboxMessage::query()
+            ->where(fn ($q) => $q->where('subject', 'like', '%=?%')->orWhere('from_name', 'like', '%=?%')
+                ->orWhere('from_name', 'like', '"%')->orWhere('to', 'like', '%=?%')->orWhere('cc', 'like', '%=?%'))
+            ->select(['id', 'subject', 'from_name', 'to', 'cc'])
+            ->chunkById(100, function ($messages) use (&$fixed) {
+                foreach ($messages as $message) {
+                    $names = fn ($list) => $list ? array_map(fn ($a) => ['name' => self::decodeHeader($a['name'] ?? null), 'email' => $a['email'] ?? null], $list) : $list;
+                    $message->update([
+                        'subject' => self::decodeHeader($message->subject),
+                        'from_name' => self::decodeHeader($message->from_name),
+                        'to' => $names($message->to),
+                        'cc' => $names($message->cc),
+                    ]);
+                    $fixed++;
+                }
+            });
+
+        return $fixed;
     }
 
     private function header(Message $message, string $name): ?string
@@ -289,7 +338,7 @@ class Inbox
         $list = [];
         foreach (Arr::wrap($attribute?->all() ?? []) as $address) {
             if ($address instanceof Address && $address->mail) {
-                $list[] = ['name' => $address->personal ?: null, 'email' => strtolower($address->mail)];
+                $list[] = ['name' => self::decodeHeader($address->personal) ?: null, 'email' => strtolower($address->mail)];
             }
         }
 
