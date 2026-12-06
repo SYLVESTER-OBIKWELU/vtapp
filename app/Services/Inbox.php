@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\InboxFolder;
+use App\Models\Mailbox;
 use App\Models\InboxMessage;
 use App\Support\EmailHtml;
 use Illuminate\Support\Arr;
@@ -19,16 +20,81 @@ use Webklex\PHPIMAP\Folder;
 use Webklex\PHPIMAP\Message;
 
 /**
- * Reads the IMAP mailbox configured in config/inbox.php and keeps a local copy in
- * inbox_folders / inbox_messages, so the admin Inbox is fast and works offline.
+ * Reads one IMAP mailbox and keeps a local copy in inbox_folders / inbox_messages,
+ * so the admin Inbox is fast and works offline. The default mailbox comes from
+ * config/inbox.php (.env); extra mailboxes are App\Models\Mailbox rows.
+ *
+ * Always create it with Inbox::for($mailbox) (null = default mailbox).
  */
 class Inbox
 {
     private ?Client $client = null;
 
-    public static function configured(): bool
+    final public function __construct(private ?Mailbox $mailbox = null)
     {
-        return filled(config('inbox.username')) && filled(config('inbox.password'));
+    }
+
+    public static function for(?Mailbox $mailbox): static
+    {
+        return new static($mailbox);
+    }
+
+    public static function forFolder(InboxFolder $folder): static
+    {
+        return new static($folder->mailbox_id ? $folder->mailbox : null);
+    }
+
+    public function mailboxId(): ?int
+    {
+        return $this->mailbox?->id;
+    }
+
+    /** IMAP connection settings for this mailbox. */
+    private function account(): array
+    {
+        if ($this->mailbox) {
+            return [
+                'host' => $this->mailbox->imap_host,
+                'port' => $this->mailbox->imap_port,
+                'encryption' => 'ssl',
+                'validate_cert' => true,
+                'username' => $this->mailbox->email,
+                'password' => $this->mailbox->password,
+            ];
+        }
+
+        return [
+            'host' => config('inbox.host'),
+            'port' => config('inbox.port'),
+            'encryption' => config('inbox.encryption'),
+            'validate_cert' => config('inbox.validate_cert'),
+            'username' => config('inbox.username'),
+            'password' => config('inbox.password'),
+        ];
+    }
+
+    public static function configured(?Mailbox $mailbox = null): bool
+    {
+        return $mailbox
+            ? filled($mailbox->password)
+            : filled(config('inbox.username')) && filled(config('inbox.password'));
+    }
+
+    /** Cache key scoped to a mailbox. */
+    private static function key(string $name, ?int $mailboxId): string
+    {
+        return "inbox:{$name}:" . ($mailboxId ?? 'default');
+    }
+
+    /** Check that IMAP credentials work (used before saving a new mailbox). */
+    public static function testLogin(string $host, int $port, string $username, string $password): void
+    {
+        $client = (new ClientManager(['options' => ['soft_fail' => false]]))->make([
+            'host' => $host, 'port' => $port, 'encryption' => 'ssl', 'validate_cert' => true,
+            'username' => $username, 'password' => $password, 'protocol' => 'imap', 'timeout' => 15,
+        ]);
+        $client->connect();
+        $client->disconnect();
     }
 
     public function client(): Client
@@ -36,7 +102,7 @@ class Inbox
         if ($this->client) {
             return $this->client;
         }
-        if (! self::configured()) {
+        if (! self::configured($this->mailbox)) {
             throw new RuntimeException('The inbox is not configured. Add IMAP_USERNAME and IMAP_PASSWORD to the server .env file.');
         }
 
@@ -48,13 +114,7 @@ class Inbox
             ],
         ]);
 
-        $this->client = $manager->make([
-            'host' => config('inbox.host'),
-            'port' => config('inbox.port'),
-            'encryption' => config('inbox.encryption'),
-            'validate_cert' => config('inbox.validate_cert'),
-            'username' => config('inbox.username'),
-            'password' => config('inbox.password'),
+        $this->client = $manager->make($this->account() + [
             'protocol' => 'imap',
             'timeout' => config('inbox.timeout'),
         ]);
@@ -84,7 +144,7 @@ class Inbox
 
         $models = [];
         foreach ($found as $key => $folder) {
-            $models[$key] = InboxFolder::updateOrCreate(['key' => $key], [
+            $models[$key] = InboxFolder::updateOrCreate(['mailbox_id' => $this->mailboxId(), 'key' => $key], [
                 'path' => $folder->path,
                 'name' => InboxFolder::LABELS[$key][0],
             ]);
@@ -115,10 +175,11 @@ class Inbox
     public function sync(): array
     {
         // Folder discovery is a separate round trip; folders rarely change, so do it hourly.
-        $folders = InboxFolder::query()->get()->keyBy('key')->all();
-        if (! $folders || ! Cache::has('inbox:folders-discovered')) {
+        $folders = InboxFolder::forMailbox($this->mailboxId())->get()->keyBy('key')->all();
+        $discovered = self::key('folders-discovered', $this->mailboxId());
+        if (! $folders || ! Cache::has($discovered)) {
             $folders = $this->discoverFolders();
-            Cache::put('inbox:folders-discovered', true, now()->addHour());
+            Cache::put($discovered, true, now()->addHour());
         }
 
         $result = [];
@@ -137,32 +198,42 @@ class Inbox
     }
 
     /** True while a sync is running (page requests never wait for one). */
-    public static function syncing(): bool
+    public static function syncing(?int $mailboxId = null): bool
     {
-        return Cache::has('inbox:syncing');
+        return Cache::has(self::key('syncing', $mailboxId));
+    }
+
+    /** Outcome of the last background sync: ['new' => int] and/or an error message. */
+    public static function lastResult(?int $mailboxId = null): array
+    {
+        return [
+            'new' => (int) (Cache::get(self::key('last-result', $mailboxId))['new'] ?? 0),
+            'error' => Cache::get(self::key('last-error', $mailboxId)),
+        ];
     }
 
     /**
      * Start a sync after the current response has been sent. Returns false if one is
      * already running. The outcome is kept in the cache for the page to report.
      */
-    public static function syncInBackground(): bool
+    public static function syncInBackground(?Mailbox $mailbox = null): bool
     {
-        if (! self::configured() || ! Cache::add('inbox:syncing', now()->timestamp, 180)) {
+        $id = $mailbox?->id;
+        if (! self::configured($mailbox) || ! Cache::add(self::key('syncing', $id), now()->timestamp, 180)) {
             return false;
         }
 
-        dispatch(function () {
+        dispatch(function () use ($id) {
             @set_time_limit(170);
             try {
-                $result = app(self::class)->sync();
-                Cache::put('inbox:last-result', ['new' => array_sum($result), 'at' => now()->timestamp], 600);
-                Cache::forget('inbox:last-error');
+                $result = static::for($id ? Mailbox::find($id) : null)->sync();
+                Cache::put(self::key('last-result', $id), ['new' => array_sum($result), 'at' => now()->timestamp], 600);
+                Cache::forget(self::key('last-error', $id));
             } catch (Throwable $e) {
                 report($e);
-                Cache::put('inbox:last-error', $e->getMessage(), 600);
+                Cache::put(self::key('last-error', $id), $e->getMessage(), 600);
             } finally {
-                Cache::forget('inbox:syncing');
+                Cache::forget(self::key('syncing', $id));
             }
         })->afterResponse();
 
@@ -409,7 +480,7 @@ class Inbox
         dispatch(function () use ($id, $seen) {
             try {
                 $local = InboxMessage::with('folder')->find($id);
-                $message = $local ? app(self::class)->remote($local) : null;
+                $message = $local ? static::forFolder($local->folder)->remote($local) : null;
                 $seen ? $message?->setFlag('Seen') : $message?->unsetFlag('Seen');
             } catch (Throwable $e) {
                 Log::info('Could not update the read flag on the mail server: ' . $e->getMessage());
@@ -477,7 +548,7 @@ class Inbox
     /** Save a copy of a sent message (raw MIME) in the mailbox's Sent folder, so it shows in webmail too. */
     public function saveToSent(string $raw): void
     {
-        $sent = InboxFolder::where('key', 'sent')->first() ?? ($this->discoverFolders()['sent'] ?? null);
+        $sent = InboxFolder::forMailbox($this->mailboxId())->where('key', 'sent')->first() ?? ($this->discoverFolders()['sent'] ?? null);
         if (! $sent) {
             return;
         }
