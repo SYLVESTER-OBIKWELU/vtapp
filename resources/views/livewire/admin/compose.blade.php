@@ -99,7 +99,7 @@
 
             <div class="flex flex-col-reverse gap-3 border-t border-line bg-surface/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 rounded-b-xl">
                 <p class="text-xs text-subtle">Sent from {{ $fromAddress }} with the VTAPP email design. Light and dark mode supported.</p>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap justify-end gap-2">
                     <button type="button" class="btn btn-ghost" wire:click="saveDraft" title="Save to your mailbox's Drafts folder">
                         <i class="icon icon-pencil" aria-hidden="true"></i> {{ $draftId ? 'Update draft' : 'Save draft' }}
                     </button>
@@ -156,7 +156,31 @@
             @endif
         </div>
         @if ($history->count())
-            <div class="table-wrap">
+            {{-- Phones: a stacked list instead of a wide table --}}
+            <ul class="divide-y divide-line sm:hidden">
+                @foreach ($history as $email)
+                    <li wire:key="email-m-{{ $email->id }}" class="flex items-start gap-3 px-4 py-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="min-w-0 flex-1 truncate text-sm font-medium text-fg">{{ $email->subject }}</span>
+                                @include('livewire.admin.partials.email-status', ['status' => $email->status])
+                            </div>
+                            <p class="mt-0.5 truncate text-xs text-muted">
+                                {{ collect($email->to)->take(2)->implode(', ') }}@if ($email->recipient_count > 2) +{{ $email->recipient_count - min(2, count($email->to)) }} more @endif
+                            </p>
+                            <p class="mt-0.5 text-xs text-subtle">
+                                {{ ucfirst($email->type) }}{{ $email->mode === 'individual' ? ' · bulk' : '' }} · {{ $email->created_at->format('j M, g:i A') }}
+                                @if ($email->failed_count)<span class="text-red-600 dark:text-red-400"> · {{ $email->failed_count }} failed</span>@endif
+                            </p>
+                        </div>
+                        <div class="flex shrink-0 items-center">
+                            <button type="button" class="icon-btn" wire:click="openEmail({{ $email->id }})" title="View"><i class="icon icon-eye" aria-hidden="true"></i></button>
+                            <button type="button" class="icon-btn" wire:click="resend({{ $email->id }})" title="Send again"><i class="icon icon-arrow-repeat" aria-hidden="true"></i></button>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="table-wrap max-sm:hidden">
                 <table class="adm-table">
                     <thead>
                         <tr><th>Subject</th><th>Recipients</th><th>Type</th><th>Status</th><th>Sent</th><th class="text-right">Actions</th></tr>
@@ -175,7 +199,7 @@
                                     @if ($email->failed_count)<span class="mt-1 block text-xs text-red-600 dark:text-red-400">{{ $email->failed_count }} failed</span>@endif
                                 </td>
                                 <td class="whitespace-nowrap text-xs">{{ $email->created_at->format('j M Y, g:i A') }}</td>
-                                <td class="text-right">
+                                <td class="whitespace-nowrap text-right">
                                     <button type="button" class="icon-btn" wire:click="openEmail({{ $email->id }})" title="View"><i class="icon icon-eye" aria-hidden="true"></i></button>
                                     <button type="button" class="icon-btn" wire:click="resend({{ $email->id }})" title="Send again"><i class="icon icon-arrow-repeat" aria-hidden="true"></i></button>
                                 </td>
