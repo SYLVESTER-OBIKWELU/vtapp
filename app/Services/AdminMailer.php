@@ -70,7 +70,8 @@ class AdminMailer
         $sent = 0;
         $failures = [];
 
-        $send = function (array $to, array $cc = [], array $bcc = []) use ($log, $data, &$sent, &$failures) {
+        $raw = null;
+        $send = function (array $to, array $cc = [], array $bcc = []) use ($log, $data, &$sent, &$failures, &$raw) {
             try {
                 $mailable = $log->type === 'newsletter' ? new NewsLetter($data) : new Message($data);
                 $pending = Mail::to($to);
@@ -80,7 +81,7 @@ class AdminMailer
                 if ($bcc) {
                     $pending->bcc($bcc);
                 }
-                $pending->send($mailable);
+                $raw = $pending->send($mailable)?->toString();
                 $sent += count($to) + count($cc) + count($bcc);
             } catch (Throwable $e) {
                 Log::warning('Admin email failed', ['sent_email_id' => $log->id, 'to' => $to, 'error' => $e->getMessage()]);
@@ -96,6 +97,19 @@ class AdminMailer
             }
         } else {
             $send($log->to, $log->cc ?? [], $log->bcc ?? []);
+        }
+
+        // Replies from the admin inbox: keep a copy in the mailbox's Sent folder and flag the original.
+        if (! empty($extra['inbox_message_id']) && $raw && $sent > 0) {
+            try {
+                $inbox = app(Inbox::class);
+                $inbox->saveToSent($raw);
+                if ($original = \App\Models\InboxMessage::find($extra['inbox_message_id'])) {
+                    $inbox->markAnswered($original);
+                }
+            } catch (Throwable $e) {
+                Log::info('Reply sent, but saving it to the Sent folder failed: ' . $e->getMessage());
+            }
         }
 
         $failed = count($failures);
