@@ -1,5 +1,5 @@
 <div wire:init="syncIfStale" @if ($configured && $syncing) wire:poll.3s="checkSync" @elseif ($configured) wire:poll.120s.visible="sync(true)" @endif>
-    <x-admin.page-header title="Inbox" :subtitle="$configured ? 'Mail sent to ' . config('inbox.username') . ', synced from your mail server.' : 'Read and reply to your mailbox from the admin panel.'">
+    <x-admin.page-header title="Inbox" :subtitle="$configured ? 'Mail sent to ' . $mailboxEmail . ', synced from your mail server.' : 'Read and reply to your mailbox from the admin panel.'">
         <x-slot:actions>
             @if ($configured)
                 <span class="hidden text-xs text-subtle sm:inline" title="Last synced">

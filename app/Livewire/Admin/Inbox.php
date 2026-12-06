@@ -8,6 +8,7 @@ use App\Models\InboxFolder;
 use App\Models\InboxMessage;
 use App\Services\AdminMailer;
 use App\Services\Inbox as InboxService;
+use App\Support\CurrentMailbox;
 use App\Support\EmailHtml;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -67,9 +68,17 @@ class Inbox extends Component
         if (! array_key_exists($this->folder, InboxFolder::LABELS)) {
             $this->folder = 'inbox';
         }
-        if ($this->openId && ! InboxMessage::whereKey($this->openId)->exists()) {
+        if ($this->openId && ! InboxMessage::whereKey($this->openId)->whereHas('folder', fn ($q) => $q->forMailbox(CurrentMailbox::id()))->exists()) {
             $this->openId = null;
         }
+    }
+
+    /** A message from the selected mailbox only. */
+    private function findMessage(?int $id): InboxMessage
+    {
+        return InboxMessage::query()
+            ->whereHas('folder', fn ($q) => $q->forMailbox(CurrentMailbox::id()))
+            ->findOrFail($id);
     }
 
     public function updating(string $name): void
@@ -86,10 +95,10 @@ class Inbox extends Component
     /** Runs after the first render (wire:init), so the page shows cached mail instantly. */
     public function syncIfStale(): void
     {
-        if (! InboxService::configured()) {
+        if (! InboxService::configured(CurrentMailbox::get())) {
             return;
         }
-        $last = InboxFolder::max('synced_at');
+        $last = InboxFolder::forMailbox(CurrentMailbox::id())->max('synced_at');
         if (! $last || now()->diffInSeconds($last, true) > config('inbox.stale_after')) {
             $this->sync(quiet: true);
         }
@@ -101,7 +110,7 @@ class Inbox extends Component
      */
     public function sync(bool $quiet = false): void
     {
-        $this->watchingSync = InboxService::syncInBackground() || InboxService::syncing();
+        $this->watchingSync = InboxService::syncInBackground(CurrentMailbox::get()) || InboxService::syncing(CurrentMailbox::id());
         $this->announceSync = ! $quiet;
         if (! $quiet) {
             $this->dispatch('alert', text: 'Checking for new mail…', icon: 'info');
@@ -111,12 +120,11 @@ class Inbox extends Component
     /** Called by the short poll while a sync is running. */
     public function checkSync(): void
     {
-        if (InboxService::syncing()) {
+        if (InboxService::syncing(CurrentMailbox::id())) {
             return;
         }
         $this->watchingSync = false;
-        $this->syncError = Cache::get('inbox:last-error');
-        $new = (int) (Cache::get('inbox:last-result')['new'] ?? 0);
+        ['new' => $new, 'error' => $this->syncError] = InboxService::lastResult(CurrentMailbox::id());
 
         if ($this->syncError && $this->announceSync) {
             $this->dispatch('alert', text: 'Could not reach the mail server: ' . Str::limit($this->syncError, 120), icon: 'error');
@@ -128,12 +136,12 @@ class Inbox extends Component
 
     public function open(int $id): void
     {
-        $message = InboxMessage::findOrFail($id);
+        $message = $this->findMessage($id);
         $this->openId = $id;
         $this->closeReply();
 
         if (! $message->seen) {
-            app(InboxService::class)->setSeen($message, true);
+            InboxService::forFolder($message->folder)->setSeen($message, true);
         }
     }
 
@@ -145,8 +153,8 @@ class Inbox extends Component
 
     public function toggleSeen(int $id): void
     {
-        $message = InboxMessage::findOrFail($id);
-        app(InboxService::class)->setSeen($message, ! $message->seen);
+        $message = $this->findMessage($id);
+        InboxService::forFolder($message->folder)->setSeen($message, ! $message->seen);
         if ($message->seen === false && $this->openId === $id) {
             $this->openId = null;
         }
@@ -155,9 +163,9 @@ class Inbox extends Component
 
     public function reply(bool $all = false): void
     {
-        $message = InboxMessage::findOrFail($this->openId);
-        $self = strtolower((string) config('inbox.username'));
-        $from = strtolower((string) config('mail.from.address'));
+        $message = $this->findMessage($this->openId);
+        $self = strtolower((string) CurrentMailbox::email());
+        $from = strtolower((string) (CurrentMailbox::get()?->email ?? config('mail.from.address')));
         $isMine = fn ($email) => in_array(strtolower($email), [$self, $from], true);
 
         // In Sent, "reply" goes back to the original recipients.
@@ -185,7 +193,7 @@ class Inbox extends Component
 
     public function forward(): void
     {
-        $message = InboxMessage::findOrFail($this->openId);
+        $message = $this->findMessage($this->openId);
 
         $subject = (string) $message->subject;
         $this->subject = preg_match('/^\s*(fwd?|fw):/i', $subject) ? $subject : 'Fwd: ' . $subject;
@@ -238,12 +246,13 @@ class Inbox extends Component
             'body.required' => 'Write a reply before sending.',
         ]);
 
-        $message = InboxMessage::findOrFail($this->openId);
+        $message = $this->findMessage($this->openId);
         $body = EmailHtml::clean($this->body);
 
         if ($this->mode === 'forward') {
             $includeFiles = $this->withAttachments && ! empty($message->attachments);
             AdminMailer::queue([
+                'mailbox_id' => CurrentMailbox::id(),
                 'type' => 'compose',
                 'subject' => $this->subject,
                 'body' => $body . $this->forwardedBlock($message),
@@ -273,6 +282,7 @@ class Inbox extends Component
         $references = trim(($message->references ?? '') . ' ' . ($message->message_id ?? ''));
 
         AdminMailer::queue([
+            'mailbox_id' => CurrentMailbox::id(),
             'type' => 'reply',
             'subject' => $this->subject,
             'body' => $body,
@@ -293,7 +303,7 @@ class Inbox extends Component
 
     public function render()
     {
-        $folders = InboxFolder::query()->get()->keyBy('key');
+        $folders = InboxFolder::forMailbox(CurrentMailbox::id())->get()->keyBy('key');
         $current = $folders->get($this->folder);
 
         $messages = $current
@@ -306,13 +316,16 @@ class Inbox extends Component
             : InboxMessage::query()->whereRaw('1 = 0')->paginate(25);
 
         return view('livewire.admin.inbox', [
-            'configured' => InboxService::configured(),
+            'configured' => InboxService::configured(CurrentMailbox::get()),
+            'mailboxEmail' => CurrentMailbox::email(),
             'folders' => $folders,
             'current' => $current,
             'messages' => $messages,
-            'message' => $this->openId ? InboxMessage::with('folder')->find($this->openId) : null,
+            'message' => $this->openId
+                ? InboxMessage::with('folder')->whereHas('folder', fn ($q) => $q->forMailbox(CurrentMailbox::id()))->find($this->openId)
+                : null,
             'lastSync' => $folders->max('synced_at'),
-            'syncing' => $this->watchingSync || InboxService::syncing(),
+            'syncing' => $this->watchingSync || InboxService::syncing(CurrentMailbox::id()),
         ]);
     }
 }
