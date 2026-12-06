@@ -38,17 +38,17 @@
             'desc' => 'Software engineering, algorithms, data structures and web technologies, with several applied academic and personal projects.',
         ],
         [
-            'title' => 'Continuous Professional Development',
-            'org' => 'Self-directed engineering practice',
-            'period' => 'Ongoing',
-            'desc' => 'Ongoing specialisation in system architecture, Laravel and the PHP ecosystem, modern React and Next.js, NativePHP for desktop and mobile, AI integration and infrastructure engineering.',
-        ],
-        [
             'title' => 'Software Developer Intern',
             'org' => 'NetApps Technologies Limited',
             'period' => '2023',
             'desc' => 'Joined the NetApps engineering team as an intern, building and maintaining PHP back-end features, React interfaces and WordPress sites before moving into the frontend lead role.',
             'tags' => ['PHP', 'React', 'WordPress'],
+        ],
+        [
+            'title' => 'Continuous Professional Development',
+            'org' => 'Self-directed engineering practice',
+            'period' => 'Ongoing',
+            'desc' => 'Ongoing specialisation in system architecture, Laravel and the PHP ecosystem, modern React and Next.js, NativePHP for desktop and mobile, AI integration and infrastructure engineering.',
         ],
     ];
 @endphp
