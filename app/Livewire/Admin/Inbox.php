@@ -57,6 +57,9 @@ class Inbox extends Component
 
     public bool $withAttachments = true;
 
+    /** The message in the open conversation that is being replied to or forwarded. */
+    public ?int $targetId = null;
+
     public ?string $syncError = null;
 
     public bool $watchingSync = false;
@@ -140,9 +143,42 @@ class Inbox extends Component
         $this->openId = $id;
         $this->closeReply();
 
-        if (! $message->seen) {
-            InboxService::forFolder($message->folder)->setSeen($message, true);
+        // Opening a conversation reads all of it (like Gmail).
+        $unread = $this->threadQuery($message)->where('seen', false)->with('folder')->limit(50)->get();
+        foreach ($unread as $item) {
+            InboxService::forFolder($item->folder)->setSeen($item, true);
         }
+    }
+
+    /** All messages of a conversation in the selected mailbox (Trash only when viewing Trash). */
+    private function threadQuery(InboxMessage $message)
+    {
+        return InboxMessage::query()
+            ->whereHas('folder', fn ($q) => $q->forMailbox(CurrentMailbox::id())
+                ->when($this->folder !== 'trash', fn ($q) => $q->where('key', '!=', 'trash'))
+                ->where('key', '!=', 'drafts'))
+            ->when($message->thread_id, fn ($q) => $q->where('thread_id', $message->thread_id), fn ($q) => $q->whereKey($message->id));
+    }
+
+    /** The message a reply/forward applies to: the given one, or the latest received in the conversation. */
+    private function target(?int $id): InboxMessage
+    {
+        if ($id) {
+            return $this->findMessage($id);
+        }
+        $open = $this->findMessage($this->openId);
+
+        return $this->threadQuery($open)->with('folder')->orderByDesc('sent_at')->orderByDesc('id')->first() ?? $open;
+    }
+
+    public function deleteDraft(int $id): void
+    {
+        $draft = $this->findMessage($id);
+        if ($draft->folder->key !== 'drafts') {
+            return;
+        }
+        InboxService::forFolder($draft->folder)->deleteMessage($draft);
+        $this->dispatch('alert', text: 'Draft deleted.', icon: 'success');
     }
 
     public function back(): void
@@ -161,9 +197,10 @@ class Inbox extends Component
         $this->dispatch('alert', text: $message->fresh()->seen ? 'Marked as read.' : 'Marked as unread.', icon: 'success');
     }
 
-    public function reply(bool $all = false): void
+    public function reply(bool $all = false, ?int $id = null): void
     {
-        $message = $this->findMessage($this->openId);
+        $message = $this->target($id);
+        $this->targetId = $message->id;
         $self = strtolower((string) CurrentMailbox::email());
         $from = strtolower((string) (CurrentMailbox::get()?->email ?? config('mail.from.address')));
         $isMine = fn ($email) => in_array(strtolower($email), [$self, $from], true);
@@ -191,9 +228,10 @@ class Inbox extends Component
         $this->resetValidation();
     }
 
-    public function forward(): void
+    public function forward(?int $id = null): void
     {
-        $message = $this->findMessage($this->openId);
+        $message = $this->target($id);
+        $this->targetId = $message->id;
 
         $subject = (string) $message->subject;
         $this->subject = preg_match('/^\s*(fwd?|fw):/i', $subject) ? $subject : 'Fwd: ' . $subject;
@@ -208,7 +246,7 @@ class Inbox extends Component
 
     public function closeReply(): void
     {
-        $this->reset('replying', 'to', 'cc', 'subject', 'body', 'mode');
+        $this->reset('replying', 'to', 'cc', 'subject', 'body', 'mode', 'targetId');
         $this->resetValidation();
     }
 
@@ -246,7 +284,7 @@ class Inbox extends Component
             'body.required' => 'Write a reply before sending.',
         ]);
 
-        $message = $this->findMessage($this->openId);
+        $message = $this->findMessage($this->targetId ?? $this->openId);
         $body = EmailHtml::clean($this->body);
 
         if ($this->mode === 'forward') {
@@ -306,24 +344,55 @@ class Inbox extends Component
         $folders = InboxFolder::forMailbox(CurrentMailbox::id())->get()->keyBy('key');
         $current = $folders->get($this->folder);
 
-        $messages = $current
+        // One row per conversation (Drafts stay one row per draft), newest activity first.
+        $threads = $current
             ? $current->messages()
-                ->select(['id', 'inbox_folder_id', 'uid', 'from_name', 'from_email', 'to', 'subject', 'snippet', 'attachments', 'seen', 'flagged', 'answered', 'sent_at'])
                 ->search($this->search)
                 ->when($this->unreadOnly, fn ($q) => $q->where('seen', false))
-                ->orderByDesc('sent_at')->orderByDesc('uid')
+                ->selectRaw(($this->folder === 'drafts' ? "CONCAT('m', id)" : "COALESCE(thread_id, CONCAT('m', id))") . ' as thread_key, MAX(sent_at) as last_at, MAX(id) as last_id, COUNT(*) as in_folder, SUM(seen = 0) as unread')
+                ->groupBy('thread_key')
+                ->orderByDesc('last_at')
                 ->paginate(25)
             : InboxMessage::query()->whereRaw('1 = 0')->paginate(25);
+
+        $latest = InboxMessage::whereIn('id', $threads->pluck('last_id'))
+            ->get(['id', 'inbox_folder_id', 'uid', 'thread_id', 'from_name', 'from_email', 'to', 'subject', 'snippet', 'attachments', 'seen', 'flagged', 'answered', 'sent_at'])
+            ->keyBy('id');
+
+        // Conversation size and participants across Inbox, Sent, Spam (not Trash/Drafts).
+        $threadIds = $latest->pluck('thread_id')->filter()->unique()->values();
+        $mine = strtolower((string) CurrentMailbox::email());
+        $threadInfo = $threadIds->isEmpty() ? collect() : InboxMessage::query()
+            ->whereIn('thread_id', $threadIds)
+            ->whereHas('folder', fn ($q) => $q->forMailbox(CurrentMailbox::id())->whereNotIn('key', ['trash', 'drafts']))
+            ->get(['thread_id', 'from_name', 'from_email', 'sent_at'])
+            ->groupBy('thread_id')
+            ->map(fn ($items) => [
+                'count' => $items->count(),
+                'people' => $items->sortBy('sent_at')->map(fn ($m) => strtolower((string) $m->from_email) === $mine ? 'me' : (\Illuminate\Support\Str::before($m->from_name ?: $m->from_email, ' ') ?: $m->from_email))
+                    ->unique()->values()->take(3)->implode(', '),
+            ]);
+
+        $message = $this->openId
+            ? InboxMessage::with('folder')->whereHas('folder', fn ($q) => $q->forMailbox(CurrentMailbox::id()))->find($this->openId)
+            : null;
+        $conversation = $message
+            ? $this->threadQuery($message)->with('folder:id,key')->orderBy('sent_at')->orderBy('id')->get()
+            : collect();
+        if ($message && $conversation->isEmpty()) {
+            $conversation = collect([$message]);
+        }
 
         return view('livewire.admin.inbox', [
             'configured' => InboxService::configured(CurrentMailbox::get()),
             'mailboxEmail' => CurrentMailbox::email(),
             'folders' => $folders,
             'current' => $current,
-            'messages' => $messages,
-            'message' => $this->openId
-                ? InboxMessage::with('folder')->whereHas('folder', fn ($q) => $q->forMailbox(CurrentMailbox::id()))->find($this->openId)
-                : null,
+            'threads' => $threads,
+            'latest' => $latest,
+            'threadInfo' => $threadInfo,
+            'message' => $message,
+            'conversation' => $conversation,
             'lastSync' => $folders->max('synced_at'),
             'syncing' => $this->watchingSync || InboxService::syncing(CurrentMailbox::id()),
         ]);
