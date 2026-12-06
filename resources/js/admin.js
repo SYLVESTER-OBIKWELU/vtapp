@@ -385,7 +385,6 @@ function revealErrors(root) {
     });
 }
 
-Livewire.start();
 
 /* ---------- Inbox widescreen reading (state on <html>, so Livewire updates never reset it) ---------- */
 const WIDE_KEY = "vtapp-inbox-wide";
@@ -448,6 +447,8 @@ Alpine.data("mailFrame", (html) => ({
             "img{max-width:100%;height:auto}table{max-width:100%}",
             `blockquote{margin:0 0 0 .5em;padding-left:1em;border-left:3px solid ${p.rule};color:${p.muted}}`,
             `hr{border:0;border-top:1px solid ${p.rule}}`,
+            // Narrow readers (phones): shrink fixed-width (600px) newsletter layouts to fit instead of cutting them off.
+            "@media (max-width:640px){body{padding:14px 12px;overflow-x:auto}table{width:100%!important;max-width:100%!important}td{max-width:100%}img{max-width:100%!important;height:auto!important}}",
         ].join("");
         return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><base target="_blank"><style>${css}${end("style")}${end("head")}<body>${this.html}`;
     },
@@ -461,3 +462,75 @@ Alpine.data("mailFrame", (html) => ({
         }
     },
 }));
+
+/* ---------- Collapsible sidebar (desktop) ---------- */
+// State lives on <html> (set before first paint in partials/admin/head), so
+// wire:navigate page swaps keep it.
+const COLLAPSE_KEY = "vtapp-sidebar-collapsed";
+const syncCollapseButton = () => {
+    const collapsed = document.documentElement.hasAttribute("data-sidebar-collapsed");
+    document.querySelectorAll("[data-sidebar-collapse]").forEach((b) => {
+        const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+        b.setAttribute("aria-label", label);
+        b.setAttribute("title", label);
+        b.setAttribute("aria-expanded", String(!collapsed));
+    });
+};
+document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-sidebar-collapse]")) return;
+    const collapsed = !document.documentElement.hasAttribute("data-sidebar-collapsed");
+    document.documentElement.toggleAttribute("data-sidebar-collapsed", collapsed);
+    localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
+    syncCollapseButton();
+});
+document.addEventListener("DOMContentLoaded", syncCollapseButton);
+document.addEventListener("livewire:navigated", syncCollapseButton);
+
+// wire:navigate replaces <html> attributes with the new page's, so put the
+// remembered layout states back during the swap, before the browser paints.
+const restoreLayoutState = () => {
+    document.documentElement.toggleAttribute("data-sidebar-collapsed", localStorage.getItem(COLLAPSE_KEY) === "1");
+    applyWide();
+    syncCollapseButton();
+};
+document.addEventListener("livewire:navigating", (e) => e.detail?.onSwap?.(restoreLayoutState));
+document.addEventListener("livewire:navigated", restoreLayoutState);
+
+/* ---------- Inbox list: open conversations without reloading the list ---------- */
+// Rows update instantly (selection, unread dot, reader placeholder); only the
+// InboxReader component makes a request. Page state lives on <html> so list
+// re-renders never undo it.
+Alpine.data("inboxList", (initialId) => ({
+    init() {
+        this.setActive(initialId);
+        this._closed = () => this.close();
+        window.addEventListener("conversation-closed", this._closed);
+        this._unhook = Livewire.hook("commit", ({ component, succeed }) => {
+            if (component.name === "admin.inbox") succeed(() => queueMicrotask(() => this.setActive(this.$root.dataset.active || null)));
+            if (component.name === "admin.inbox-reader") succeed(() => queueMicrotask(() => this.$root.querySelector(".inbox-reader")?.classList.remove("is-loading")));
+        });
+    },
+    destroy() {
+        window.removeEventListener("conversation-closed", this._closed);
+        this._unhook?.();
+    },
+    setActive(id) {
+        this.$root.dataset.active = id ?? "";
+        document.documentElement.toggleAttribute("data-inbox-reading", Boolean(id));
+        this.$root.querySelectorAll("[data-row]").forEach((row) => row.classList.toggle("is-active", String(id) === row.dataset.row));
+    },
+    open(id, el) {
+        this.setActive(id);
+        el.closest("[data-row]")?.querySelector("[data-unread-dot]")?.classList.replace("bg-accent", "bg-transparent");
+        this.$root.querySelector(".inbox-reader")?.classList.add("is-loading");
+        this.$wire.$set("openId", id, false); // keeps ?m= in the address bar, no request
+        Livewire.dispatchTo("admin.inbox-reader", "open-conversation", { id });
+    },
+    close() {
+        this.setActive(null);
+        this.$wire.$set("openId", null, false);
+    },
+}));
+
+// Start last: every Alpine component above must be registered before Alpine boots.
+Livewire.start();

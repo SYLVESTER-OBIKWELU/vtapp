@@ -39,11 +39,16 @@
 
     {{-- Sidebar --}}
     <aside class="adm-sidebar" aria-label="Admin navigation">
-        <div class="flex h-16 shrink-0 items-center justify-between px-5">
-            <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2.5">
-                <img src="{{ asset('home/img/logo.png') }}" alt="" class="h-7 w-auto">
-                <span class="text-[0.9375rem] font-semibold tracking-tight">VTAPP <span class="font-normal text-white/50">Admin</span></span>
+        <div class="adm-brand relative flex h-16 shrink-0 items-center justify-between px-5">
+            <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2.5" title="Dashboard">
+                <img src="{{ asset('home/img/logo.png') }}" alt="" class="h-7 w-auto shrink-0">
+                <span class="adm-collapse-hide whitespace-nowrap text-[0.9375rem] font-semibold tracking-tight">VTAPP <span class="font-normal text-white/50">Admin</span></span>
             </a>
+            {{-- Desktop: collapse to an icon rail (remembered in this browser) --}}
+            <button type="button" class="adm-collapse-toggle" data-sidebar-collapse aria-label="Collapse sidebar" title="Collapse sidebar">
+                <i class="icon icon-chevron-left adm-collapse-hide" aria-hidden="true"></i>
+                <i class="icon icon-chevron-right adm-collapse-show" aria-hidden="true"></i>
+            </button>
             <button type="button" class="icon-btn text-white/70 hover:bg-white/10 hover:text-white lg:hidden" data-sidebar-close aria-label="Close navigation">
                 <i class="icon icon-x-lg" aria-hidden="true"></i>
             </button>
@@ -63,19 +68,19 @@
         </nav>
 
         <div class="border-t border-white/[0.07] p-3">
-            <a href="{{ route('home') }}" target="_blank" rel="noopener" class="adm-nav-item">
-                <i class="icon icon-box-arrow-up-right" aria-hidden="true"></i> View website
+            <a href="{{ route('home') }}" target="_blank" rel="noopener" class="adm-nav-item" title="View website">
+                <i class="icon icon-box-arrow-up-right" aria-hidden="true"></i> <span class="adm-nav-text">View website</span>
             </a>
-            <a href="{{ route('settings.profile') }}" wire:navigate class="adm-nav-item" @if (request()->routeIs('settings.*')) aria-current="page" @endif>
-                <i class="icon icon-gear" aria-hidden="true"></i> Settings
+            <a href="{{ route('settings.profile') }}" wire:navigate class="adm-nav-item" title="Settings" @if (request()->routeIs('settings.*')) aria-current="page" @endif>
+                <i class="icon icon-gear" aria-hidden="true"></i> <span class="adm-nav-text">Settings</span>
             </a>
-            <div class="mt-2 flex items-center gap-3 rounded-lg bg-white/[0.05] p-2.5">
+            <div class="adm-user mt-2 flex items-center gap-3 rounded-lg bg-white/[0.05] p-2.5" title="{{ $user->name }}">
                 <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-white">{{ $user->initials() }}</span>
-                <div class="min-w-0 flex-1">
+                <div class="adm-collapse-hide min-w-0 flex-1">
                     <p class="truncate text-sm font-medium text-white">{{ $user->name }}</p>
                     <p class="truncate text-xs text-white/50">{{ $user->email }}</p>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" class="adm-collapse-hide">
                     @csrf
                     <button type="submit" class="icon-btn text-white/60 hover:bg-white/10 hover:text-white" title="Sign out" aria-label="Sign out">
                         <i class="icon icon-box-arrow-right" aria-hidden="true"></i>
@@ -86,7 +91,7 @@
     </aside>
     <div class="adm-scrim" aria-hidden="true"></div>
 
-    <div class="lg:pl-68">
+    <div class="adm-content lg:pl-68">
         {{-- Top bar --}}
         <header class="adm-topbar">
             <button type="button" class="icon-btn -ml-1 lg:hidden" data-sidebar-toggle aria-expanded="false" aria-label="Open navigation">

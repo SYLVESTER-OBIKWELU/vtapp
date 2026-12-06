@@ -10,6 +10,7 @@
 <script>
     (function () {
         try {
+            if (localStorage.getItem('vtapp-sidebar-collapsed') === '1') document.documentElement.setAttribute('data-sidebar-collapsed', '');
             var t = localStorage.getItem('vtapp-theme') || 'system';
             var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.classList.toggle('dark', dark);

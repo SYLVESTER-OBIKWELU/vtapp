@@ -38,7 +38,7 @@
                 @foreach ($chart as $day)
                     @php $h = max(2, round($day['visits'] / $chartMax * 100)); @endphp
                     <div class="group relative flex h-full flex-1 flex-col justify-end">
-                        <div class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
+                        <div @class(['pointer-events-none absolute bottom-full z-10 mb-2 hidden whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs text-white group-hover:block', 'left-0' => $loop->index < 3, 'right-0' => $loop->remaining < 3, 'left-1/2 -translate-x-1/2' => $loop->index >= 3 && $loop->remaining >= 3])>
                             {{ $day['date']->format('D j M') }} · {{ number_format($day['visits']) }}
                         </div>
                         <div @class(['w-full rounded-t-md transition-colors', 'bg-accent' => $loop->last, 'bg-accent/35 group-hover:bg-accent/60' => ! $loop->last]) style="height: {{ $h }}%"></div>

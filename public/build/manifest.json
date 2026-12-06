@@ -4,17 +4,17 @@
     "name": "theme"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-7kADK0u5.css",
+    "file": "assets/admin-Bpq3n9wZ.css",
     "src": "resources/css/admin.css",
     "isEntry": true
   },
   "resources/css/site.css": {
-    "file": "assets/site-DNhidC_Q.css",
+    "file": "assets/site-zVDS7Hjx.css",
     "src": "resources/css/site.css",
     "isEntry": true
   },
   "resources/js/admin.js": {
-    "file": "assets/admin-COwamRcy.js",
+    "file": "assets/admin-BPktfdGn.js",
     "name": "admin",
     "src": "resources/js/admin.js",
     "isEntry": true,

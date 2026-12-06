@@ -430,8 +430,8 @@
         transition: opacity 0.25s ease, border-color 0.4s ease;
     }
     .inbox-list > * { width: 24rem; } /* keeps rows from reflowing while the column slides */
-    html[data-inbox-wide] .inbox-grid.has-message { --inbox-list: 0rem; }
-    html[data-inbox-wide] .inbox-grid.has-message .inbox-list {
+    html[data-inbox-wide][data-inbox-reading] .inbox-grid { --inbox-list: 0rem; }
+    html[data-inbox-wide][data-inbox-reading] .inbox-grid .inbox-list {
         opacity: 0;
         pointer-events: none;
         border-color: transparent;
@@ -457,3 +457,131 @@ html[data-inbox-wide] .inbox-wide-off { display: none; }
         scrollbar-width: thin;
     }
 }
+
+/* ---------- Collapsible sidebar (desktop): html[data-sidebar-collapsed] ---------- */
+.adm-collapse-toggle {
+    display: none;
+}
+.adm-collapse-show { display: none; }
+@media (min-width: 1024px) {
+    .adm-sidebar {
+        transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .adm-content {
+        transition: padding-left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .adm-collapse-toggle {
+        position: absolute;
+        right: -0.75rem;
+        top: 50%;
+        z-index: 5;
+        display: flex;
+        width: 1.5rem;
+        height: 1.5rem;
+        translate: 0 -50%;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgb(255 255 255 / 0.14);
+        border-radius: 999px;
+        background: #0e1438;
+        color: rgb(255 255 255 / 0.75);
+        font-size: 0.75rem;
+        box-shadow: var(--shadow-lg);
+        transition: background-color 0.15s, color 0.15s;
+    }
+    .adm-collapse-toggle:hover { background: var(--accent); color: #fff; }
+
+    html[data-sidebar-collapsed] .adm-sidebar { width: 4.5rem; }
+    html[data-sidebar-collapsed] .adm-content { padding-left: 4.5rem; }
+    html[data-sidebar-collapsed] .adm-collapse-hide,
+    html[data-sidebar-collapsed] .adm-nav-text { display: none; }
+    html[data-sidebar-collapsed] .adm-collapse-show { display: inline-block; }
+
+    html[data-sidebar-collapsed] .adm-brand { justify-content: center; padding-inline: 0; }
+    html[data-sidebar-collapsed] .adm-nav-item { justify-content: center; padding-inline: 0; }
+    html[data-sidebar-collapsed] .adm-nav-item i { font-size: 1.125rem; }
+    html[data-sidebar-collapsed] .adm-nav-item[aria-current="page"]::before { left: -0.75rem; }
+    /* group headings become a thin divider */
+    html[data-sidebar-collapsed] .adm-nav-label {
+        height: 1px;
+        margin: 0.75rem 0.5rem;
+        padding: 0;
+        overflow: hidden;
+        background: rgb(255 255 255 / 0.08);
+        color: transparent;
+    }
+    /* unread counts become a dot on the icon */
+    html[data-sidebar-collapsed] .adm-count {
+        position: absolute;
+        top: 0.4rem;
+        right: 0.85rem;
+        min-width: 0;
+        width: 0.55rem;
+        height: 0.55rem;
+        padding: 0;
+        font-size: 0;
+        box-shadow: 0 0 0 2px #0a0f30;
+    }
+    html[data-sidebar-collapsed] .adm-user { justify-content: center; padding: 0.5rem 0; background: transparent; }
+    html[data-sidebar-collapsed] .adm-mbx-button { justify-content: center; padding: 0.5rem 0; }
+    html[data-sidebar-collapsed] .adm-mbx-menu { right: auto; width: 17rem; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .adm-sidebar, .adm-content { transition: none; }
+}
+
+/* Inbox: selected row, mobile list/reader switch and the reader loading state */
+.inbox-list [data-row].is-active { background: color-mix(in oklab, var(--accent-soft) 70%, transparent); }
+@media (max-width: 1023.98px) {
+    html[data-inbox-reading] .inbox-list { display: none; }
+    html:not([data-inbox-reading]) .inbox-reader { display: none; }
+}
+.inbox-reader { position: relative; }
+.inbox-reader.is-loading > * { opacity: 0.45; pointer-events: none; transition: opacity 0.15s; }
+.inbox-reader.is-loading::after {
+    content: "";
+    position: absolute;
+    top: 6rem;
+    left: 50%;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: -0.75rem;
+    border-radius: 999px;
+    border: 2px solid color-mix(in oklab, var(--accent) 25%, transparent);
+    border-top-color: var(--accent);
+    animation: adm-spin 0.7s linear infinite;
+}
+
+/* ---------- Mobile layout safety ---------- */
+/* Grid and flex children may shrink below their content width (long text, tables). */
+.adm-main { min-width: 0; }
+.adm-main .grid > *,
+.adm-main .flex > .card,
+.adm-main .flex > section { min-width: 0; }
+/* Segmented filters scroll sideways instead of widening the page. */
+.seg {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.seg::-webkit-scrollbar { display: none; }
+.seg > * { flex-shrink: 0; white-space: nowrap; }
+/* Inbox: a single shrinkable column on mobile (desktop sets two columns). */
+@media (max-width: 1023.98px) {
+    .inbox-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* Keep the visually-hidden checkbox inside its toggle (otherwise it escapes scroll areas). */
+.toggle { position: relative; }
+
+/* Phones: stat cards two per row, a little more compact */
+@media (max-width: 639.98px) {
+    .adm-main .grid:has(> .stat) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .adm-main .stat { padding: 1rem; }
+    .adm-main .stat-value { font-size: 1.5rem; }
+}
+
+/* Button labels never break onto two lines */
+.btn { white-space: nowrap; }
+
+/* Tables: the last column (actions, dates) stays on one line so rows don't grow tall on narrow screens */
+.adm-table tbody td:last-child { white-space: nowrap; }

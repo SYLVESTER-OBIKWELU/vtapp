@@ -15,6 +15,7 @@ class InboxFolder extends Model
     public const LABELS = [
         'inbox' => ['Inbox', 'icon-inbox'],
         'sent' => ['Sent', 'icon-send'],
+        'drafts' => ['Drafts', 'icon-pencil'],
         'junk' => ['Spam', 'icon-exclamation-octagon'],
         'trash' => ['Trash', 'icon-trash3'],
     ];

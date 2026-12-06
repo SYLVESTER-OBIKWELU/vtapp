@@ -1,18 +1,18 @@
 <div class="relative px-3 pt-1" x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
     @php $currentEmail = $current?->email ?? $defaultEmail; @endphp
 
-    <button type="button" x-on:click="open = !open" :aria-expanded="open" aria-haspopup="listbox"
-        class="flex w-full items-center gap-3 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.09]">
+    <button type="button" x-on:click="open = !open" :aria-expanded="open" aria-haspopup="listbox" title="Switch mailbox"
+        class="adm-mbx-button flex w-full items-center gap-3 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.09]">
         <span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent/90 text-xs font-semibold uppercase text-white">{{ mb_substr($currentEmail ?: '?', 0, 1) }}</span>
-        <span class="min-w-0 flex-1">
+        <span class="adm-collapse-hide min-w-0 flex-1">
             <span class="block text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-white/45">{{ $current ? 'Mailbox' : 'Default mailbox' }}</span>
             <span class="block truncate text-sm font-medium text-white">{{ $current?->name ?: ($currentEmail ?: 'Not configured') }}</span>
         </span>
-        <i class="icon icon-chevron-expand text-white/50" aria-hidden="true"></i>
+        <i class="adm-collapse-hide icon icon-chevron-expand text-white/50" aria-hidden="true"></i>
     </button>
 
     <div x-show="open" x-cloak x-transition.opacity.duration.120ms
-        class="absolute inset-x-3 top-full z-50 mt-1.5 overflow-hidden rounded-lg border border-line bg-raised text-fg shadow-xl" role="listbox">
+        class="adm-mbx-menu absolute inset-x-3 top-full z-50 mt-1.5 overflow-hidden rounded-lg border border-line bg-raised text-fg shadow-xl" role="listbox">
         <p class="px-3 pb-1 pt-2.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-subtle">Switch mailbox</p>
         <ul class="max-h-72 overflow-y-auto p-1">
             <li>

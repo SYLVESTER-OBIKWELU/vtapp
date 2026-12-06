@@ -1,4 +1,4 @@
-<div wire:init="syncIfStale" @if ($configured && $syncing) wire:poll.3s="checkSync" @elseif ($configured) wire:poll.120s.visible="sync(true)" @endif>
+<div wire:init="syncIfStale" @if ($configured && $syncing) wire:poll.3s="checkSync" @elseif ($configured) wire:poll.60s.visible="refreshList" @endif>
     <x-admin.page-header title="Inbox" :subtitle="$configured ? 'Mail sent to ' . $mailboxEmail . ', synced from your mail server.' : 'Read and reply to your mailbox from the admin panel.'">
         <x-slot:actions>
             @if ($configured)
@@ -56,26 +56,41 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                 </div>
             </div>
 
-            <div @class(['inbox-grid grid min-h-[32rem]', 'has-message' => $message])>
+            <div class="inbox-grid grid min-h-[32rem]" x-data="inboxList(@js($openId))">
                 {{-- Message list --}}
-                <div @class(['inbox-list border-line lg:border-r', 'hidden lg:block' => $message])>
+                <div class="inbox-list border-line lg:border-r">
                     <div wire:loading.delay.class="opacity-60" wire:target="folder,search,unreadOnly,gotoPage,nextPage,previousPage" class="transition-opacity">
-                        @forelse ($messages as $item)
-                            @php $isSent = $folder === 'sent'; @endphp
-                            <button type="button" wire:key="m-{{ $item->id }}" wire:click="open({{ $item->id }})"
-                                @class(['flex w-full gap-3 border-b border-line px-4 py-3.5 text-left transition-colors hover:bg-surface/70', 'bg-accent-soft/50' => $message?->id === $item->id])>
-                                <span @class(['mt-1.5 size-2 shrink-0 rounded-full', 'bg-accent' => ! $item->seen && ! $isSent, 'bg-transparent' => $item->seen || $isSent]) aria-hidden="true"></span>
-                                <span class="min-w-0 flex-1">
+                        @forelse ($threads as $row)
+                            @php
+                                $item = $latest[$row->last_id] ?? null;
+                                $info = $item?->thread_id ? ($threadInfo[$item->thread_id] ?? null) : null;
+                                $count = $info['count'] ?? 1;
+                                $isSent = $folder === 'sent';
+                                $isDraft = $folder === 'drafts';
+                                $unread = ! $isSent && ! $isDraft && (int) $row->unread > 0;
+                                $who = $isSent || $isDraft ? 'To: ' . ($item?->recipient ?? '—') : ($info['people'] ?? $item?->sender);
+                                $when = $item?->sent_at;
+                            @endphp
+                            @continue(! $item)
+                            <div wire:key="t-{{ $item->id }}" data-row="{{ $item->id }}" class="group relative flex w-full gap-3 border-b border-line px-4 py-3.5 transition-colors hover:bg-surface/70">
+                                @if ($isDraft)
+                                    <a href="{{ route('admin.compose', ['draft' => $item->id]) }}" wire:navigate class="absolute inset-0" aria-label="Open draft {{ $item->subject }}"></a>
+                                @else
+                                    <button type="button" x-on:click="open({{ $item->id }}, $el)" class="absolute inset-0" aria-label="Open conversation {{ $item->subject }}"></button>
+                                @endif
+                                <span @class(['mt-1.5 size-2 shrink-0 rounded-full', 'bg-accent' => $unread, 'bg-transparent' => ! $unread]) data-unread-dot aria-hidden="true"></span>
+                                <span class="pointer-events-none min-w-0 flex-1">
                                     <span class="flex items-baseline justify-between gap-2">
-                                        <span @class(['truncate text-sm text-fg', 'font-semibold' => ! $item->seen && ! $isSent, 'font-medium' => $item->seen || $isSent])>
-                                            {{ $isSent ? 'To: ' . $item->recipient : $item->sender }}
+                                        <span @class(['truncate text-sm text-fg', 'font-semibold' => $unread, 'font-medium' => ! $unread])>
+                                            @if ($isDraft)<span class="mr-1 text-red-600 dark:text-red-400">Draft</span>@endif{{ $who }}
+                                            @if ($count > 1)<span class="ml-1 text-xs font-normal text-subtle tabular-nums">{{ $count }}</span>@endif
                                         </span>
-                                        <span class="shrink-0 text-xs text-subtle" title="{{ $item->sent_at?->format('j M Y, g:i A') }}">
-                                            {{ $item->sent_at?->isToday() ? $item->sent_at->format('g:i A') : $item->sent_at?->format($item->sent_at?->isCurrentYear() ? 'j M' : 'j M Y') }}
+                                        <span class="shrink-0 text-xs text-subtle" title="{{ $when?->format('j M Y, g:i A') }}">
+                                            {{ $when?->isToday() ? $when->format('g:i A') : $when?->format($when?->isCurrentYear() ? 'j M' : 'j M Y') }}
                                         </span>
                                     </span>
-                                    <span @class(['mt-0.5 flex items-center gap-1.5 truncate text-sm', 'font-medium text-fg' => ! $item->seen && ! $isSent, 'text-muted' => $item->seen || $isSent])>
-                                        @if ($item->answered)<i class="icon icon-reply-fill text-xs text-subtle" title="Replied" aria-label="Replied"></i>@endif
+                                    <span @class(['mt-0.5 flex items-center gap-1.5 truncate text-sm', 'font-medium text-fg' => $unread, 'text-muted' => ! $unread])>
+                                        @if ($item->answered && ! $isDraft)<i class="icon icon-reply-fill text-xs text-subtle" title="Replied" aria-label="Replied"></i>@endif
                                         <span class="truncate">{{ $item->subject ?: '(no subject)' }}</span>
                                     </span>
                                     <span class="mt-0.5 flex items-center gap-1.5 text-xs text-subtle">
@@ -83,136 +98,27 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                                         <span class="truncate">{{ $item->snippet }}</span>
                                     </span>
                                 </span>
-                            </button>
+                                @if ($isDraft)
+                                    <button type="button" class="icon-btn icon-btn-danger relative z-10 -mr-1 self-center opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                        wire:click="deleteDraft({{ $item->id }})" wire:confirm="Delete this draft? It is also removed from your mailbox." title="Delete draft">
+                                        <i class="icon icon-trash3" aria-hidden="true"></i>
+                                    </button>
+                                @endif
+                            </div>
                         @empty
-                            <x-admin.empty :icon="$current ? 'icon-inbox' : 'icon-arrow-repeat'"
-                                :title="! $current ? 'Fetching your mailbox…' : ($search || $unreadOnly ? 'No messages match' : 'This folder is empty')"
-                                :text="! $current ? 'The first sync can take up to a minute.' : null" />
+                            <x-admin.empty :icon="$current ? ($folder === 'drafts' ? 'icon-pencil' : 'icon-inbox') : 'icon-arrow-repeat'"
+                                :title="! $current ? 'Fetching your mailbox…' : ($search || $unreadOnly ? 'No messages match' : ($folder === 'drafts' ? 'No drafts' : 'This folder is empty'))"
+                                :text="! $current ? 'The first sync can take up to a minute.' : ($folder === 'drafts' ? 'Use Save draft in Compose to keep an email for later.' : null)" />
                         @endforelse
-                        @if ($messages->hasPages())
-                            {{ $messages->onEachSide(0)->links('components.admin.pagination') }}
+                        @if ($threads->hasPages())
+                            {{ $threads->onEachSide(0)->links('components.admin.pagination') }}
                         @endif
                     </div>
                 </div>
 
-                {{-- Reader --}}
-                <div @class(['inbox-reader min-w-0', 'hidden lg:block' => ! $message])>
-                    @if ($message)
-                        <article wire:key="reader-{{ $message->id }}">
-                            <div class="flex items-start gap-3 border-b border-line px-5 py-4">
-                                <button type="button" class="icon-btn -ml-2 lg:hidden" wire:click="back" aria-label="Back to list"><i class="icon icon-arrow-left" aria-hidden="true"></i></button>
-                                <div class="min-w-0 flex-1">
-                                    <h2 class="text-lg font-semibold leading-snug text-fg" style="text-wrap: balance">{{ $message->subject ?: '(no subject)' }}</h2>
-                                    <div class="mt-3 flex items-start gap-3">
-                                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold uppercase text-accent">{{ mb_substr($message->sender, 0, 1) }}</span>
-                                        <div class="min-w-0 text-sm">
-                                            <p class="truncate"><span class="font-medium text-fg">{{ $message->from_name ?: $message->from_email }}</span>
-                                                @if ($message->from_name)<span class="text-subtle">&lt;{{ $message->from_email }}&gt;</span>@endif</p>
-                                            <p class="truncate text-xs text-muted">To: {{ collect($message->to)->map(fn ($a) => $a['name'] ?: $a['email'])->implode(', ') ?: '—' }}</p>
-                                            @if ($message->cc)<p class="truncate text-xs text-muted">CC: {{ collect($message->cc)->map(fn ($a) => $a['name'] ?: $a['email'])->implode(', ') }}</p>@endif
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="flex shrink-0 flex-col items-end gap-2">
-                                    <span class="text-xs text-subtle" title="{{ $message->sent_at?->format('l j F Y, g:i A') }}">{{ $message->sent_at?->format('j M Y, g:i A') }}</span>
-                                    <div class="flex items-center gap-1">
-                                        <button type="button" class="icon-btn hidden lg:inline-flex" data-inbox-wide-toggle title="Widescreen" aria-label="Toggle widescreen reading">
-                                            <i class="icon icon-arrows-angle-expand inbox-wide-off" aria-hidden="true"></i>
-                                            <i class="icon icon-arrows-angle-contract inbox-wide-on" aria-hidden="true"></i>
-                                        </button>
-                                        <button type="button" class="icon-btn" wire:click="reply" title="Reply"><i class="icon icon-reply" aria-hidden="true"></i></button>
-                                        <button type="button" class="icon-btn" wire:click="reply(true)" title="Reply all"><i class="icon icon-reply-all" aria-hidden="true"></i></button>
-                                        <button type="button" class="icon-btn" wire:click="forward" title="Forward"><i class="icon icon-forward" aria-hidden="true"></i></button>
-                                        <button type="button" class="icon-btn" wire:click="toggleSeen({{ $message->id }})" title="Mark as unread"><i class="icon icon-envelope" aria-hidden="true"></i></button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            @if ($message->attachments)
-                                <div class="flex flex-wrap gap-2 border-b border-line px-5 py-3">
-                                    @foreach ($message->attachments as $file)
-                                        <a href="{{ route('admin.inbox.attachment', [$message, $file['index']]) }}" class="inline-flex max-w-xs items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs transition-colors hover:border-line-strong">
-                                            <i class="icon icon-file-earmark-arrow-down text-accent" aria-hidden="true"></i>
-                                            <span class="truncate font-medium text-fg">{{ $file['name'] }}</span>
-                                            <span class="shrink-0 text-subtle">{{ ($file['size'] ?? 0) >= 1048576 ? number_format($file['size'] / 1048576, 1) . ' MB' : max(1, round(($file['size'] ?? 0) / 1024)) . ' KB' }}</span>
-                                        </a>
-                                    @endforeach
-                                </div>
-                            @endif
-
-                            {{-- Body: sandboxed (no scripts), links open in a new tab --}}
-                            <div wire:ignore wire:key="body-{{ $message->id }}" class="bg-raised"
-                                x-data="mailFrame(@js(\App\Services\Inbox::displayHtml($message)))" :style="themed ? '' : 'background:#fff'">
-                                <div class="flex items-center justify-end gap-2 border-b border-line bg-surface px-5 py-1.5 text-xs text-muted">
-                                    <button type="button" class="hover:text-fg" x-on:click="images = !images" x-text="images ? 'Hide images' : 'Show images'"></button>
-                                </div>
-                                <iframe x-ref="frame" :srcdoc="doc()" x-on:load="fit(); setTimeout(() => fit(), 400)" title="Message"
-                                    sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"
-                                    class="block min-h-64 w-full border-0"></iframe>
-                            </div>
-
-                            {{-- Reply --}}
-                            <div class="border-t border-line p-5">
-                                @if ($replying)
-                                    <form wire:submit="sendReply" class="space-y-4" novalidate>
-                                        <div class="flex items-center justify-between">
-                                            <h3 class="text-sm font-semibold text-fg">
-                                                <i class="icon {{ $mode === 'forward' ? 'icon-forward' : 'icon-reply' }} mr-1.5 text-accent" aria-hidden="true"></i>{{ $mode === 'forward' ? 'Forward' : 'Reply' }}
-                                            </h3>
-                                            <button type="button" class="icon-btn" wire:click="closeReply" aria-label="Discard reply"><i class="icon icon-x-lg" aria-hidden="true"></i></button>
-                                        </div>
-                                        <div class="grid gap-3 sm:grid-cols-[3rem_1fr] sm:items-start">
-                                            <span class="field-label pt-2.5">To</span>
-                                            <div>
-                                                <x-admin.email-chips wire:model="to" suggest placeholder="Add recipient" />
-                                                @error('to') <span class="field-error">{{ $message }}</span> @enderror
-                                                @error('to.*') <span class="field-error">{{ $message }}</span> @enderror
-                                            </div>
-                                            <span class="field-label pt-2.5">CC</span>
-                                            <div>
-                                                <x-admin.email-chips wire:model="cc" suggest placeholder="Add CC (optional)" />
-                                                @error('cc.*') <span class="field-error">{{ $message }}</span> @enderror
-                                            </div>
-                                            <span class="field-label pt-2.5">Subject</span>
-                                            <div>
-                                                <input type="text" wire:model="subject" class="field" maxlength="200">
-                                                @error('subject') <span class="field-error">{{ $message }}</span> @enderror
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <x-admin.editor wire:model="body" uploads :placeholder="$mode === 'forward' ? 'Add a note above the forwarded message (optional)…' : 'Write your reply…'" />
-                                            @error('body') <span class="field-error">{{ $message }}</span> @enderror
-                                        </div>
-                                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                            @if ($mode === 'forward')
-                                                @if ($message->attachments)
-                                                    <label class="toggle text-sm"><input type="checkbox" wire:model="withAttachments"><span></span> Include {{ count($message->attachments) }} {{ \Illuminate\Support\Str::plural('attachment', count($message->attachments)) }}</label>
-                                                @else
-                                                    <p class="text-xs text-subtle"><i class="icon icon-info-circle mr-1" aria-hidden="true"></i>The original message is included below your note.</p>
-                                                @endif
-                                            @else
-                                                <label class="toggle text-sm"><input type="checkbox" wire:model="quote"><span></span> Include the original message</label>
-                                            @endif
-                                            <div class="flex gap-2">
-                                                <button type="button" class="btn btn-secondary" wire:click="closeReply">Discard</button>
-                                                <button type="submit" class="btn btn-primary"><i class="icon icon-send" aria-hidden="true"></i> {{ $mode === 'forward' ? 'Forward' : 'Send reply' }}</button>
-                                            </div>
-                                        </div>
-                                    </form>
-                                @else
-                                    <div class="flex flex-wrap gap-2">
-                                        <button type="button" class="btn btn-secondary" wire:click="reply"><i class="icon icon-reply" aria-hidden="true"></i> Reply</button>
-                                        @if (count($message->to ?? []) + count($message->cc ?? []) > 1)
-                                            <button type="button" class="btn btn-secondary" wire:click="reply(true)"><i class="icon icon-reply-all" aria-hidden="true"></i> Reply all</button>
-                                        @endif
-                                        <button type="button" class="btn btn-secondary" wire:click="forward"><i class="icon icon-forward" aria-hidden="true"></i> Forward</button>
-                                    </div>
-                                @endif
-                            </div>
-                        </article>
-                    @else
-                        <x-admin.empty icon="icon-envelope-open" title="Select a message" text="Choose a message from the list to read and reply." class="h-full" />
-                    @endif
+                {{-- Reader (separate component) --}}
+                <div class="inbox-reader min-w-0">
+                    <livewire:admin.inbox-reader :folder="$folder" :open-id="$openId" :key="'inbox-reader-' . $folder" />
                 </div>
             </div>
         </section>

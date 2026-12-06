@@ -161,6 +161,7 @@ class Inbox
         return match (true) {
             $path === 'inbox' => 'inbox',
             str_contains($name, 'sent') => 'sent',
+            str_contains($name, 'draft') => 'drafts',
             str_contains($name, 'junk') || str_contains($name, 'spam') => 'junk',
             str_contains($name, 'trash') || str_contains($name, 'deleted') || str_contains($name, 'bin') => 'trash',
             default => null,
@@ -193,6 +194,7 @@ class Inbox
         }
 
         $this->repairHeaders();
+        $this->threadMessages();
 
         return $result;
     }
@@ -242,6 +244,9 @@ class Inbox
 
     public function syncFolder(InboxFolder $folder): int
     {
+        // Read/unread changes made in the admin in the last few minutes (e.g. opening a
+        // message) win over server state this sync reads before they reach the server.
+        $startedAt = now()->subMinutes(2);
         $client = $this->client();
         $status = $client->openFolder($folder->path, true);
         $uidvalidity = (int) ($status['uidvalidity'] ?? 0);
@@ -300,7 +305,9 @@ class Inbox
             foreach (array_chunk(array_keys($recent), 50) as $chunk) {
                 foreach ($this->fetch($folder, $chunk, withBody: false) as $message) {
                     $flags = $this->flags($message);
-                    InboxMessage::whereKey($recent[(int) $message->uid] ?? 0)->update($flags);
+                    InboxMessage::whereKey($recent[(int) $message->uid] ?? 0)
+                        ->where('updated_at', '<', $startedAt)
+                        ->update($flags);
                 }
             }
         }
@@ -420,6 +427,124 @@ class Inbox
         return $value === '' ? null : $value;
     }
 
+    /** Subject without Re:/Fwd: prefixes, for matching replies to their conversation. */
+    public static function normalizeSubject(?string $subject): string
+    {
+        $subject = preg_replace('/^\s*(?:(?:re|fw|fwd|aw|sv|tr)\s*(?:\[\d+\])?\s*:\s*)+/iu', '', (string) $subject);
+
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $subject)));
+    }
+
+    /**
+     * Group this mailbox's messages into conversations, like Gmail: by the first
+     * Message-ID in References (or In-Reply-To); replies without those headers join a
+     * recent conversation with the same subject and the same correspondent.
+     */
+    public function threadMessages(): int
+    {
+        $scope = fn ($q) => $q->whereHas('folder', fn ($f) => $f->forMailbox($this->mailboxId()));
+        $assigned = 0;
+
+        InboxMessage::query()->where($scope)->whereNull('thread_id')
+            ->orderBy('sent_at')->orderBy('id')
+            ->select(['id', 'message_id', 'in_reply_to', 'references', 'subject', 'from_email', 'to', 'sent_at'])
+            ->chunkById(200, function ($messages) use ($scope, &$assigned) {
+                foreach ($messages as $message) {
+                    $ids = array_values(array_filter(array_map(
+                        fn ($id) => trim($id, " <>\t\r\n"),
+                        preg_split('/\s+/', trim(($message->references ?? '') . ' ' . ($message->in_reply_to ?? '')))
+                    )));
+
+                    $thread = null;
+                    if ($ids) {
+                        // Join the conversation of any earlier message it refers to.
+                        $wrapped = array_map(fn ($id) => "<{$id}>", $ids);
+                        $thread = InboxMessage::query()->where($scope)->whereNotNull('thread_id')
+                            ->whereIn('message_id', array_merge($ids, $wrapped))
+                            ->orderBy('sent_at')->value('thread_id');
+                        $thread ??= 't' . sha1(strtolower($ids[0]));
+                    } elseif (self::normalizeSubject($message->subject) !== mb_strtolower(trim((string) $message->subject))) {
+                        // "Re: ..." without headers: same subject + same correspondent, last 90 days.
+                        $people = collect($message->to ?? [])->pluck('email')->push($message->from_email)->filter()->map(fn ($e) => strtolower($e))->all();
+                        $base = self::normalizeSubject($message->subject);
+                        $thread = InboxMessage::query()->where($scope)->whereNotNull('thread_id')->whereKeyNot($message->id)
+                            ->where('subject', 'like', '%' . addcslashes($base, '%_\\') . '%')
+                            ->where('sent_at', '>=', ($message->sent_at ?? now())->copy()->subDays(90))
+                            ->orderByDesc('sent_at')->limit(20)->get(['thread_id', 'subject', 'from_email', 'to'])
+                            ->first(function ($other) use ($base, $people) {
+                                $theirs = collect($other->to ?? [])->pluck('email')->push($other->from_email)->filter()->map(fn ($e) => strtolower($e))->all();
+
+                                return self::normalizeSubject($other->subject) === $base && array_intersect($people, $theirs);
+                            })?->thread_id;
+                    }
+
+                    $own = trim((string) $message->message_id, ' <>');
+                    $thread ??= 't' . sha1($own !== '' ? strtolower($own) : 'msg-' . $message->id);
+                    InboxMessage::whereKey($message->id)->update(['thread_id' => $thread]);
+                    $assigned++;
+                }
+            });
+
+        return $assigned;
+    }
+
+    /**
+     * Save a draft into the mailbox's Drafts folder (visible in webmail too), replacing
+     * $replace if given. Returns the local copy of the new draft.
+     *
+     * @param  string[]  $to
+     * @param  string[]  $cc
+     * @param  string[]  $bcc
+     */
+    public function saveDraft(array $to, array $cc, array $bcc, string $subject, string $html, ?InboxMessage $replace = null): ?InboxMessage
+    {
+        $drafts = InboxFolder::forMailbox($this->mailboxId())->where('key', 'drafts')->first()
+            ?? ($this->discoverFolders()['drafts'] ?? null);
+        if (! $drafts) {
+            throw new RuntimeException('This mailbox has no Drafts folder.');
+        }
+
+        $fromAddress = $this->mailbox?->email ?? (config('inbox.username') ?: config('mail.from.address'));
+        $email = (new \Symfony\Component\Mime\Email())
+            ->from(new \Symfony\Component\Mime\Address($fromAddress, (string) ($this->mailbox?->name ?: config('app.name'))))
+            ->subject($subject !== '' ? $subject : '(no subject)')
+            ->html($html !== '' ? $html : '<p></p>')
+            ->text(trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5)));
+        foreach ($to as $a) {
+            $email->addTo($a);
+        }
+        foreach ($cc as $a) {
+            $email->addCc($a);
+        }
+        foreach ($bcc as $a) {
+            $email->addBcc($a);
+        }
+
+        $this->client()->getFolderByPath($drafts->path)?->appendMessage($email->toString(), ['\\Draft', '\\Seen']);
+
+        if ($replace) {
+            $this->deleteMessage($replace);
+        }
+
+        $this->syncFolder($drafts);
+        $this->threadMessages();
+
+        return $drafts->messages()->orderByDesc('uid')->first();
+    }
+
+    /** Delete a message on the mail server and locally (used for drafts). */
+    public function deleteMessage(InboxMessage $local): void
+    {
+        try {
+            $this->remote($local)?->delete(true);
+        } catch (Throwable $e) {
+            Log::info('Could not delete the message on the mail server: ' . $e->getMessage());
+        }
+        $folder = $local->folder;
+        $local->delete();
+        $folder?->update(['total' => max(0, $folder->total - 1), 'unread' => $folder->messages()->where('seen', false)->count()]);
+    }
+
     /** Fix subjects and names stored before headers were decoded. */
     public function repairHeaders(): int
     {
@@ -492,6 +617,41 @@ class Inbox
     }
 
     /** Mark read/unread on the server as well as locally. */
+    /**
+     * Mark several messages read at once: one local query now, then one mail-server
+     * connection after the response (instead of a connection per message).
+     *
+     * @param  \Illuminate\Support\Collection<int, InboxMessage>  $messages
+     */
+    public static function markSeenMany(\Illuminate\Support\Collection $messages): void
+    {
+        $messages = $messages->where('seen', false);
+        if ($messages->isEmpty()) {
+            return;
+        }
+
+        InboxMessage::whereIn('id', $messages->pluck('id'))->update(['seen' => true]);
+        $folderIds = $messages->pluck('inbox_folder_id')->unique();
+        foreach (InboxFolder::whereIn('id', $folderIds)->get() as $folder) {
+            $folder->update(['unread' => $folder->messages()->where('seen', false)->count()]);
+        }
+
+        $ids = $messages->pluck('id')->all();
+        dispatch(function () use ($ids) {
+            $byMailbox = InboxMessage::with('folder')->whereIn('id', $ids)->get()->groupBy(fn ($m) => $m->folder?->mailbox_id ?? 0);
+            foreach ($byMailbox as $items) {
+                $service = static::forFolder($items->first()->folder); // one connection per mailbox
+                foreach ($items as $local) {
+                    try {
+                        $service->remote($local)?->setFlag('Seen');
+                    } catch (Throwable $e) {
+                        Log::info('Could not update the read flag on the mail server: ' . $e->getMessage());
+                    }
+                }
+            }
+        })->afterResponse();
+    }
+
     public function setSeen(InboxMessage $local, bool $seen): void
     {
         $local->update(['seen' => $seen]);
