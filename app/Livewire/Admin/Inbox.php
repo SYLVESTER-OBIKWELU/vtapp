@@ -9,6 +9,7 @@ use App\Models\InboxMessage;
 use App\Services\AdminMailer;
 use App\Services\Inbox as InboxService;
 use App\Support\EmailHtml;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -50,7 +51,16 @@ class Inbox extends Component
 
     public bool $quote = true;
 
+    /** reply | forward */
+    public string $mode = 'reply';
+
+    public bool $withAttachments = true;
+
     public ?string $syncError = null;
+
+    public bool $watchingSync = false;
+
+    public bool $announceSync = false;
 
     public function mount(): void
     {
@@ -85,23 +95,35 @@ class Inbox extends Component
         }
     }
 
+    /**
+     * Ask for a sync. It runs after this response (the page never waits on the mail
+     * server); while it runs the page polls the local copy and reports when it is done.
+     */
     public function sync(bool $quiet = false): void
     {
-        try {
-            @set_time_limit(120);
-            $result = app(InboxService::class)->sync();
-            $this->syncError = null;
-            $new = array_sum($result);
-            if (! $quiet || $new) {
-                $this->dispatch('alert', text: $new ? "{$new} new " . Str::plural('message', $new) . '.' : 'Your inbox is up to date.', icon: 'success');
-            }
-        } catch (Throwable $e) {
-            report($e);
-            $this->syncError = $e->getMessage();
-            if (! $quiet) {
-                $this->dispatch('alert', text: 'Could not reach the mail server: ' . Str::limit($e->getMessage(), 120), icon: 'error');
-            }
+        $this->watchingSync = InboxService::syncInBackground() || InboxService::syncing();
+        $this->announceSync = ! $quiet;
+        if (! $quiet) {
+            $this->dispatch('alert', text: 'Checking for new mail…', icon: 'info');
         }
+    }
+
+    /** Called by the short poll while a sync is running. */
+    public function checkSync(): void
+    {
+        if (InboxService::syncing()) {
+            return;
+        }
+        $this->watchingSync = false;
+        $this->syncError = Cache::get('inbox:last-error');
+        $new = (int) (Cache::get('inbox:last-result')['new'] ?? 0);
+
+        if ($this->syncError && $this->announceSync) {
+            $this->dispatch('alert', text: 'Could not reach the mail server: ' . Str::limit($this->syncError, 120), icon: 'error');
+        } elseif ($new || $this->announceSync) {
+            $this->dispatch('alert', text: $new ? "{$new} new " . Str::plural('message', $new) . '.' : 'Your inbox is up to date.', icon: 'success');
+        }
+        $this->announceSync = false;
     }
 
     public function open(int $id): void
@@ -156,14 +178,49 @@ class Inbox extends Component
         $this->subject = preg_match('/^\s*re:/i', $subject) ? $subject : 'Re: ' . $subject;
         $this->body = '';
         $this->quote = true;
+        $this->mode = 'reply';
+        $this->replying = true;
+        $this->resetValidation();
+    }
+
+    public function forward(): void
+    {
+        $message = InboxMessage::findOrFail($this->openId);
+
+        $subject = (string) $message->subject;
+        $this->subject = preg_match('/^\s*(fwd?|fw):/i', $subject) ? $subject : 'Fwd: ' . $subject;
+        $this->to = [];
+        $this->cc = [];
+        $this->body = '';
+        $this->withAttachments = true;
+        $this->mode = 'forward';
         $this->replying = true;
         $this->resetValidation();
     }
 
     public function closeReply(): void
     {
-        $this->reset('replying', 'to', 'cc', 'subject', 'body');
+        $this->reset('replying', 'to', 'cc', 'subject', 'body', 'mode');
         $this->resetValidation();
+    }
+
+    /** The original message, formatted for forwarding. */
+    private function forwardedBlock(InboxMessage $message): string
+    {
+        $list = fn ($people) => collect($people ?? [])->map(fn ($a) => $a['name'] ? "{$a['name']} <{$a['email']}>" : $a['email'])->implode(', ');
+        $from = $message->from_name ? "{$message->from_name} <{$message->from_email}>" : (string) $message->from_email;
+        $original = $message->html ? EmailHtml::clean($message->html) : '<p>' . nl2br(e((string) $message->text)) . '</p>';
+
+        $rows = array_filter([
+            'From' => $from,
+            'Date' => $message->sent_at?->format('D, j M Y \a\t g:i A'),
+            'Subject' => (string) $message->subject,
+            'To' => $list($message->to),
+            'Cc' => $list($message->cc),
+        ]);
+        $header = collect($rows)->map(fn ($v, $k) => '<strong>' . e($k) . ':</strong> ' . e($v))->implode('<br>');
+
+        return '<hr><p>---------- Forwarded message ----------<br>' . $header . '</p>' . $original;
     }
 
     public function sendReply(): void
@@ -175,7 +232,7 @@ class Inbox extends Component
             'to.*' => 'email',
             'cc.*' => 'email',
             'subject' => 'required|string|max:200',
-            'body' => 'required|string|max:200000',
+            'body' => $this->mode === 'forward' ? 'nullable|string|max:200000' : 'required|string|max:200000',
         ], [
             'to.required' => 'Add at least one recipient.',
             'body.required' => 'Write a reply before sending.',
@@ -183,6 +240,28 @@ class Inbox extends Component
 
         $message = InboxMessage::findOrFail($this->openId);
         $body = EmailHtml::clean($this->body);
+
+        if ($this->mode === 'forward') {
+            $includeFiles = $this->withAttachments && ! empty($message->attachments);
+            AdminMailer::queue([
+                'type' => 'compose',
+                'subject' => $this->subject,
+                'body' => $body . $this->forwardedBlock($message),
+                'to' => $this->to,
+                'cc' => $this->cc,
+                'extra' => array_filter([
+                    'greeting' => false,
+                    'forward_attachments_from' => $includeFiles ? $message->id : null,
+                    'save_to_sent' => true,
+                ], fn ($v) => $v !== null),
+            ]);
+
+            $count = count($this->to) + count($this->cc);
+            $this->closeReply();
+            $this->dispatch('alert', text: 'Forwarded to ' . $count . ' ' . Str::plural('recipient', $count) . ($includeFiles ? ' with attachments.' : '.'), icon: 'success');
+
+            return;
+        }
 
         if ($this->quote) {
             $original = Str::limit(InboxService::plainText($message), 4000);
@@ -233,6 +312,7 @@ class Inbox extends Component
             'messages' => $messages,
             'message' => $this->openId ? InboxMessage::with('folder')->find($this->openId) : null,
             'lastSync' => $folders->max('synced_at'),
+            'syncing' => $this->watchingSync || InboxService::syncing(),
         ]);
     }
 }
