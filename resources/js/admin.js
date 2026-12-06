@@ -386,3 +386,17 @@ function revealErrors(root) {
 }
 
 Livewire.start();
+
+/* ---------- Inbox widescreen reading (state on <html>, so Livewire updates never reset it) ---------- */
+const WIDE_KEY = "vtapp-inbox-wide";
+const applyWide = () => document.documentElement.toggleAttribute("data-inbox-wide", localStorage.getItem(WIDE_KEY) === "1");
+applyWide();
+document.addEventListener("livewire:navigated", applyWide);
+document.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-inbox-wide-toggle]");
+    if (!button) return;
+    const wide = !document.documentElement.hasAttribute("data-inbox-wide");
+    localStorage.setItem(WIDE_KEY, wide ? "1" : "0");
+    document.documentElement.toggleAttribute("data-inbox-wide", wide);
+    button.setAttribute("aria-pressed", String(wide));
+});

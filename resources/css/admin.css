@@ -418,3 +418,29 @@
     .seg > .is-loading::after, .toggle.is-loading > input + span::before { animation-duration: 1.6s; }
 }
 .spinner { --spin: var(--accent); vertical-align: middle; }
+
+/* ---------- Inbox: list + reader, with a widescreen reading mode ---------- */
+@media (min-width: 1024px) {
+    .inbox-grid {
+        grid-template-columns: var(--inbox-list, 24rem) minmax(0, 1fr);
+        transition: grid-template-columns 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .inbox-list {
+        overflow: hidden;
+        transition: opacity 0.25s ease, border-color 0.4s ease;
+    }
+    .inbox-list > * { width: 24rem; } /* keeps rows from reflowing while the column slides */
+    html[data-inbox-wide] .inbox-grid.has-message { --inbox-list: 0rem; }
+    html[data-inbox-wide] .inbox-grid.has-message .inbox-list {
+        opacity: 0;
+        pointer-events: none;
+        border-color: transparent;
+    }
+}
+.inbox-wide-on { display: none; }
+html[data-inbox-wide] .inbox-wide-on { display: inline; }
+html[data-inbox-wide] .inbox-wide-off { display: none; }
+[data-inbox-wide-toggle] { position: relative; }
+@media (prefers-reduced-motion: reduce) {
+    .inbox-grid, .inbox-list { transition: none; }
+}
