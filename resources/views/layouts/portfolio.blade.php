@@ -24,7 +24,7 @@
                 'email' => 'mailto:theopensly@gmail.com',
                 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Awka', 'addressCountry' => 'NG'],
                 'worksFor' => ['@type' => 'Organization', 'name' => 'VTAPP', 'url' => url('/')],
-                'alumniOf' => ['@type' => 'CollegeOrUniversity', 'name' => 'Nnamdi Azikiwe University'],
+                'alumniOf' => ['@type' => 'CollegeOrUniversity', 'name' => 'University of Nigeria, Nsukka', 'alternateName' => 'UNN'],
                 'knowsAbout' => ['System architecture', 'PHP', 'Laravel', 'React', 'Next.js', 'Vue.js', 'Livewire', 'PostgreSQL', 'NativePHP', 'Electron', 'WordPress', 'UI/UX design', 'Infrastructure engineering'],
                 'sameAs' => [
                     'https://www.linkedin.com/in/sylvester-obikwelu-997aa9241/',

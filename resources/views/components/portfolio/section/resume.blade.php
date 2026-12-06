@@ -33,8 +33,8 @@
     $education = [
         [
             'title' => 'B.Sc. Computer Science',
-            'org' => 'Nnamdi Azikiwe University, Awka',
-            'period' => '2017 – 2022',
+            'org' => 'University of Nigeria, Nsukka (UNN)',
+            'period' => '2019 – 2024',
             'desc' => 'Software engineering, algorithms, data structures and web technologies, with several applied academic and personal projects.',
         ],
         [
