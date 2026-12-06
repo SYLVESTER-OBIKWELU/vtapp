@@ -96,13 +96,15 @@ trait VisitAnalytics
 
         $countries = $scoped()
             ->selectRaw('SUBSTRING_INDEX(' . sprintf($clean, 'location') . ", ', ', -1) as label, COUNT(*) as visits")
-            ->groupBy('label')->orderByDesc('visits')->limit(5)->get()
+            ->groupBy('label')->orderByDesc('visits')->limit(8)->get()
             ->map(fn ($r) => ['label' => self::cleanLabel($r->label), 'visits' => (int) $r->visits]);
+        $countries = self::mergeLabels($countries);
 
         $devices = $scoped()
             ->selectRaw('SUBSTRING_INDEX(' . sprintf($clean, 'device') . ", '-', 1) as label, COUNT(*) as visits")
-            ->groupBy('label')->orderByDesc('visits')->limit(5)->get()
+            ->groupBy('label')->orderByDesc('visits')->limit(8)->get()
             ->map(fn ($r) => ['label' => self::cleanLabel($r->label === 'WebKit' ? 'Desktop' : $r->label), 'visits' => (int) $r->visits]);
+        $devices = self::mergeLabels($devices);
 
         return [
             'rows' => $this->analyticsQuery()->latest()->paginate($this->perPage),
@@ -113,6 +115,14 @@ trait VisitAnalytics
             'devices' => $devices,
             'breakdownTotal' => max(1, $scoped()->count()),
         ];
+    }
+
+    /** Combine rows whose labels became identical after cleaning (e.g. WebKit → Desktop); keep the top 5. */
+    private static function mergeLabels(\Illuminate\Support\Collection $rows): \Illuminate\Support\Collection
+    {
+        return $rows->groupBy('label')
+            ->map(fn ($group, $label) => ['label' => $label, 'visits' => $group->sum('visits')])
+            ->sortByDesc('visits')->take(5)->values();
     }
 
     private static function cleanLabel(?string $label): string
