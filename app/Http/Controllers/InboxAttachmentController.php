@@ -10,12 +10,12 @@ use Throwable;
 /** Streams an attachment of an inbox message straight from the mail server. */
 class InboxAttachmentController extends Controller
 {
-    public function __invoke(InboxMessage $message, int $index, Inbox $inbox)
+    public function __invoke(InboxMessage $message, int $index)
     {
         abort_unless(collect($message->attachments ?? [])->contains('index', $index), 404);
 
         try {
-            $file = $inbox->attachment($message, $index);
+            $file = Inbox::forFolder($message->folder)->attachment($message, $index);
         } catch (Throwable $e) {
             report($e);
             abort(502, 'The mail server could not be reached.');
