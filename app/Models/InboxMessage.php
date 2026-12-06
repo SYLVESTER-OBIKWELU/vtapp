@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class InboxMessage extends Model
 {
     protected $fillable = [
-        'inbox_folder_id', 'uid', 'message_id', 'in_reply_to', 'references', 'from_name', 'from_email',
+        'inbox_folder_id', 'uid', 'message_id', 'in_reply_to', 'references', 'thread_id', 'from_name', 'from_email',
         'to', 'cc', 'reply_to', 'subject', 'snippet', 'html', 'text', 'attachments', 'seen', 'flagged', 'answered', 'sent_at',
     ];
 
