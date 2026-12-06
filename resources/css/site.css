@@ -265,8 +265,66 @@
 /* ---------- Mobile navigation ---------- */
 /* Lock only <html>: hiding body overflow too would make <body> the sticky
    header's scroll container and push the header off-screen. */
-html.nav-open {
+html.nav-open,
+html.modal-open {
     overflow: hidden;
+}
+
+/* ---------- Project details modal and image viewer ---------- */
+.site-dialog,
+.site-lightbox {
+    padding: 0;
+    border: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition: opacity 0.25s ease, translate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+}
+.site-dialog {
+    margin: auto;
+    width: min(54rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--raised);
+    color: var(--fg);
+    box-shadow: var(--shadow-xl);
+    translate: 0 16px;
+}
+.site-lightbox {
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    background: transparent;
+}
+.site-dialog[open],
+.site-lightbox[open] {
+    opacity: 1;
+    translate: 0 0;
+}
+@starting-style {
+    .site-dialog[open],
+    .site-lightbox[open] { opacity: 0; translate: 0 16px; }
+}
+.site-dialog::backdrop,
+.site-lightbox::backdrop {
+    background: rgb(4 7 18 / 0.72);
+    opacity: 0;
+    transition: opacity 0.25s ease, overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+}
+.site-lightbox::backdrop { background: rgb(4 7 18 / 0.94); }
+.site-dialog[open]::backdrop,
+.site-lightbox[open]::backdrop { opacity: 1; }
+@starting-style {
+    .site-dialog[open]::backdrop,
+    .site-lightbox[open]::backdrop { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-dialog,
+    .site-lightbox { translate: none; }
 }
 
 /* ---------- Theme change transitions ---------- */
