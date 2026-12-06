@@ -2,13 +2,13 @@
 <div>
         @if ($message)
             <article wire:key="reader-{{ $message->id }}">
-                <div class="flex items-start gap-3 border-b border-line px-5 py-4">
+                <div class="flex flex-wrap items-start gap-3 border-b border-line px-5 py-4">
                     <button type="button" class="icon-btn -ml-2 lg:hidden" wire:click="back" aria-label="Back to list"><i class="icon icon-arrow-left" aria-hidden="true"></i></button>
                     <div class="min-w-0 flex-1">
                         <h2 class="text-lg font-semibold leading-snug text-fg" style="text-wrap: balance">{{ $message->subject ?: '(no subject)' }}</h2>
                         <p class="mt-1 text-xs text-subtle">{{ $conversation->count() }} {{ \Illuminate\Support\Str::plural('message', $conversation->count()) }} in this conversation</p>
                     </div>
-                    <div class="flex shrink-0 items-center gap-1">
+                    <div class="flex w-full shrink-0 items-center justify-end gap-1 sm:w-auto">
                         <button type="button" class="icon-btn hidden lg:inline-flex" data-inbox-wide-toggle title="Widescreen" aria-label="Toggle widescreen reading">
                             <i class="icon icon-arrows-angle-expand inbox-wide-off" aria-hidden="true"></i>
                             <i class="icon icon-arrows-angle-contract inbox-wide-on" aria-hidden="true"></i>
