@@ -551,3 +551,37 @@ html[data-inbox-wide] .inbox-wide-off { display: none; }
     border-top-color: var(--accent);
     animation: adm-spin 0.7s linear infinite;
 }
+
+/* ---------- Mobile layout safety ---------- */
+/* Grid and flex children may shrink below their content width (long text, tables). */
+.adm-main { min-width: 0; }
+.adm-main .grid > *,
+.adm-main .flex > .card,
+.adm-main .flex > section { min-width: 0; }
+/* Segmented filters scroll sideways instead of widening the page. */
+.seg {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.seg::-webkit-scrollbar { display: none; }
+.seg > * { flex-shrink: 0; white-space: nowrap; }
+/* Inbox: a single shrinkable column on mobile (desktop sets two columns). */
+@media (max-width: 1023.98px) {
+    .inbox-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* Keep the visually-hidden checkbox inside its toggle (otherwise it escapes scroll areas). */
+.toggle { position: relative; }
+
+/* Phones: stat cards two per row, a little more compact */
+@media (max-width: 639.98px) {
+    .adm-main .grid:has(> .stat) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .adm-main .stat { padding: 1rem; }
+    .adm-main .stat-value { font-size: 1.5rem; }
+}
+
+/* Button labels never break onto two lines */
+.btn { white-space: nowrap; }
+
+/* Tables: the last column (actions, dates) stays on one line so rows don't grow tall on narrow screens */
+.adm-table tbody td:last-child { white-space: nowrap; }
