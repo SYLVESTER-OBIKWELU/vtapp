@@ -71,7 +71,7 @@
                         class="aspect-[4/5] w-full rounded-xl object-cover object-top">
                 </div>
 
-                <div class="float-a absolute -left-6 top-10 flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-3 text-fg sm:-left-10" style="box-shadow: var(--shadow-xl)" aria-hidden="true">
+                <div class="float-a absolute -left-2 top-10 flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-3 text-fg sm:-left-10" style="box-shadow: var(--shadow-xl)" aria-hidden="true">
                     <span class="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent"><i class="icon icon-briefcase"></i></span>
                     <div>
                         <p class="text-lg font-semibold leading-none">5+ years</p>
