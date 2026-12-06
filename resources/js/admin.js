@@ -447,6 +447,8 @@ Alpine.data("mailFrame", (html) => ({
             "img{max-width:100%;height:auto}table{max-width:100%}",
             `blockquote{margin:0 0 0 .5em;padding-left:1em;border-left:3px solid ${p.rule};color:${p.muted}}`,
             `hr{border:0;border-top:1px solid ${p.rule}}`,
+            // Narrow readers (phones): shrink fixed-width (600px) newsletter layouts to fit instead of cutting them off.
+            "@media (max-width:640px){body{padding:14px 12px;overflow-x:auto}table{width:100%!important;max-width:100%!important}td{max-width:100%}img{max-width:100%!important;height:auto!important}}",
         ].join("");
         return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><base target="_blank"><style>${css}${end("style")}${end("head")}<body>${this.html}`;
     },
