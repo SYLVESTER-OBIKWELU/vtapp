@@ -6,7 +6,6 @@ use App\Mail\Confirmed;
 use App\Mail\ThankYou;
 use App\Models\Contact;
 use App\Services\VisitorService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Component;
 
