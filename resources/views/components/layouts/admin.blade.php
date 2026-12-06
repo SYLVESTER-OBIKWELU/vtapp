@@ -7,7 +7,8 @@
             ['Dashboard', route('dashboard'), 'bi-grid-1x2', request()->routeIs('dashboard')],
         ],
         'Inbox' => [
-            ['Messages', route('messages'), 'bi-chat-square-text', request()->routeIs('messages'), $newMessages ?? 0],
+            ['Inbox', route('admin.inbox'), 'bi-envelope', request()->routeIs('admin.inbox'), $inboxUnread ?? 0],
+            ['Website enquiries', route('messages'), 'bi-chat-square-text', request()->routeIs('messages'), $newMessages ?? 0],
             ['Compose', route('admin.compose'), 'bi-pencil-square', request()->routeIs('admin.compose')],
             ['Responses', route('responses'), 'bi-reply', request()->routeIs('responses')],
             ['Newsletter', route('newsletter'), 'bi-envelope-paper', request()->routeIs('newsletter')],

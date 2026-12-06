@@ -42,9 +42,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Unread enquiries badge in the admin sidebar (indexed count, once per request).
         View::composer('components.layouts.admin', function ($view) {
-            static $count;
-            $count ??= rescue(fn () => Contact::where('status', 'new')->count(), 0, false);
-            $view->with('newMessages', $count);
+            static $counts;
+            $counts ??= [
+                'newMessages' => rescue(fn () => Contact::where('status', 'new')->count(), 0, false),
+                'inboxUnread' => rescue(fn () => (int) \App\Models\InboxFolder::where('key', 'inbox')->value('unread'), 0, false),
+            ];
+            $view->with($counts);
         });
     }
 }
