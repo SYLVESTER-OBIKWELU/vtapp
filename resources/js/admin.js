@@ -301,8 +301,31 @@ Livewire.hook("commit", ({ component, succeed, fail }) => {
         el.classList.remove("is-loading");
         el.removeAttribute("aria-busy");
     };
-    succeed(() => queueMicrotask(clear));
-    fail(clear);
+    succeed(() => queueMicrotask(() => {
+        clear();
+        revealErrors(component.el);
+    }));
+    fail(() => {
+        clear();
+        toast("Something went wrong. Please try again.", "error");
+    });
 });
+
+// 3) When an action is rejected by validation, say so and bring the first
+//    message into view (errors can sit above the fold on long forms).
+function revealErrors(root) {
+    requestAnimationFrame(() => {
+        const errors = [...root.querySelectorAll(".field-error")].filter((el) => el.offsetParent !== null && el.textContent.trim());
+        if (!errors.length) return;
+        const first = errors[0];
+        toast(errors.length > 1 ? `${first.textContent.trim()} (and ${errors.length - 1} more)` : first.textContent.trim(), "error");
+        const rect = first.getBoundingClientRect();
+        if (rect.top < 80 || rect.bottom > window.innerHeight) {
+            first.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        const field = first.parentElement?.querySelector("input:not([type=hidden]):not([type=file]), textarea, select, .ProseMirror");
+        field?.focus?.({ preventScroll: true });
+    });
+}
 
 Livewire.start();
