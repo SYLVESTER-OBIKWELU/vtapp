@@ -1,7 +1,7 @@
 <div>
     <x-admin.page-header title="Portfolio views" subtitle="Visits to your founder portfolio at /profile." >
         <x-slot:actions>
-            <a href="{{ route('portfolio') }}" target="_blank" rel="noopener" class="btn btn-secondary"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Open portfolio</a>
+            <a href="{{ route('portfolio') }}" target="_blank" rel="noopener" class="btn btn-secondary"><i class="icon icon-box-arrow-up-right" aria-hidden="true"></i> Open portfolio</a>
         </x-slot:actions>
     </x-admin.page-header>
 

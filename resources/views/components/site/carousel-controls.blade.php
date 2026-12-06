@@ -8,11 +8,11 @@
     <div class="flex items-center gap-2">
         <button type="button" data-carousel-prev aria-label="Previous"
             class="flex size-10 items-center justify-center rounded-full border border-line-strong bg-raised text-fg transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-35">
-            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            <i class="icon icon-chevron-left" aria-hidden="true"></i>
         </button>
         <button type="button" data-carousel-next aria-label="Next"
             class="flex size-10 items-center justify-center rounded-full border border-line-strong bg-raised text-fg transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-35">
-            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <i class="icon icon-chevron-right" aria-hidden="true"></i>
         </button>
     </div>
 </div>

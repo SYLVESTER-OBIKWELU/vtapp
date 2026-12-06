@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '504')
-@section('icon', 'bi-stopwatch')
+@section('icon', 'icon-stopwatch')
 @section('title', 'Request timed out')
 @section('message', 'The server took too long to respond. Please try again in a moment.')

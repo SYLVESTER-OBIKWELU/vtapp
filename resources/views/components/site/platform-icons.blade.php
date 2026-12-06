@@ -6,11 +6,11 @@
 @props(['category' => null, 'tags' => []])
 @php
     $all = [
-        'web' => ['bi-globe2', 'Web'],
-        'android' => ['bi-android2', 'Android'],
-        'apple' => ['bi-apple', 'iOS & macOS'],
-        'windows' => ['bi-windows', 'Windows'],
-        'linux' => ['bi-ubuntu', 'Linux'],
+        'web' => ['icon-globe2', 'Web'],
+        'android' => ['icon-android2', 'Android'],
+        'apple' => ['icon-apple', 'iOS & macOS'],
+        'windows' => ['icon-windows', 'Windows'],
+        'linux' => ['icon-ubuntu', 'Linux'],
     ];
     $everything = ['web', 'android', 'apple', 'windows', 'linux'];
 
@@ -47,7 +47,7 @@
                     @php [$icon, $label] = $all[$key]; @endphp
                     <li title="{{ $label }}"
                         class="flex size-6 items-center justify-center rounded-md border border-line bg-surface text-xs text-muted transition-colors group-hover:text-fg">
-                        <i class="bi {{ $icon }}" aria-hidden="true"></i>
+                        <i class="icon {{ $icon }}" aria-hidden="true"></i>
                         <span class="sr-only">{{ $label }}</span>
                     </li>
                 @endforeach

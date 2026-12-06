@@ -5,7 +5,7 @@
             <p class="mt-0.5 text-sm text-muted">Permanently delete your account. This cannot be undone.</p>
         </div>
         <button type="button" class="btn btn-danger shrink-0" wire:click="$set('confirming', true)">
-            <i class="bi bi-trash3" aria-hidden="true"></i> Delete account
+            <i class="icon icon-trash3" aria-hidden="true"></i> Delete account
         </button>
     </div>
 

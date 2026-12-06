@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '404')
-@section('icon', 'bi-signpost-split')
+@section('icon', 'icon-signpost-split')
 @section('title', 'Page not found')
 @section('message', 'The page you are looking for may have been moved, renamed or is no longer available. Check the address, or use one of the links below.')

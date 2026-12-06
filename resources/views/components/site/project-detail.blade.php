@@ -34,7 +34,7 @@
             class="max-h-[46vh] w-full object-cover object-top">
         <button type="button" data-image-expand data-src="{{ $project['image'] }}" data-alt="{{ $project['title'] }} preview"
             class="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink/80 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-ink">
-            <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> View full image
+            <i class="icon icon-arrows-angle-expand" aria-hidden="true"></i> View full image
         </button>
     </div>
 @endif
@@ -51,13 +51,13 @@
     @if ($usable($link) || $usable($github) || $usable($video))
         <div class="mt-6 flex flex-wrap gap-3">
             @if ($usable($link))
-                <a href="{{ $link }}" target="_blank" rel="noopener" class="btn btn-primary">Visit live site <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                <a href="{{ $link }}" target="_blank" rel="noopener" class="btn btn-primary">Visit live site <i class="icon icon-arrow-up-right" aria-hidden="true"></i></a>
             @endif
             @if ($usable($github))
-                <a href="{{ $github }}" target="_blank" rel="noopener" class="btn btn-secondary"><i class="bi bi-github" aria-hidden="true"></i> Source code</a>
+                <a href="{{ $github }}" target="_blank" rel="noopener" class="btn btn-secondary"><i class="icon icon-github" aria-hidden="true"></i> Source code</a>
             @endif
             @if ($usable($video))
-                <a href="{{ $video }}" target="_blank" rel="noopener" class="btn btn-secondary"><i class="bi bi-play-circle" aria-hidden="true"></i> Watch demo</a>
+                <a href="{{ $video }}" target="_blank" rel="noopener" class="btn btn-secondary"><i class="icon icon-play-circle" aria-hidden="true"></i> Watch demo</a>
             @endif
         </div>
     @endif
@@ -72,7 +72,7 @@
                     @isset($block['items'])
                         <ul class="space-y-1.5">
                             @foreach ($block['items'] as $item)
-                                <li class="flex gap-2.5"><i class="bi bi-check2 mt-0.5 shrink-0 text-accent" aria-hidden="true"></i><span>{{ $item }}</span></li>
+                                <li class="flex gap-2.5"><i class="icon icon-check2 mt-0.5 shrink-0 text-accent" aria-hidden="true"></i><span>{{ $item }}</span></li>
                             @endforeach
                         </ul>
                     @else

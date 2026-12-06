@@ -44,12 +44,12 @@
                     <legend class="field-label">Delivery</legend>
                     <div class="grid gap-3 sm:grid-cols-2">
                         @foreach ([
-                            'single' => ['bi-people', 'One email', 'Everyone receives the same email and can see the To and CC addresses.'],
-                            'individual' => ['bi-person-lines-fill', 'Individual copies (bulk)', 'Each recipient gets a private copy. Best for announcements and large lists.'],
+                            'single' => ['icon-people', 'One email', 'Everyone receives the same email and can see the To and CC addresses.'],
+                            'individual' => ['icon-person-lines-fill', 'Individual copies (bulk)', 'Each recipient gets a private copy. Best for announcements and large lists.'],
                         ] as $value => [$icon, $label, $text])
                             <label @class(['flex cursor-pointer gap-3 rounded-lg border p-3.5 transition-colors', 'border-accent bg-accent-soft/60' => $mode === $value, 'border-line hover:border-line-strong' => $mode !== $value])>
                                 <input type="radio" wire:model.live="mode" value="{{ $value }}" class="sr-only">
-                                <i class="bi {{ $icon }} mt-0.5 text-lg {{ $mode === $value ? 'text-accent' : 'text-subtle' }}" aria-hidden="true"></i>
+                                <i class="icon {{ $icon }} mt-0.5 text-lg {{ $mode === $value ? 'text-accent' : 'text-subtle' }}" aria-hidden="true"></i>
                                 <span>
                                     <span class="block text-sm font-medium text-fg">{{ $label }}</span>
                                     <span class="mt-0.5 block text-xs leading-relaxed text-muted">{{ $text }}</span>
@@ -73,8 +73,8 @@
 
                 <details class="group rounded-lg border border-line" @if ($ctaText || $ctaLink || $errors->has('cta*')) open @endif>
                     <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-fg">
-                        <span><i class="bi bi-sliders mr-2 text-subtle" aria-hidden="true"></i> Options</span>
-                        <i class="bi bi-chevron-down text-subtle transition-transform group-open:rotate-180" aria-hidden="true"></i>
+                        <span><i class="icon icon-sliders mr-2 text-subtle" aria-hidden="true"></i> Options</span>
+                        <i class="icon icon-chevron-down text-subtle transition-transform group-open:rotate-180" aria-hidden="true"></i>
                     </summary>
                     <div class="space-y-4 border-t border-line px-4 py-4">
                         <label class="toggle">
@@ -101,11 +101,11 @@
                 <p class="text-xs text-subtle">Sent from {{ $fromAddress }} with the VTAPP email design. Light and dark mode supported.</p>
                 <div class="flex gap-2">
                     <button type="button" class="btn btn-secondary" wire:click="preview" wire:loading.attr="disabled" wire:target="preview">
-                        <i class="bi bi-eye" aria-hidden="true"></i> Preview
+                        <i class="icon icon-eye" aria-hidden="true"></i> Preview
                     </button>
                     <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="send">
-                        <i class="bi bi-send" wire:loading.remove wire:target="send" aria-hidden="true"></i>
-                        <i class="bi bi-arrow-repeat animate-spin" wire:loading wire:target="send" aria-hidden="true"></i>
+                        <i class="icon icon-send" wire:loading.remove wire:target="send" aria-hidden="true"></i>
+                        <i class="icon icon-arrow-repeat animate-spin" wire:loading wire:target="send" aria-hidden="true"></i>
                         Send{{ $mode === 'individual' && count($to) > 1 ? ' ' . count($to) . ' emails' : '' }}
                     </button>
                 </div>
@@ -120,12 +120,12 @@
                 <p class="mt-1 text-xs text-muted">Adds every address in the list to <em>To</em> and switches to individual copies, so addresses stay private.</p>
                 <div class="mt-4 space-y-2">
                     @foreach ([
-                        'subscribers' => ['bi-envelope-paper', 'Newsletter subscribers'],
-                        'contacts' => ['bi-chat-square-text', 'Everyone who sent an enquiry'],
+                        'subscribers' => ['icon-envelope-paper', 'Newsletter subscribers'],
+                        'contacts' => ['icon-chat-square-text', 'Everyone who sent an enquiry'],
                     ] as $key => [$icon, $label])
                         <button type="button" wire:click="addAudience('{{ $key }}')" @disabled(! $audiences[$key])
                             class="flex w-full items-center gap-3 rounded-lg border border-line px-3.5 py-3 text-left transition-colors hover:border-line-strong hover:bg-surface disabled:opacity-50">
-                            <i class="bi {{ $icon }} text-accent" aria-hidden="true"></i>
+                            <i class="icon {{ $icon }} text-accent" aria-hidden="true"></i>
                             <span class="flex-1 text-sm font-medium text-fg">{{ $label }}</span>
                             <span class="badge badge-neutral tabular-nums">{{ number_format($audiences[$key]) }}</span>
                         </button>
@@ -136,9 +136,9 @@
             <section class="card p-5 text-sm text-muted">
                 <h2 class="text-sm font-semibold text-fg">Tips</h2>
                 <ul class="mt-3 space-y-2.5">
-                    <li class="flex gap-2.5"><i class="bi bi-image mt-0.5 text-accent" aria-hidden="true"></i> Images you insert are uploaded and hosted for you (up to 4 MB each).</li>
-                    <li class="flex gap-2.5"><i class="bi bi-shield-check mt-0.5 text-accent" aria-hidden="true"></i> Use BCC or individual copies when recipients should not see each other.</li>
-                    <li class="flex gap-2.5"><i class="bi bi-lightning-charge mt-0.5 text-accent" aria-hidden="true"></i> Emails send in the background; you can keep working while they go out.</li>
+                    <li class="flex gap-2.5"><i class="icon icon-image mt-0.5 text-accent" aria-hidden="true"></i> Images you insert are uploaded and hosted for you (up to 4 MB each).</li>
+                    <li class="flex gap-2.5"><i class="icon icon-shield-check mt-0.5 text-accent" aria-hidden="true"></i> Use BCC or individual copies when recipients should not see each other.</li>
+                    <li class="flex gap-2.5"><i class="icon icon-lightning-charge mt-0.5 text-accent" aria-hidden="true"></i> Emails send in the background; you can keep working while they go out.</li>
                 </ul>
             </section>
         </aside>
@@ -173,8 +173,8 @@
                                 </td>
                                 <td class="whitespace-nowrap text-xs">{{ $email->created_at->format('j M Y, g:i A') }}</td>
                                 <td class="text-right">
-                                    <button type="button" class="icon-btn" wire:click="openEmail({{ $email->id }})" title="View"><i class="bi bi-eye" aria-hidden="true"></i></button>
-                                    <button type="button" class="icon-btn" wire:click="resend({{ $email->id }})" title="Send again"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
+                                    <button type="button" class="icon-btn" wire:click="openEmail({{ $email->id }})" title="View"><i class="icon icon-eye" aria-hidden="true"></i></button>
+                                    <button type="button" class="icon-btn" wire:click="resend({{ $email->id }})" title="Send again"><i class="icon icon-arrow-repeat" aria-hidden="true"></i></button>
                                 </td>
                             </tr>
                         @endforeach
@@ -183,7 +183,7 @@
             </div>
             {{ $history->links('components.admin.pagination') }}
         @else
-            <x-admin.empty icon="bi-send" title="Nothing sent yet" text="Emails you send from here, replies and newsletters are logged with their delivery status." />
+            <x-admin.empty icon="icon-send" title="Nothing sent yet" text="Emails you send from here, replies and newsletters are logged with their delivery status." />
         @endif
     </section>
 
@@ -192,7 +192,7 @@
         <iframe class="h-[70vh] w-full rounded-lg border border-line bg-white" srcdoc="{{ $previewHtml }}" title="Email preview"></iframe>
         <x-slot:footer>
             <button type="button" class="btn btn-secondary" wire:click="closePreview">Keep editing</button>
-            <button type="button" class="btn btn-primary" wire:click="send"><i class="bi bi-send" aria-hidden="true"></i> Send now</button>
+            <button type="button" class="btn btn-primary" wire:click="send"><i class="icon icon-send" aria-hidden="true"></i> Send now</button>
         </x-slot:footer>
     </x-admin.modal>
 
@@ -219,7 +219,7 @@
         <x-slot:footer>
             <button type="button" class="btn btn-secondary" wire:click="closeView">Close</button>
             @if ($viewingEmail)
-                <button type="button" class="btn btn-primary" wire:click="resend({{ $viewingEmail->id }})"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Use again</button>
+                <button type="button" class="btn btn-primary" wire:click="resend({{ $viewingEmail->id }})"><i class="icon icon-arrow-repeat" aria-hidden="true"></i> Use again</button>
             @endif
         </x-slot:footer>
     </x-admin.modal>

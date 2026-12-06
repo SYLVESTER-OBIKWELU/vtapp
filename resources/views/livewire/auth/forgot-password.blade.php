@@ -1,5 +1,5 @@
 <div>
-    <x-admin.auth-header icon="bi-key" title="Reset your password" description="Enter your administrator email address and we will send you a secure link to choose a new password." />
+    <x-admin.auth-header icon="icon-key" title="Reset your password" description="Enter your administrator email address and we will send you a secure link to choose a new password." />
 
     <x-admin.auth-status :status="session('status')" />
 
@@ -12,7 +12,7 @@
             @error('email') <span id="email-error" class="field-error">{{ $message }}</span> @enderror
         </div>
 
-        <x-admin.auth-submit target="sendPasswordResetLink" icon="bi-envelope">Email reset link</x-admin.auth-submit>
+        <x-admin.auth-submit target="sendPasswordResetLink" icon="icon-envelope">Email reset link</x-admin.auth-submit>
     </form>
 
     <p class="mt-8 text-center text-sm text-muted">

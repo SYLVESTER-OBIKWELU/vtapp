@@ -9,15 +9,15 @@
                         {{ $lastSync ? 'Synced ' . \Illuminate\Support\Carbon::parse($lastSync)->diffForHumans() : 'Not synced yet' }}
                     @endif
                 </span>
-                <button type="button" class="btn btn-secondary" wire:click="sync"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh</button>
+                <button type="button" class="btn btn-secondary" wire:click="sync"><i class="icon icon-arrow-clockwise" aria-hidden="true"></i> Refresh</button>
             @endif
-            <a href="{{ route('admin.compose') }}" wire:navigate class="btn btn-primary"><i class="bi bi-pencil-square" aria-hidden="true"></i> Compose</a>
+            <a href="{{ route('admin.compose') }}" wire:navigate class="btn btn-primary"><i class="icon icon-pencil-square" aria-hidden="true"></i> Compose</a>
         </x-slot:actions>
     </x-admin.page-header>
 
     @if (! $configured)
         <section class="card">
-            <x-admin.empty icon="bi-envelope-at" title="Connect your mailbox" text="Add your Hostinger mailbox details to the server's .env file, then reload this page. The password stays on the server and is never stored in the code.">
+            <x-admin.empty icon="icon-envelope-at" title="Connect your mailbox" text="Add your Hostinger mailbox details to the server's .env file, then reload this page. The password stays on the server and is never stored in the code.">
                 <pre class="mx-auto max-w-md overflow-x-auto rounded-lg border border-line bg-surface p-4 text-left font-mono text-xs leading-relaxed text-fg">IMAP_HOST=imap.hostinger.com
 IMAP_PORT=993
 IMAP_ENCRYPTION=ssl
@@ -29,7 +29,7 @@ IMAP_PASSWORD=your-mailbox-password</pre>
     @else
         @if ($syncError)
             <div class="mb-4 flex items-start gap-3 rounded-lg border border-red-500/25 bg-red-500/5 p-3.5 text-sm text-red-700 dark:text-red-400" role="alert">
-                <i class="bi bi-exclamation-triangle mt-0.5" aria-hidden="true"></i>
+                <i class="icon icon-exclamation-triangle mt-0.5" aria-hidden="true"></i>
                 <p><span class="font-medium">Could not reach the mail server.</span> {{ \Illuminate\Support\Str::limit($syncError, 200) }}</p>
             </div>
         @endif
@@ -42,7 +42,7 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                         @php $f = $folders->get($key); @endphp
                         @if ($f || $key === 'inbox')
                             <button type="button" role="tab" wire:click="$set('folder', '{{ $key }}')" aria-pressed="{{ $folder === $key ? 'true' : 'false' }}" class="whitespace-nowrap">
-                                <i class="bi {{ $icon }} mr-1.5" aria-hidden="true"></i>{{ $label }}
+                                <i class="icon {{ $icon }} mr-1.5" aria-hidden="true"></i>{{ $label }}
                                 @if ($f && $f->unread && $key !== 'sent')
                                     <span class="ml-1 rounded-full bg-accent px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white tabular-nums">{{ $f->unread }}</span>
                                 @endif
@@ -75,17 +75,17 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                                         </span>
                                     </span>
                                     <span @class(['mt-0.5 flex items-center gap-1.5 truncate text-sm', 'font-medium text-fg' => ! $item->seen && ! $isSent, 'text-muted' => $item->seen || $isSent])>
-                                        @if ($item->answered)<i class="bi bi-reply-fill text-xs text-subtle" title="Replied" aria-label="Replied"></i>@endif
+                                        @if ($item->answered)<i class="icon icon-reply-fill text-xs text-subtle" title="Replied" aria-label="Replied"></i>@endif
                                         <span class="truncate">{{ $item->subject ?: '(no subject)' }}</span>
                                     </span>
                                     <span class="mt-0.5 flex items-center gap-1.5 text-xs text-subtle">
-                                        @if ($item->attachments)<i class="bi bi-paperclip" aria-label="Has attachments"></i>@endif
+                                        @if ($item->attachments)<i class="icon icon-paperclip" aria-label="Has attachments"></i>@endif
                                         <span class="truncate">{{ $item->snippet }}</span>
                                     </span>
                                 </span>
                             </button>
                         @empty
-                            <x-admin.empty :icon="$current ? 'bi-inbox' : 'bi-arrow-repeat'"
+                            <x-admin.empty :icon="$current ? 'icon-inbox' : 'icon-arrow-repeat'"
                                 :title="! $current ? 'Fetching your mailbox…' : ($search || $unreadOnly ? 'No messages match' : 'This folder is empty')"
                                 :text="! $current ? 'The first sync can take up to a minute.' : null" />
                         @endforelse
@@ -100,7 +100,7 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                     @if ($message)
                         <article wire:key="reader-{{ $message->id }}">
                             <div class="flex items-start gap-3 border-b border-line px-5 py-4">
-                                <button type="button" class="icon-btn -ml-2 lg:hidden" wire:click="back" aria-label="Back to list"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+                                <button type="button" class="icon-btn -ml-2 lg:hidden" wire:click="back" aria-label="Back to list"><i class="icon icon-arrow-left" aria-hidden="true"></i></button>
                                 <div class="min-w-0 flex-1">
                                     <h2 class="text-lg font-semibold leading-snug text-fg" style="text-wrap: balance">{{ $message->subject ?: '(no subject)' }}</h2>
                                     <div class="mt-3 flex items-start gap-3">
@@ -117,13 +117,13 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                                     <span class="text-xs text-subtle" title="{{ $message->sent_at?->format('l j F Y, g:i A') }}">{{ $message->sent_at?->format('j M Y, g:i A') }}</span>
                                     <div class="flex items-center gap-1">
                                         <button type="button" class="icon-btn hidden lg:inline-flex" data-inbox-wide-toggle title="Widescreen" aria-label="Toggle widescreen reading">
-                                            <i class="bi bi-arrows-angle-expand inbox-wide-off" aria-hidden="true"></i>
-                                            <i class="bi bi-arrows-angle-contract inbox-wide-on" aria-hidden="true"></i>
+                                            <i class="icon icon-arrows-angle-expand inbox-wide-off" aria-hidden="true"></i>
+                                            <i class="icon icon-arrows-angle-contract inbox-wide-on" aria-hidden="true"></i>
                                         </button>
-                                        <button type="button" class="icon-btn" wire:click="reply" title="Reply"><i class="bi bi-reply" aria-hidden="true"></i></button>
-                                        <button type="button" class="icon-btn" wire:click="reply(true)" title="Reply all"><i class="bi bi-reply-all" aria-hidden="true"></i></button>
-                                        <button type="button" class="icon-btn" wire:click="forward" title="Forward"><i class="bi bi-forward" aria-hidden="true"></i></button>
-                                        <button type="button" class="icon-btn" wire:click="toggleSeen({{ $message->id }})" title="Mark as unread"><i class="bi bi-envelope" aria-hidden="true"></i></button>
+                                        <button type="button" class="icon-btn" wire:click="reply" title="Reply"><i class="icon icon-reply" aria-hidden="true"></i></button>
+                                        <button type="button" class="icon-btn" wire:click="reply(true)" title="Reply all"><i class="icon icon-reply-all" aria-hidden="true"></i></button>
+                                        <button type="button" class="icon-btn" wire:click="forward" title="Forward"><i class="icon icon-forward" aria-hidden="true"></i></button>
+                                        <button type="button" class="icon-btn" wire:click="toggleSeen({{ $message->id }})" title="Mark as unread"><i class="icon icon-envelope" aria-hidden="true"></i></button>
                                     </div>
                                 </div>
                             </div>
@@ -132,7 +132,7 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                                 <div class="flex flex-wrap gap-2 border-b border-line px-5 py-3">
                                     @foreach ($message->attachments as $file)
                                         <a href="{{ route('admin.inbox.attachment', [$message, $file['index']]) }}" class="inline-flex max-w-xs items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs transition-colors hover:border-line-strong">
-                                            <i class="bi bi-file-earmark-arrow-down text-accent" aria-hidden="true"></i>
+                                            <i class="icon icon-file-earmark-arrow-down text-accent" aria-hidden="true"></i>
                                             <span class="truncate font-medium text-fg">{{ $file['name'] }}</span>
                                             <span class="shrink-0 text-subtle">{{ ($file['size'] ?? 0) >= 1048576 ? number_format($file['size'] / 1048576, 1) . ' MB' : max(1, round(($file['size'] ?? 0) / 1024)) . ' KB' }}</span>
                                         </a>
@@ -157,9 +157,9 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                                     <form wire:submit="sendReply" class="space-y-4" novalidate>
                                         <div class="flex items-center justify-between">
                                             <h3 class="text-sm font-semibold text-fg">
-                                                <i class="bi {{ $mode === 'forward' ? 'bi-forward' : 'bi-reply' }} mr-1.5 text-accent" aria-hidden="true"></i>{{ $mode === 'forward' ? 'Forward' : 'Reply' }}
+                                                <i class="icon {{ $mode === 'forward' ? 'icon-forward' : 'icon-reply' }} mr-1.5 text-accent" aria-hidden="true"></i>{{ $mode === 'forward' ? 'Forward' : 'Reply' }}
                                             </h3>
-                                            <button type="button" class="icon-btn" wire:click="closeReply" aria-label="Discard reply"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                                            <button type="button" class="icon-btn" wire:click="closeReply" aria-label="Discard reply"><i class="icon icon-x-lg" aria-hidden="true"></i></button>
                                         </div>
                                         <div class="grid gap-3 sm:grid-cols-[3rem_1fr] sm:items-start">
                                             <span class="field-label pt-2.5">To</span>
@@ -188,30 +188,30 @@ IMAP_PASSWORD=your-mailbox-password</pre>
                                                 @if ($message->attachments)
                                                     <label class="toggle text-sm"><input type="checkbox" wire:model="withAttachments"><span></span> Include {{ count($message->attachments) }} {{ \Illuminate\Support\Str::plural('attachment', count($message->attachments)) }}</label>
                                                 @else
-                                                    <p class="text-xs text-subtle"><i class="bi bi-info-circle mr-1" aria-hidden="true"></i>The original message is included below your note.</p>
+                                                    <p class="text-xs text-subtle"><i class="icon icon-info-circle mr-1" aria-hidden="true"></i>The original message is included below your note.</p>
                                                 @endif
                                             @else
                                                 <label class="toggle text-sm"><input type="checkbox" wire:model="quote"><span></span> Include the original message</label>
                                             @endif
                                             <div class="flex gap-2">
                                                 <button type="button" class="btn btn-secondary" wire:click="closeReply">Discard</button>
-                                                <button type="submit" class="btn btn-primary"><i class="bi bi-send" aria-hidden="true"></i> {{ $mode === 'forward' ? 'Forward' : 'Send reply' }}</button>
+                                                <button type="submit" class="btn btn-primary"><i class="icon icon-send" aria-hidden="true"></i> {{ $mode === 'forward' ? 'Forward' : 'Send reply' }}</button>
                                             </div>
                                         </div>
                                     </form>
                                 @else
                                     <div class="flex flex-wrap gap-2">
-                                        <button type="button" class="btn btn-secondary" wire:click="reply"><i class="bi bi-reply" aria-hidden="true"></i> Reply</button>
+                                        <button type="button" class="btn btn-secondary" wire:click="reply"><i class="icon icon-reply" aria-hidden="true"></i> Reply</button>
                                         @if (count($message->to ?? []) + count($message->cc ?? []) > 1)
-                                            <button type="button" class="btn btn-secondary" wire:click="reply(true)"><i class="bi bi-reply-all" aria-hidden="true"></i> Reply all</button>
+                                            <button type="button" class="btn btn-secondary" wire:click="reply(true)"><i class="icon icon-reply-all" aria-hidden="true"></i> Reply all</button>
                                         @endif
-                                        <button type="button" class="btn btn-secondary" wire:click="forward"><i class="bi bi-forward" aria-hidden="true"></i> Forward</button>
+                                        <button type="button" class="btn btn-secondary" wire:click="forward"><i class="icon icon-forward" aria-hidden="true"></i> Forward</button>
                                     </div>
                                 @endif
                             </div>
                         </article>
                     @else
-                        <x-admin.empty icon="bi-envelope-open" title="Select a message" text="Choose a message from the list to read and reply." class="h-full" />
+                        <x-admin.empty icon="icon-envelope-open" title="Select a message" text="Choose a message from the list to read and reply." class="h-full" />
                     @endif
                 </div>
             </div>

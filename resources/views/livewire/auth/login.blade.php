@@ -29,7 +29,7 @@
     </form>
 
     <p class="mt-8 flex items-center gap-2 text-xs text-subtle">
-        <i class="bi bi-shield-lock" aria-hidden="true"></i>
+        <i class="icon icon-shield-lock" aria-hidden="true"></i>
         Access is limited to existing administrator accounts.
     </p>
 </div>

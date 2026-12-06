@@ -1,7 +1,7 @@
 <div>
     <x-admin.page-header title="Messages" subtitle="Enquiries sent through the website and portfolio contact forms.">
         <x-slot:actions>
-            <a href="{{ route('admin.compose') }}" wire:navigate class="btn btn-primary"><i class="bi bi-pencil-square" aria-hidden="true"></i> Compose</a>
+            <a href="{{ route('admin.compose') }}" wire:navigate class="btn btn-primary"><i class="icon icon-pencil-square" aria-hidden="true"></i> Compose</a>
         </x-slot:actions>
     </x-admin.page-header>
 
@@ -55,9 +55,9 @@
                                         </td>
                                         <td class="whitespace-nowrap text-xs" title="{{ $message->created_at?->format('j M Y, g:i A') }}">{{ $message->created_at?->diffForHumans() }}</td>
                                         <td class="whitespace-nowrap text-right" x-on:click.stop>
-                                            <button type="button" class="icon-btn" wire:click="openMessage({{ $message->id }})" title="Open"><i class="bi bi-envelope-open" aria-hidden="true"></i></button>
-                                            <button type="button" class="icon-btn" wire:click="openReply({{ $message->id }})" title="Reply"><i class="bi bi-reply" aria-hidden="true"></i></button>
-                                            <button type="button" class="icon-btn icon-btn-danger" wire:click="deleteMessage({{ $message->id }})" wire:confirm="Delete this message from {{ $message->name }}? This cannot be undone." title="Delete"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                                            <button type="button" class="icon-btn" wire:click="openMessage({{ $message->id }})" title="Open"><i class="icon icon-envelope-open" aria-hidden="true"></i></button>
+                                            <button type="button" class="icon-btn" wire:click="openReply({{ $message->id }})" title="Reply"><i class="icon icon-reply" aria-hidden="true"></i></button>
+                                            <button type="button" class="icon-btn icon-btn-danger" wire:click="deleteMessage({{ $message->id }})" wire:confirm="Delete this message from {{ $message->name }}? This cannot be undone." title="Delete"><i class="icon icon-trash3" aria-hidden="true"></i></button>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -66,7 +66,7 @@
                     </div>
                     {{ $messages->links('components.admin.pagination') }}
                 @else
-                    <x-admin.empty icon="bi-chat-square-text" :title="$search || $status ? 'No messages match your filters' : 'No messages yet'" :text="$search || $status ? 'Try a different search or status.' : 'Enquiries from your contact forms will appear here.'" />
+                    <x-admin.empty icon="icon-chat-square-text" :title="$search || $status ? 'No messages match your filters' : 'No messages yet'" :text="$search || $status ? 'Try a different search or status.' : 'Enquiries from your contact forms will appear here.'" />
                 @endif
             </div>
         </div>
@@ -99,9 +99,9 @@
         @endif
         <x-slot:footer>
             @if ($open)
-                <button type="button" class="btn btn-ghost mr-auto" wire:click="markUnread({{ $open->id }})"><i class="bi bi-envelope" aria-hidden="true"></i> Mark unread</button>
+                <button type="button" class="btn btn-ghost mr-auto" wire:click="markUnread({{ $open->id }})"><i class="icon icon-envelope" aria-hidden="true"></i> Mark unread</button>
                 <button type="button" class="btn btn-secondary" wire:click="closeMessage">Close</button>
-                <button type="button" class="btn btn-primary" wire:click="openReply({{ $open->id }})"><i class="bi bi-reply" aria-hidden="true"></i> Reply</button>
+                <button type="button" class="btn btn-primary" wire:click="openReply({{ $open->id }})"><i class="icon icon-reply" aria-hidden="true"></i> Reply</button>
             @endif
         </x-slot:footer>
     </x-admin.modal>
@@ -130,7 +130,7 @@
         <x-slot:footer>
             <button type="button" class="btn btn-secondary" wire:click="closeReply">Cancel</button>
             <button type="submit" form="reply-form" class="btn btn-primary" wire:loading.attr="disabled" wire:target="sendReply">
-                <i class="bi bi-send" aria-hidden="true"></i> Send reply
+                <i class="icon icon-send" aria-hidden="true"></i> Send reply
             </button>
         </x-slot:footer>
     </x-admin.modal>

@@ -18,7 +18,7 @@
         <p class="stat-label">{{ $label }}</p>
         @if ($icon)
             <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $tones[$tone] ?? $tones['accent'] }}">
-                <i class="bi {{ $icon }}" aria-hidden="true"></i>
+                <i class="icon {{ $icon }}" aria-hidden="true"></i>
             </span>
         @endif
     </div>

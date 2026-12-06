@@ -10,7 +10,7 @@
         @if ($paginator->hasPages())
             <div class="flex items-center gap-1">
                 <button type="button" class="icon-btn" wire:click="previousPage('{{ $page }}')" wire:loading.attr="disabled" @disabled($paginator->onFirstPage()) aria-label="Previous page">
-                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    <i class="icon icon-chevron-left" aria-hidden="true"></i>
                 </button>
                 @foreach ($elements as $element)
                     @if (is_string($element))
@@ -25,7 +25,7 @@
                     @endif
                 @endforeach
                 <button type="button" class="icon-btn" wire:click="nextPage('{{ $page }}')" wire:loading.attr="disabled" @disabled(! $paginator->hasMorePages()) aria-label="Next page">
-                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    <i class="icon icon-chevron-right" aria-hidden="true"></i>
                 </button>
             </div>
         @endif

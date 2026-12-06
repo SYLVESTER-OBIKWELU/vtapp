@@ -61,7 +61,7 @@
                 <span class="text-4xl font-semibold tracking-tight text-fg">{{ number_format($avg, 1) }}</span>
                 <div>
                     <div class="flex gap-0.5 text-amber-500" aria-hidden="true">
-                        @for ($i = 0; $i < 5; $i++)<i class="bi bi-star-fill text-sm"></i>@endfor
+                        @for ($i = 0; $i < 5; $i++)<i class="icon icon-star-fill text-sm"></i>@endfor
                     </div>
                     <p class="mt-1 text-xs text-muted">Average rating from {{ $items->count() }} client reviews</p>
                 </div>
@@ -71,11 +71,11 @@
         <div class="mt-12 grid gap-5 md:grid-cols-2">
             @foreach ($items as $index => $review)
                 <figure class="card spotlight lift relative flex flex-col p-5 sm:p-8" data-reveal style="--reveal-delay: {{ ($index % 2) * 0.08 }}s">
-                    <i class="bi bi-quote absolute right-6 top-4 text-6xl leading-none text-accent/15" aria-hidden="true"></i>
+                    <i class="icon icon-quote absolute right-6 top-4 text-6xl leading-none text-accent/15" aria-hidden="true"></i>
                     @if (!empty($review['rating']))
                         <div class="flex gap-0.5 text-sm text-amber-500" aria-label="{{ $review['rating'] }} out of 5">
                             @for ($i = 1; $i <= 5; $i++)
-                                <i class="bi {{ $i <= $review['rating'] ? 'bi-star-fill' : 'bi-star text-subtle' }}" aria-hidden="true"></i>
+                                <i class="icon {{ $i <= $review['rating'] ? 'icon-star-fill' : 'icon-star text-subtle' }}" aria-hidden="true"></i>
                             @endfor
                         </div>
                     @endif

@@ -13,10 +13,10 @@ class InboxFolder extends Model
 
     /** Display order and labels for the folders the inbox syncs. */
     public const LABELS = [
-        'inbox' => ['Inbox', 'bi-inbox'],
-        'sent' => ['Sent', 'bi-send'],
-        'junk' => ['Spam', 'bi-exclamation-octagon'],
-        'trash' => ['Trash', 'bi-trash3'],
+        'inbox' => ['Inbox', 'icon-inbox'],
+        'sent' => ['Sent', 'icon-send'],
+        'junk' => ['Spam', 'icon-exclamation-octagon'],
+        'trash' => ['Trash', 'icon-trash3'],
     ];
 
     public function mailbox(): \Illuminate\Database\Eloquent\Relations\BelongsTo

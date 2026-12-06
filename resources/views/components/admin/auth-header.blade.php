@@ -4,7 +4,7 @@
 <div {{ $attributes->merge(['class' => 'mb-8']) }}>
     @if ($icon)
         <span class="mb-5 flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-lg text-accent">
-            <i class="bi {{ $icon }}" aria-hidden="true"></i>
+            <i class="icon {{ $icon }}" aria-hidden="true"></i>
         </span>
     @endif
     <h1 class="text-2xl font-semibold tracking-tight text-fg">{{ $title }}</h1>

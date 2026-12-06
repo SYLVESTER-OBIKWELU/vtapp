@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '429')
-@section('icon', 'bi-hourglass-split')
+@section('icon', 'icon-hourglass-split')
 @section('title', 'Too many requests')
 @section('message', 'We received too many requests from your connection in a short time. Please wait a minute, then try again.')

@@ -23,9 +23,9 @@
                 <p class="text-xs font-semibold uppercase tracking-[0.16em] text-white/45">Control centre</p>
                 <h2 class="mt-4 text-3xl font-semibold leading-tight tracking-tight xl:text-4xl">Manage enquiries, projects and communications in one place.</h2>
                 <ul class="mt-8 space-y-3.5 text-sm text-white/70">
-                    <li class="flex items-center gap-3"><i class="bi bi-chat-square-text text-[#8ea1ff]"></i> Reply to website enquiries with rich, branded emails</li>
-                    <li class="flex items-center gap-3"><i class="bi bi-kanban text-[#8ea1ff]"></i> Publish projects and client reviews to the website</li>
-                    <li class="flex items-center gap-3"><i class="bi bi-graph-up text-[#8ea1ff]"></i> Track visits to the website and portfolio</li>
+                    <li class="flex items-center gap-3"><i class="icon icon-chat-square-text text-[#8ea1ff]"></i> Reply to website enquiries with rich, branded emails</li>
+                    <li class="flex items-center gap-3"><i class="icon icon-kanban text-[#8ea1ff]"></i> Publish projects and client reviews to the website</li>
+                    <li class="flex items-center gap-3"><i class="icon icon-graph-up text-[#8ea1ff]"></i> Track visits to the website and portfolio</li>
                 </ul>
             </div>
 
@@ -47,7 +47,7 @@
             </div>
 
             <p class="text-center text-xs text-subtle">
-                <a href="{{ route('home') }}" class="hover:text-fg"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to vtapp.com.ng</a>
+                <a href="{{ route('home') }}" class="hover:text-fg"><i class="icon icon-arrow-left" aria-hidden="true"></i> Back to vtapp.com.ng</a>
             </p>
         </main>
     </div>

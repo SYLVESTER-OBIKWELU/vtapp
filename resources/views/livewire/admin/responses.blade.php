@@ -1,7 +1,7 @@
 <div>
     <x-admin.page-header title="Responses" subtitle="Replies you have sent to website enquiries." >
         <x-slot:actions>
-            <a href="{{ route('messages') }}" wire:navigate class="btn btn-secondary"><i class="bi bi-chat-square-text" aria-hidden="true"></i> Go to messages</a>
+            <a href="{{ route('messages') }}" wire:navigate class="btn btn-secondary"><i class="icon icon-chat-square-text" aria-hidden="true"></i> Go to messages</a>
         </x-slot:actions>
     </x-admin.page-header>
 
@@ -25,7 +25,7 @@
                                     <td class="max-w-[14rem]"><span class="block truncate text-fg">{{ $item->contact?->subject ?? 'Deleted message' }}</span></td>
                                     <td class="max-w-xs"><span class="block truncate">{{ \App\Support\EmailHtml::excerpt($item->body, 90) }}</span></td>
                                     <td class="whitespace-nowrap text-xs" title="{{ $item->created_at?->format('j M Y, g:i A') }}">{{ $item->created_at?->diffForHumans() }}</td>
-                                    <td class="text-right"><span class="icon-btn"><i class="bi bi-chevron-right" aria-hidden="true"></i></span></td>
+                                    <td class="text-right"><span class="icon-btn"><i class="icon icon-chevron-right" aria-hidden="true"></i></span></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -33,7 +33,7 @@
                 </div>
                 {{ $responses->links('components.admin.pagination') }}
             @else
-                <x-admin.empty icon="bi-reply" :title="$search ? 'No replies match that search' : 'No replies sent yet'" :text="$search ? null : 'Reply to an enquiry from Messages and it will be logged here.'" />
+                <x-admin.empty icon="icon-reply" :title="$search ? 'No replies match that search' : 'No replies sent yet'" :text="$search ? null : 'Reply to an enquiry from Messages and it will be logged here.'" />
             @endif
         </div>
     </section>
@@ -52,7 +52,7 @@
         <x-slot:footer>
             <button type="button" class="btn btn-secondary" wire:click="closeResponse">Close</button>
             @if ($response)
-                <a href="{{ route('admin.compose', ['to' => $response->email]) }}" wire:navigate class="btn btn-primary"><i class="bi bi-envelope" aria-hidden="true"></i> Email again</a>
+                <a href="{{ route('admin.compose', ['to' => $response->email]) }}" wire:navigate class="btn btn-primary"><i class="icon icon-envelope" aria-hidden="true"></i> Email again</a>
             @endif
         </x-slot:footer>
     </x-admin.modal>

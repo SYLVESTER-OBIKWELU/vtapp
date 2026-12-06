@@ -1,7 +1,7 @@
 <div>
     <x-admin.page-header title="New review" subtitle="Add a client testimonial to the website.">
         <x-slot:actions>
-            <a href="{{ route('admin.reviews.index') }}" wire:navigate class="btn btn-ghost"><i class="bi bi-arrow-left" aria-hidden="true"></i> All reviews</a>
+            <a href="{{ route('admin.reviews.index') }}" wire:navigate class="btn btn-ghost"><i class="icon icon-arrow-left" aria-hidden="true"></i> All reviews</a>
         </x-slot:actions>
     </x-admin.page-header>
 

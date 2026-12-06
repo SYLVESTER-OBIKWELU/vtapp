@@ -35,10 +35,10 @@ document.addEventListener("livewire:navigated", () => setSidebar(false));
 
 /* ---------- Toasts ---------- */
 const ICONS = {
-    success: "bi-check-circle-fill text-emerald-500",
-    error: "bi-x-circle-fill text-red-500",
-    warning: "bi-exclamation-triangle-fill text-amber-500",
-    info: "bi-info-circle-fill text-accent",
+    success: "icon-check-circle-fill text-emerald-500",
+    error: "icon-x-circle-fill text-red-500",
+    warning: "icon-exclamation-triangle-fill text-amber-500",
+    info: "icon-info-circle-fill text-accent",
 };
 export function toast(text, icon = "success") {
     let region = document.querySelector(".adm-toasts");
@@ -52,7 +52,7 @@ export function toast(text, icon = "success") {
     const el = document.createElement("div");
     el.className = "adm-toast";
     const i = document.createElement("i");
-    i.className = `bi ${ICONS[icon] || ICONS.info} mt-0.5 text-base`;
+    i.className = `icon ${ICONS[icon] || ICONS.info} mt-0.5 text-base`;
     const p = document.createElement("p");
     p.className = "flex-1 leading-snug";
     p.textContent = text;

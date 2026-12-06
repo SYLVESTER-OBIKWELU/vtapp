@@ -16,7 +16,7 @@
         </div>
         <div class="pt-1">
             <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="updatePassword">
-                <i class="bi bi-arrow-repeat animate-spin" wire:loading wire:target="updatePassword" aria-hidden="true"></i>
+                <i class="icon icon-arrow-repeat animate-spin" wire:loading wire:target="updatePassword" aria-hidden="true"></i>
                 Update password
             </button>
         </div>

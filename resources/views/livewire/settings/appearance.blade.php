@@ -8,10 +8,10 @@
             <x-site.theme-switch class="self-start sm:self-auto" />
         </div>
         <div class="grid gap-3 sm:grid-cols-3">
-            @foreach ([['light', 'bi-sun', 'Light', 'Bright surfaces for daytime work.'], ['system', 'bi-display', 'System', 'Matches your operating system and switches automatically.'], ['dark', 'bi-moon', 'Dark', 'Easier on the eyes in low light.']] as [$value, $icon, $label, $text])
+            @foreach ([['light', 'icon-sun', 'Light', 'Bright surfaces for daytime work.'], ['system', 'icon-display', 'System', 'Matches your operating system and switches automatically.'], ['dark', 'icon-moon', 'Dark', 'Easier on the eyes in low light.']] as [$value, $icon, $label, $text])
                 <button type="button" data-theme-set="{{ $value }}" aria-pressed="false"
                     class="group rounded-lg border border-line p-4 text-left transition-colors hover:border-line-strong aria-pressed:border-accent aria-pressed:bg-accent-soft/60">
-                    <i class="bi {{ $icon }} text-lg text-subtle group-aria-pressed:text-accent" aria-hidden="true"></i>
+                    <i class="icon {{ $icon }} text-lg text-subtle group-aria-pressed:text-accent" aria-hidden="true"></i>
                     <span class="mt-2 block text-sm font-medium text-fg">{{ $label }}</span>
                     <span class="mt-0.5 block text-xs leading-relaxed text-muted">{{ $text }}</span>
                 </button>

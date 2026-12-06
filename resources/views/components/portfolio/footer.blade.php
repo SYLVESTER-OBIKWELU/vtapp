@@ -10,15 +10,15 @@
             </div>
             <ul class="flex items-center gap-2">
                 @foreach ([
-                    ['bi-linkedin', 'LinkedIn', 'https://www.linkedin.com/in/sylvester-obikwelu-997aa9241/'],
-                    ['bi-github', 'GitHub', 'https://github.com/SYLVESTER-OBIKWELU'],
-                    ['bi-gitlab', 'GitLab', 'https://gitlab.com/SYLVESTER-OBIKWELU'],
-                    ['bi-twitter-x', 'X', 'https://x.com/Donvestar'],
+                    ['icon-linkedin', 'LinkedIn', 'https://www.linkedin.com/in/sylvester-obikwelu-997aa9241/'],
+                    ['icon-github', 'GitHub', 'https://github.com/SYLVESTER-OBIKWELU'],
+                    ['icon-gitlab', 'GitLab', 'https://gitlab.com/SYLVESTER-OBIKWELU'],
+                    ['icon-twitter-x', 'X', 'https://x.com/Donvestar'],
                 ] as [$icon, $label, $url])
                     <li>
                         <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $label }}"
                             class="flex size-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/70 transition-colors hover:border-white/40 hover:text-white">
-                            <i class="bi {{ $icon }}" aria-hidden="true"></i>
+                            <i class="icon {{ $icon }}" aria-hidden="true"></i>
                         </a>
                     </li>
                 @endforeach

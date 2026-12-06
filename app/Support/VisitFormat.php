@@ -33,10 +33,10 @@ class VisitFormat
             $type = 'Desktop';
         }
         $icon = match (true) {
-            stripos($type, 'tablet') !== false || stripos($type, 'ipad') !== false => 'bi-tablet',
-            stripos($type, 'mobile') !== false || stripos($type, 'phone') !== false || stripos($os, 'android') !== false || stripos($os, 'ios') !== false => 'bi-phone',
-            $type === '' => 'bi-question-circle',
-            default => 'bi-laptop',
+            stripos($type, 'tablet') !== false || stripos($type, 'ipad') !== false => 'icon-tablet',
+            stripos($type, 'mobile') !== false || stripos($type, 'phone') !== false || stripos($os, 'android') !== false || stripos($os, 'ios') !== false => 'icon-phone',
+            $type === '' => 'icon-question-circle',
+            default => 'icon-laptop',
         };
 
         return [$type ?: 'Unknown', $os, $browser, $icon];

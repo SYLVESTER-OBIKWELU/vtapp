@@ -1,7 +1,7 @@
 <div>
     <x-admin.page-header title="Reviews" subtitle="Client testimonials shown on the website.">
         <x-slot:actions>
-            <a href="{{ route('admin.reviews.create') }}" wire:navigate class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> New review</a>
+            <a href="{{ route('admin.reviews.create') }}" wire:navigate class="btn btn-primary"><i class="icon icon-plus-lg" aria-hidden="true"></i> New review</a>
         </x-slot:actions>
     </x-admin.page-header>
 
@@ -51,27 +51,27 @@
                                     <span class="badge badge-neutral badge-dot">Hidden</span>
                                 @endif
                                 @if ($review->is_featured)
-                                    <span class="badge badge-amber"><i class="bi bi-star-fill" aria-hidden="true"></i> Featured</span>
+                                    <span class="badge badge-amber"><i class="icon icon-star-fill" aria-hidden="true"></i> Featured</span>
                                 @endif
                                 @if ($review->company_website)
-                                    <a href="{{ $review->company_website }}" target="_blank" rel="noopener" class="badge badge-accent hover:underline"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Website</a>
+                                    <a href="{{ $review->company_website }}" target="_blank" rel="noopener" class="badge badge-accent hover:underline"><i class="icon icon-box-arrow-up-right" aria-hidden="true"></i> Website</a>
                                 @endif
                             </div>
                         </div>
 
                         <div class="flex items-center gap-1 border-t border-line px-3 py-2">
-                            <button type="button" class="icon-btn" wire:click="updateOrder({{ $review->id }}, 'up')" @disabled($review->display_order <= 0) title="Move up" aria-label="Move up"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
-                            <button type="button" class="icon-btn" wire:click="updateOrder({{ $review->id }}, 'down')" title="Move down" aria-label="Move down"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+                            <button type="button" class="icon-btn" wire:click="updateOrder({{ $review->id }}, 'up')" @disabled($review->display_order <= 0) title="Move up" aria-label="Move up"><i class="icon icon-arrow-up" aria-hidden="true"></i></button>
+                            <button type="button" class="icon-btn" wire:click="updateOrder({{ $review->id }}, 'down')" title="Move down" aria-label="Move down"><i class="icon icon-arrow-down" aria-hidden="true"></i></button>
                             <span class="mx-1 h-5 w-px bg-line" aria-hidden="true"></span>
                             <button type="button" class="icon-btn" wire:click="toggleActive({{ $review->id }})" title="{{ $review->is_active ? 'Hide from website' : 'Show on website' }}" aria-label="{{ $review->is_active ? 'Hide from website' : 'Show on website' }}">
-                                <i class="bi {{ $review->is_active ? 'bi-eye' : 'bi-eye-slash' }}" aria-hidden="true"></i>
+                                <i class="icon {{ $review->is_active ? 'icon-eye' : 'icon-eye-slash' }}" aria-hidden="true"></i>
                             </button>
                             <button type="button" class="icon-btn" wire:click="toggleFeatured({{ $review->id }})" title="{{ $review->is_featured ? 'Unfeature' : 'Feature' }}" aria-label="{{ $review->is_featured ? 'Unfeature' : 'Feature' }}">
-                                <i class="bi {{ $review->is_featured ? 'bi-star-fill text-amber-500' : 'bi-star' }}" aria-hidden="true"></i>
+                                <i class="icon {{ $review->is_featured ? 'icon-star-fill text-amber-500' : 'icon-star' }}" aria-hidden="true"></i>
                             </button>
                             <span class="ml-auto flex items-center gap-1">
-                                <a href="{{ route('admin.reviews.edit', $review) }}" wire:navigate class="icon-btn" title="Edit" aria-label="Edit review"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                                <button type="button" class="icon-btn icon-btn-danger" wire:click="deleteReview({{ $review->id }})" wire:confirm="Delete the review from {{ $review->reviewer_name }}? This cannot be undone." title="Delete" aria-label="Delete review"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                                <a href="{{ route('admin.reviews.edit', $review) }}" wire:navigate class="icon-btn" title="Edit" aria-label="Edit review"><i class="icon icon-pencil" aria-hidden="true"></i></a>
+                                <button type="button" class="icon-btn icon-btn-danger" wire:click="deleteReview({{ $review->id }})" wire:confirm="Delete the review from {{ $review->reviewer_name }}? This cannot be undone." title="Delete" aria-label="Delete review"><i class="icon icon-trash3" aria-hidden="true"></i></button>
                             </span>
                         </div>
                     </article>
@@ -83,9 +83,9 @@
             </div>
         @else
             <div class="card">
-                <x-admin.empty icon="bi-star" :title="$search || $status ? 'No reviews match your filters' : 'No reviews yet'" :text="$search || $status ? 'Try a different search or filter.' : 'Add a client testimonial to show it on the website.'">
+                <x-admin.empty icon="icon-star" :title="$search || $status ? 'No reviews match your filters' : 'No reviews yet'" :text="$search || $status ? 'Try a different search or filter.' : 'Add a client testimonial to show it on the website.'">
                     @unless ($search || $status)
-                        <a href="{{ route('admin.reviews.create') }}" wire:navigate class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> New review</a>
+                        <a href="{{ route('admin.reviews.create') }}" wire:navigate class="btn btn-primary"><i class="icon icon-plus-lg" aria-hidden="true"></i> New review</a>
                     @endunless
                 </x-admin.empty>
             </div>

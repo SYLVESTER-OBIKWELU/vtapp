@@ -24,7 +24,7 @@
                         @endif
                     </div>
                     @if ($close)
-                        <button type="button" class="icon-btn -mr-2" wire:click="{{ $close }}" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                        <button type="button" class="icon-btn -mr-2" wire:click="{{ $close }}" aria-label="Close"><i class="icon icon-x-lg" aria-hidden="true"></i></button>
                     @endif
                 </div>
             @endif

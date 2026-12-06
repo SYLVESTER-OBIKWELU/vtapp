@@ -13,7 +13,7 @@
             <span class="chip" :class="valid(email) ? '' : 'chip-invalid'" :title="valid(email) ? email : 'Invalid email address'">
                 <span class="truncate" x-text="email"></span>
                 <button type="button" class="flex size-4 items-center justify-center rounded text-subtle hover:bg-line hover:text-fg" x-on:click.stop="remove(i)" :aria-label="'Remove ' + email">
-                    <i class="bi bi-x" aria-hidden="true"></i>
+                    <i class="icon icon-x" aria-hidden="true"></i>
                 </button>
             </span>
         </template>

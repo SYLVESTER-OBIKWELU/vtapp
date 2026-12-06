@@ -1,7 +1,7 @@
 <div>
     <x-admin.page-header title="Edit review" :subtitle="'From ' . ($review->reviewer_name ?: 'reviewer') . ($review->company_name ? ' · ' . $review->company_name : '')">
         <x-slot:actions>
-            <a href="{{ route('admin.reviews.index') }}" wire:navigate class="btn btn-ghost"><i class="bi bi-arrow-left" aria-hidden="true"></i> All reviews</a>
+            <a href="{{ route('admin.reviews.index') }}" wire:navigate class="btn btn-ghost"><i class="icon icon-arrow-left" aria-hidden="true"></i> All reviews</a>
         </x-slot:actions>
     </x-admin.page-header>
 

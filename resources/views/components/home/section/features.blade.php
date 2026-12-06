@@ -16,7 +16,7 @@
             <article class="card spotlight lift flex flex-col overflow-hidden md:col-span-4" data-reveal>
                 <div class="grid flex-1 gap-6 p-7 sm:grid-cols-2">
                     <div>
-                        <span class="icon-tile"><i class="bi bi-window" aria-hidden="true"></i></span>
+                        <span class="icon-tile"><i class="icon icon-window" aria-hidden="true"></i></span>
                         <h3 class="mt-5 text-lg font-semibold text-fg">Website development</h3>
                         <p class="mt-2 text-sm leading-relaxed text-muted">
                             Corporate websites, landing pages and e-commerce stores, built on maintainable code and
@@ -46,7 +46,7 @@
 
             {{-- Mobile apps --}}
             <article class="card spotlight lift flex flex-col overflow-hidden p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
-                <span class="icon-tile"><i class="bi bi-phone" aria-hidden="true"></i></span>
+                <span class="icon-tile"><i class="icon icon-phone" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Mobile app development</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
                     Native iOS and Android apps built with NativePHP, from MVP to App Store and Google Play release.
@@ -70,7 +70,7 @@
 
             {{-- Web applications --}}
             <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal>
-                <span class="icon-tile"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+                <span class="icon-tile"><i class="icon icon-diagram-3" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Web applications</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
                     Portals, dashboards and SaaS platforms with secure authentication, role-based access and
@@ -80,7 +80,7 @@
 
             {{-- UI/UX --}}
             <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
-                <span class="icon-tile"><i class="bi bi-bezier2" aria-hidden="true"></i></span>
+                <span class="icon-tile"><i class="icon icon-bezier2" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">UI/UX design</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
                     User research, information architecture, wireframes and interactive Figma prototypes, delivered
@@ -90,7 +90,7 @@
 
             {{-- SEO with search-result visual --}}
             <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.12s">
-                <span class="icon-tile"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <span class="icon-tile"><i class="icon icon-search" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Search engine optimisation</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
                     Technical audits, keyword research, on-page optimisation and monthly performance reporting.
@@ -109,7 +109,7 @@
 
             {{-- CMS --}}
             <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal>
-                <span class="icon-tile"><i class="bi bi-layout-text-window" aria-hidden="true"></i></span>
+                <span class="icon-tile"><i class="icon icon-layout-text-window" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">CMS implementation</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
                     WordPress, headless and custom Laravel content management systems your team can run without
@@ -119,7 +119,7 @@
 
             {{-- Maintenance with uptime visual --}}
             <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.06s">
-                <span class="icon-tile"><i class="bi bi-activity" aria-hidden="true"></i></span>
+                <span class="icon-tile"><i class="icon icon-activity" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Maintenance &amp; support</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
                     Managed updates, uptime monitoring, scheduled backups and defined response times.
@@ -139,7 +139,7 @@
 
             {{-- Performance & security --}}
             <article class="card spotlight lift p-5 sm:p-7 md:col-span-2" data-reveal style="--reveal-delay:.12s">
-                <span class="icon-tile"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+                <span class="icon-tile"><i class="icon icon-shield-check" aria-hidden="true"></i></span>
                 <h3 class="mt-5 text-lg font-semibold text-fg">Performance &amp; security</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
                     Core Web Vitals optimisation, caching and CDN configuration, SSL, malware scanning and hardened
@@ -150,7 +150,7 @@
 
         <div class="mt-10 flex flex-col items-start justify-between gap-4 rounded-xl border border-dashed border-line-strong px-6 py-5 sm:flex-row sm:items-center" data-reveal>
             <p class="text-sm text-muted"><span class="font-medium text-fg">Have requirements outside this list?</span> We scope bespoke engagements on request.</p>
-            <a href="#contact" class="link shrink-0">Discuss your requirements <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a href="#contact" class="link shrink-0">Discuss your requirements <i class="icon icon-arrow-right" aria-hidden="true"></i></a>
         </div>
     </div>
 </section>

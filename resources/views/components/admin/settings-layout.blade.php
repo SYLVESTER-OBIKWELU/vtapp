@@ -3,9 +3,9 @@
 
 @php
     $sections = [
-        ['Profile', route('settings.profile'), 'bi-person', request()->routeIs('settings.profile')],
-        ['Password', route('settings.password'), 'bi-shield-lock', request()->routeIs('settings.password')],
-        ['Appearance', route('settings.appearance'), 'bi-circle-half', request()->routeIs('settings.appearance')],
+        ['Profile', route('settings.profile'), 'icon-person', request()->routeIs('settings.profile')],
+        ['Password', route('settings.password'), 'icon-shield-lock', request()->routeIs('settings.password')],
+        ['Appearance', route('settings.appearance'), 'icon-circle-half', request()->routeIs('settings.appearance')],
     ];
 @endphp
 
@@ -21,7 +21,7 @@
                         'bg-raised text-fg shadow-sm ring-1 ring-line' => $active,
                         'text-muted hover:bg-raised/70 hover:text-fg' => ! $active,
                     ])>
-                    <i class="bi {{ $icon }} {{ $active ? 'text-accent' : 'text-subtle' }}" aria-hidden="true"></i> {{ $label }}
+                    <i class="icon {{ $icon }} {{ $active ? 'text-accent' : 'text-subtle' }}" aria-hidden="true"></i> {{ $label }}
                 </a>
             @endforeach
         </nav>

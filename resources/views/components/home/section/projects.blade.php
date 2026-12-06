@@ -32,7 +32,7 @@
                 <p class="lead">A selection of websites, applications and platforms we have designed and delivered.</p>
             </div>
             <a href="{{ route('portfolio') }}{{ $hasPortfolioWork ? '#work' : '' }}" class="btn btn-secondary self-start md:self-auto" data-reveal>
-                Full portfolio <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                Full portfolio <i class="icon icon-arrow-right" aria-hidden="true"></i>
             </a>
         </div>
 
@@ -56,20 +56,20 @@
                             @else
                                 <div class="relative flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-surface to-bg">
                                     <span class="flex size-12 items-center justify-center rounded-xl border border-line bg-raised text-xl text-accent" style="box-shadow: var(--shadow-lg)">
-                                        <i class="bi {{ match (strtolower($project['category'] ?? '')) { 'mobile' => 'bi-phone', 'cross-platform' => 'bi-laptop', 'open-source' => 'bi-github', 'design' => 'bi-bezier2', default => 'bi-window' } }}" aria-hidden="true"></i>
+                                        <i class="icon {{ match (strtolower($project['category'] ?? '')) { 'mobile' => 'icon-phone', 'cross-platform' => 'icon-laptop', 'open-source' => 'icon-github', 'design' => 'icon-bezier2', default => 'icon-window' } }}" aria-hidden="true"></i>
                                     </span>
                                     <span class="text-sm font-medium text-muted">{{ $project['title'] }}</span>
                                 </div>
                             @endif
                             <div class="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true">
                                 <span class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-[#0c0f17]">
-                                    View details <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                    View details <i class="icon icon-arrow-right" aria-hidden="true"></i>
                                 </span>
                             </div>
                             @if (!empty($project['image']))
                                 <button type="button" data-image-expand data-src="{{ $project['image'] }}" data-alt="{{ $project['title'] }} preview" aria-label="View full image of {{ $project['title'] }}"
                                     class="absolute right-2.5 top-2.5 z-10 flex size-9 items-center justify-center rounded-full border border-white/15 bg-ink/80 text-white transition-opacity hover:bg-ink md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100">
-                                    <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>
+                                    <i class="icon icon-arrows-angle-expand" aria-hidden="true"></i>
                                 </button>
                             @endif
                         </div>

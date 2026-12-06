@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '402')
-@section('icon', 'bi-credit-card')
+@section('icon', 'icon-credit-card')
 @section('title', 'Payment required')
 @section('message', 'This resource requires an active payment or subscription. If you believe this is a mistake, please contact us.')

@@ -5,7 +5,7 @@
 
 <label class="relative block w-full sm:max-w-xs">
     <span class="sr-only">{{ $placeholder }}</span>
-    <i class="bi bi-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-subtle" aria-hidden="true"></i>
+    <i class="icon icon-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-subtle" aria-hidden="true"></i>
     <input type="search" {{ $attributes->merge(['class' => 'field field-sm pl-9 pr-9', 'placeholder' => $placeholder, 'autocomplete' => 'off']) }}>
     @if ($model)
         <span wire:loading.delay wire:target="{{ $model }}" class="pointer-events-none absolute right-3 top-1/2 -mt-[7px]" aria-hidden="true">

@@ -22,7 +22,7 @@
                     <p class="text-sm text-muted">Founder &amp; Lead System Architect</p>
                 </div>
                 <span class="ml-auto flex size-9 items-center justify-center rounded-full border border-line text-fg transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white sm:ml-6">
-                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    <i class="icon icon-arrow-up-right" aria-hidden="true"></i>
                 </span>
             </a>
         </div>

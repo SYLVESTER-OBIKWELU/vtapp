@@ -65,7 +65,7 @@
             {{-- Experience --}}
             <div class="lg:col-span-7 lg:sticky lg:top-24 lg:self-start">
                 <h3 class="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[0.12em] text-subtle" data-reveal>
-                    <i class="bi bi-briefcase text-accent" aria-hidden="true"></i> Work experience
+                    <i class="icon icon-briefcase text-accent" aria-hidden="true"></i> Work experience
                 </h3>
                 <ol class="relative mt-6 space-y-5 border-l border-line-strong pl-8">
                     @foreach ($experience as $i => $item)
@@ -90,7 +90,7 @@
             {{-- Education --}}
             <div class="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
                 <h3 class="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[0.12em] text-subtle" data-reveal>
-                    <i class="bi bi-mortarboard text-accent" aria-hidden="true"></i> Education &amp; training
+                    <i class="icon icon-mortarboard text-accent" aria-hidden="true"></i> Education &amp; training
                 </h3>
                 <div class="card mt-6 divide-y divide-line" data-reveal style="--reveal-delay:.08s">
                     @foreach ($education as $item)

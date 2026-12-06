@@ -11,10 +11,10 @@
 @endphp
 
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <x-admin.stat label="Today" :value="(int) $stats->today" icon="bi-eye" hint="Since midnight" />
-    <x-admin.stat label="Last 7 days" :value="(int) $stats->week" icon="bi-calendar-week" tone="sky" hint="Including today" />
-    <x-admin.stat label="This month" :value="(int) $stats->month" icon="bi-graph-up-arrow" tone="violet" :hint="now()->format('F Y')" />
-    <x-admin.stat label="All time" :value="(int) $stats->total" icon="bi-globe2" tone="green" :hint="number_format((int) $stats->unique_ips) . ' unique IP addresses'" />
+    <x-admin.stat label="Today" :value="(int) $stats->today" icon="icon-eye" hint="Since midnight" />
+    <x-admin.stat label="Last 7 days" :value="(int) $stats->week" icon="icon-calendar-week" tone="sky" hint="Including today" />
+    <x-admin.stat label="This month" :value="(int) $stats->month" icon="icon-graph-up-arrow" tone="violet" :hint="now()->format('F Y')" />
+    <x-admin.stat label="All time" :value="(int) $stats->total" icon="icon-globe2" tone="green" :hint="number_format((int) $stats->unique_ips) . ' unique IP addresses'" />
 </div>
 
 <div class="mt-4 grid gap-4 lg:grid-cols-3">
@@ -45,13 +45,13 @@
 
     <section class="card p-5" aria-label="Breakdown">
         <p class="text-xs text-subtle">{{ $rangeLabel }}</p>
-        @foreach (['Top countries' => [$countries, 'bi-geo-alt'], 'Devices' => [$devices, 'bi-laptop']] as $heading => [$items, $icon])
+        @foreach (['Top countries' => [$countries, 'icon-geo-alt'], 'Devices' => [$devices, 'icon-laptop']] as $heading => [$items, $icon])
             <h2 @class(['text-sm font-semibold text-fg', 'mt-1' => $loop->first, 'mt-6' => ! $loop->first])>{{ $heading }}</h2>
             @forelse ($items as $item)
                 @php $pct = round($item['visits'] / $breakdownTotal * 100); @endphp
                 <div class="mt-3">
                     <div class="flex items-center justify-between gap-3 text-sm">
-                        <span class="flex min-w-0 items-center gap-2 text-fg"><i class="bi {{ $icon }} text-subtle" aria-hidden="true"></i><span class="truncate">{{ $item['label'] }}</span></span>
+                        <span class="flex min-w-0 items-center gap-2 text-fg"><i class="icon {{ $icon }} text-subtle" aria-hidden="true"></i><span class="truncate">{{ $item['label'] }}</span></span>
                         <span class="shrink-0 tabular-nums text-muted">{{ number_format($item['visits']) }} <span class="text-xs text-subtle">· {{ $pct }}%</span></span>
                     </div>
                     <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface">
@@ -93,13 +93,13 @@
                                 <td class="whitespace-nowrap font-mono text-xs text-fg">{{ $row->ip_address ?: '—' }}</td>
                                 <td class="max-w-[16rem]">
                                     <span class="flex items-center gap-2">
-                                        <i class="bi {{ in_array($location, ['', 'Unknown'], true) ? 'bi-question-circle' : ($location === 'Local Network' ? 'bi-house' : 'bi-geo-alt') }} text-subtle" aria-hidden="true"></i>
+                                        <i class="icon {{ in_array($location, ['', 'Unknown'], true) ? 'icon-question-circle' : ($location === 'Local Network' ? 'icon-house' : 'icon-geo-alt') }} text-subtle" aria-hidden="true"></i>
                                         <span class="truncate text-fg" title="{{ $location }}">{{ $location ?: 'Unknown' }}</span>
                                     </span>
                                 </td>
                                 <td>
                                     <span class="flex items-center gap-2 whitespace-nowrap">
-                                        <i class="bi {{ $deviceIcon }} text-subtle" aria-hidden="true"></i>
+                                        <i class="icon {{ $deviceIcon }} text-subtle" aria-hidden="true"></i>
                                         <span class="text-fg">{{ $type }}</span>
                                         @if ($os)<span class="text-xs text-subtle">{{ $os }}</span>@endif
                                     </span>
@@ -118,7 +118,7 @@
             </div>
             {{ $rows->links('components.admin.pagination') }}
         @else
-            <x-admin.empty icon="bi-graph-up" :title="$search || $range ? 'No ' . $plural . ' match these filters' : 'No ' . $plural . ' recorded yet'" :text="$search || $range ? 'Try a wider date range or a different search.' : $emptyText" />
+            <x-admin.empty icon="icon-graph-up" :title="$search || $range ? 'No ' . $plural . ' match these filters' : 'No ' . $plural . ' recorded yet'" :text="$search || $range ? 'Try a wider date range or a different search.' : $emptyText" />
         @endif
     </div>
 </section>

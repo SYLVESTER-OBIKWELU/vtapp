@@ -19,7 +19,7 @@
                             <button type="button" wire:click="setRating({{ $i }})" role="radio" aria-checked="{{ $rating == $i ? 'true' : 'false' }}"
                                 class="flex size-9 items-center justify-center rounded-md text-xl transition-colors hover:bg-surface {{ $i <= $rating ? 'text-amber-500' : 'text-line-strong hover:text-amber-400' }}"
                                 title="{{ $i }} {{ \Illuminate\Support\Str::plural('star', $i) }}">
-                                <i class="bi {{ $i <= $rating ? 'bi-star-fill' : 'bi-star' }}" aria-hidden="true"></i>
+                                <i class="icon {{ $i <= $rating ? 'icon-star-fill' : 'icon-star' }}" aria-hidden="true"></i>
                             </button>
                         @endfor
                         <span class="ml-2 text-sm text-muted">{{ $rating }} / 5</span>
@@ -75,18 +75,18 @@
             <div class="mt-4 flex items-center gap-4">
                 @if ($upload && method_exists($upload, 'temporaryUrl'))
                     <img src="{{ $upload->temporaryUrl() }}" alt="" class="size-16 shrink-0 rounded-full border border-line object-cover">
-                    <button type="button" class="btn btn-ghost btn-sm" wire:click="{{ $removeUpload }}"><i class="bi bi-x-lg" aria-hidden="true"></i> Remove</button>
+                    <button type="button" class="btn btn-ghost btn-sm" wire:click="{{ $removeUpload }}"><i class="icon icon-x-lg" aria-hidden="true"></i> Remove</button>
                 @elseif ($existing)
                     <x-admin.review-avatar :path="$existing" :name="$name" size="size-16 text-xl" />
-                    <button type="button" class="btn btn-ghost btn-sm" wire:click="removeExistingImage" wire:confirm="Remove this photo?"><i class="bi bi-trash3" aria-hidden="true"></i> Remove</button>
+                    <button type="button" class="btn btn-ghost btn-sm" wire:click="removeExistingImage" wire:confirm="Remove this photo?"><i class="icon icon-trash3" aria-hidden="true"></i> Remove</button>
                 @else
                     <x-admin.review-avatar :name="$name" size="size-16 text-xl" />
                     <span class="text-xs text-subtle">No photo: the initial is shown instead.</span>
                 @endif
             </div>
             <label class="mt-4 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line-strong px-4 py-5 text-sm text-muted transition-colors hover:border-accent hover:text-fg">
-                <span wire:loading.remove wire:target="reviewer_image"><i class="bi bi-upload mr-1" aria-hidden="true"></i> {{ $upload || $existing ? 'Replace photo' : 'Upload photo' }}</span>
-                <span wire:loading wire:target="reviewer_image"><i class="bi bi-arrow-repeat mr-1 animate-spin" aria-hidden="true"></i> Uploading…</span>
+                <span wire:loading.remove wire:target="reviewer_image"><i class="icon icon-upload mr-1" aria-hidden="true"></i> {{ $upload || $existing ? 'Replace photo' : 'Upload photo' }}</span>
+                <span wire:loading wire:target="reviewer_image"><i class="icon icon-arrow-repeat mr-1 animate-spin" aria-hidden="true"></i> Uploading…</span>
                 <span class="text-xs text-subtle">Square image, up to 2 MB</span>
                 <input type="file" wire:model="reviewer_image" accept="image/*" class="sr-only">
             </label>
@@ -106,7 +106,7 @@
             <details class="group rounded-lg border border-line">
                 <summary class="flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-sm font-medium text-muted">
                     Advanced
-                    <i class="bi bi-chevron-down text-xs transition-transform group-open:rotate-180" aria-hidden="true"></i>
+                    <i class="icon icon-chevron-down text-xs transition-transform group-open:rotate-180" aria-hidden="true"></i>
                 </summary>
                 <div class="border-t border-line px-3.5 py-3">
                     <label class="field-label" for="gradient_color">Legacy accent colour</label>
@@ -124,8 +124,8 @@
         <div class="flex gap-2">
             <a href="{{ route('admin.reviews.index') }}" wire:navigate class="btn btn-secondary flex-1">Cancel</a>
             <button type="submit" class="btn btn-primary flex-1" wire:loading.attr="disabled" wire:target="save,reviewer_image">
-                <i class="bi bi-check2" wire:loading.remove wire:target="save" aria-hidden="true"></i>
-                <i class="bi bi-arrow-repeat animate-spin" wire:loading wire:target="save" aria-hidden="true"></i>
+                <i class="icon icon-check2" wire:loading.remove wire:target="save" aria-hidden="true"></i>
+                <i class="icon icon-arrow-repeat animate-spin" wire:loading wire:target="save" aria-hidden="true"></i>
                 {{ $submitLabel }}
             </button>
         </div>

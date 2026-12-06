@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', isset($exception) ? (string) $exception->getStatusCode() : '400')
-@section('icon', 'bi-exclamation-circle')
+@section('icon', 'icon-exclamation-circle')
 @section('title', 'Request could not be completed')
 @section('message', 'Something about this request was not quite right. Please go back and try again.')

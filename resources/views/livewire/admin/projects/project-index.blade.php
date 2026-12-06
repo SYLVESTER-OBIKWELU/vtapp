@@ -1,15 +1,15 @@
 <div>
     <x-admin.page-header title="Projects" subtitle="Work shown on the homepage carousel and your portfolio.">
         <x-slot:actions>
-            <a href="{{ route('admin.projects.create') }}" wire:navigate class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> New project</a>
+            <a href="{{ route('admin.projects.create') }}" wire:navigate class="btn btn-primary"><i class="icon icon-plus-lg" aria-hidden="true"></i> New project</a>
         </x-slot:actions>
     </x-admin.page-header>
 
     <div class="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-admin.stat label="All projects" :value="(int) $counts->total" icon="bi-kanban" />
-        <x-admin.stat label="Active" :value="(int) $counts->active" icon="bi-check2-circle" tone="green" hint="Visible on the website" />
-        <x-admin.stat label="On homepage" :value="(int) $counts->homepage" icon="bi-house" tone="sky" hint="Carousel shows up to 12" />
-        <x-admin.stat label="On portfolio" :value="(int) $counts->portfolio" icon="bi-person-badge" tone="violet" />
+        <x-admin.stat label="All projects" :value="(int) $counts->total" icon="icon-kanban" />
+        <x-admin.stat label="Active" :value="(int) $counts->active" icon="icon-check2-circle" tone="green" hint="Visible on the website" />
+        <x-admin.stat label="On homepage" :value="(int) $counts->homepage" icon="icon-house" tone="sky" hint="Carousel shows up to 12" />
+        <x-admin.stat label="On portfolio" :value="(int) $counts->portfolio" icon="icon-person-badge" tone="violet" />
     </div>
 
     <section class="card">
@@ -59,7 +59,7 @@
                                                 @if ($project->featured_image_url)
                                                     <img src="{{ $project->featured_image_url }}" alt="" loading="lazy" decoding="async" class="size-full object-cover object-top">
                                                 @else
-                                                    <span class="flex size-full items-center justify-center text-lg text-subtle"><i class="bi bi-image" aria-hidden="true"></i></span>
+                                                    <span class="flex size-full items-center justify-center text-lg text-subtle"><i class="icon icon-image" aria-hidden="true"></i></span>
                                                 @endif
                                             </div>
                                             <div class="min-w-0">
@@ -97,20 +97,20 @@
                                     </td>
                                     <td>
                                         <div class="flex items-center justify-center gap-0.5">
-                                            <button type="button" class="icon-btn size-7" wire:click="nudgeOrder({{ $project->id }}, -1)" @disabled($project->display_order <= 0) title="Move earlier"><i class="bi bi-chevron-up" aria-hidden="true"></i></button>
+                                            <button type="button" class="icon-btn size-7" wire:click="nudgeOrder({{ $project->id }}, -1)" @disabled($project->display_order <= 0) title="Move earlier"><i class="icon icon-chevron-up" aria-hidden="true"></i></button>
                                             <span class="w-6 text-center font-mono text-xs tabular-nums text-fg">{{ $project->display_order }}</span>
-                                            <button type="button" class="icon-btn size-7" wire:click="nudgeOrder({{ $project->id }}, 1)" title="Move later"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                                            <button type="button" class="icon-btn size-7" wire:click="nudgeOrder({{ $project->id }}, 1)" title="Move later"><i class="icon icon-chevron-down" aria-hidden="true"></i></button>
                                         </div>
                                     </td>
                                     <td class="whitespace-nowrap text-right">
                                         @if ($project->live_url && $project->live_url !== '#')
-                                            <a href="{{ $project->live_url }}" target="_blank" rel="noopener" class="icon-btn" title="Open live site"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                                            <a href="{{ $project->live_url }}" target="_blank" rel="noopener" class="icon-btn" title="Open live site"><i class="icon icon-box-arrow-up-right" aria-hidden="true"></i></a>
                                         @endif
                                         @if (! $project->show_on_homepage || ! $project->show_on_portfolio)
-                                            <button type="button" class="icon-btn" wire:click="showOnBoth({{ $project->id }})" title="Show on homepage and portfolio"><i class="bi bi-layers" aria-hidden="true"></i></button>
+                                            <button type="button" class="icon-btn" wire:click="showOnBoth({{ $project->id }})" title="Show on homepage and portfolio"><i class="icon icon-layers" aria-hidden="true"></i></button>
                                         @endif
-                                        <a href="{{ route('admin.projects.edit', $project) }}" wire:navigate class="icon-btn" title="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                                        <button type="button" class="icon-btn icon-btn-danger" wire:click="deleteProject({{ $project->id }})" wire:confirm="Delete &quot;{{ $project->title }}&quot;? Its uploaded images are removed too. This cannot be undone." title="Delete"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                                        <a href="{{ route('admin.projects.edit', $project) }}" wire:navigate class="icon-btn" title="Edit"><i class="icon icon-pencil" aria-hidden="true"></i></a>
+                                        <button type="button" class="icon-btn icon-btn-danger" wire:click="deleteProject({{ $project->id }})" wire:confirm="Delete &quot;{{ $project->title }}&quot;? Its uploaded images are removed too. This cannot be undone." title="Delete"><i class="icon icon-trash3" aria-hidden="true"></i></button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -119,11 +119,11 @@
                 </div>
                 {{ $projects->links('components.admin.pagination') }}
             @else
-                <x-admin.empty icon="bi-kanban"
+                <x-admin.empty icon="icon-kanban"
                     :title="$search || $category || $status ? 'No projects match your filters' : 'No projects yet'"
                     :text="$search || $category || $status ? 'Try a different search, category or status.' : 'Add your first project to show it on the website.'">
                     @unless ($search || $category || $status)
-                        <a href="{{ route('admin.projects.create') }}" wire:navigate class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> New project</a>
+                        <a href="{{ route('admin.projects.create') }}" wire:navigate class="btn btn-primary"><i class="icon icon-plus-lg" aria-hidden="true"></i> New project</a>
                     @endunless
                 </x-admin.empty>
             @endif

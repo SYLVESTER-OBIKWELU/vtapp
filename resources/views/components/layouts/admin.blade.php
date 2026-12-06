@@ -4,26 +4,26 @@
     $user = auth()->user();
     $nav = [
         'Overview' => [
-            ['Dashboard', route('dashboard'), 'bi-grid-1x2', request()->routeIs('dashboard')],
+            ['Dashboard', route('dashboard'), 'icon-grid-1x2', request()->routeIs('dashboard')],
         ],
         // With an added mailbox selected, only its Inbox and Compose apply.
         'Inbox' => \App\Support\CurrentMailbox::isDefault() ? [
-            ['Inbox', route('admin.inbox'), 'bi-envelope', request()->routeIs('admin.inbox'), $inboxUnread ?? 0],
-            ['Website enquiries', route('messages'), 'bi-chat-square-text', request()->routeIs('messages'), $newMessages ?? 0],
-            ['Compose', route('admin.compose'), 'bi-pencil-square', request()->routeIs('admin.compose')],
-            ['Responses', route('responses'), 'bi-reply', request()->routeIs('responses')],
-            ['Newsletter', route('newsletter'), 'bi-envelope-paper', request()->routeIs('newsletter')],
+            ['Inbox', route('admin.inbox'), 'icon-envelope', request()->routeIs('admin.inbox'), $inboxUnread ?? 0],
+            ['Website enquiries', route('messages'), 'icon-chat-square-text', request()->routeIs('messages'), $newMessages ?? 0],
+            ['Compose', route('admin.compose'), 'icon-pencil-square', request()->routeIs('admin.compose')],
+            ['Responses', route('responses'), 'icon-reply', request()->routeIs('responses')],
+            ['Newsletter', route('newsletter'), 'icon-envelope-paper', request()->routeIs('newsletter')],
         ] : [
-            ['Inbox', route('admin.inbox'), 'bi-envelope', request()->routeIs('admin.inbox'), $inboxUnread ?? 0],
-            ['Compose', route('admin.compose'), 'bi-pencil-square', request()->routeIs('admin.compose')],
+            ['Inbox', route('admin.inbox'), 'icon-envelope', request()->routeIs('admin.inbox'), $inboxUnread ?? 0],
+            ['Compose', route('admin.compose'), 'icon-pencil-square', request()->routeIs('admin.compose')],
         ],
         'Analytics' => [
-            ['Site visitors', route('visitors'), 'bi-graph-up', request()->routeIs('visitors')],
-            ['Portfolio views', route('view_portfolio'), 'bi-person-badge', request()->routeIs('view_portfolio')],
+            ['Site visitors', route('visitors'), 'icon-graph-up', request()->routeIs('visitors')],
+            ['Portfolio views', route('view_portfolio'), 'icon-person-badge', request()->routeIs('view_portfolio')],
         ],
         'Content' => [
-            ['Projects', route('admin.projects.index'), 'bi-kanban', request()->routeIs('admin.projects.*')],
-            ['Reviews', route('admin.reviews.index'), 'bi-star', request()->routeIs('admin.reviews.*')],
+            ['Projects', route('admin.projects.index'), 'icon-kanban', request()->routeIs('admin.projects.*')],
+            ['Reviews', route('admin.reviews.index'), 'icon-star', request()->routeIs('admin.reviews.*')],
         ],
     ];
 @endphp
@@ -45,7 +45,7 @@
                 <span class="text-[0.9375rem] font-semibold tracking-tight">VTAPP <span class="font-normal text-white/50">Admin</span></span>
             </a>
             <button type="button" class="icon-btn text-white/70 hover:bg-white/10 hover:text-white lg:hidden" data-sidebar-close aria-label="Close navigation">
-                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                <i class="icon icon-x-lg" aria-hidden="true"></i>
             </button>
         </div>
 
@@ -64,10 +64,10 @@
 
         <div class="border-t border-white/[0.07] p-3">
             <a href="{{ route('home') }}" target="_blank" rel="noopener" class="adm-nav-item">
-                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> View website
+                <i class="icon icon-box-arrow-up-right" aria-hidden="true"></i> View website
             </a>
             <a href="{{ route('settings.profile') }}" wire:navigate class="adm-nav-item" @if (request()->routeIs('settings.*')) aria-current="page" @endif>
-                <i class="bi bi-gear" aria-hidden="true"></i> Settings
+                <i class="icon icon-gear" aria-hidden="true"></i> Settings
             </a>
             <div class="mt-2 flex items-center gap-3 rounded-lg bg-white/[0.05] p-2.5">
                 <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-white">{{ $user->initials() }}</span>
@@ -78,7 +78,7 @@
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="icon-btn text-white/60 hover:bg-white/10 hover:text-white" title="Sign out" aria-label="Sign out">
-                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                        <i class="icon icon-box-arrow-right" aria-hidden="true"></i>
                     </button>
                 </form>
             </div>
@@ -90,13 +90,13 @@
         {{-- Top bar --}}
         <header class="adm-topbar">
             <button type="button" class="icon-btn -ml-1 lg:hidden" data-sidebar-toggle aria-expanded="false" aria-label="Open navigation">
-                <i class="bi bi-list text-xl" aria-hidden="true"></i>
+                <i class="icon icon-list text-xl" aria-hidden="true"></i>
             </button>
             <p class="truncate text-sm font-medium text-muted">{{ $title ?? 'Dashboard' }}</p>
 
             <div class="ml-auto flex items-center gap-2 sm:gap-3">
                 <a href="{{ route('admin.compose') }}" wire:navigate class="btn btn-primary btn-sm hidden sm:inline-flex">
-                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Compose
+                    <i class="icon icon-pencil-square" aria-hidden="true"></i> Compose
                 </a>
                 <x-site.theme-switch />
             </div>

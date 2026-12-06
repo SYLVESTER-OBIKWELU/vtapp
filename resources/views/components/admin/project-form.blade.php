@@ -31,7 +31,7 @@
                         <label class="field-label" for="slug">Slug</label>
                         <div class="flex gap-2">
                             <input id="slug" type="text" wire:model.blur="slug" class="field font-mono" placeholder="geezerz-fc" maxlength="255">
-                            <button type="button" class="btn btn-secondary shrink-0 px-3" wire:click="generateSlug" title="Generate from title"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span class="sr-only">Generate from title</span></button>
+                            <button type="button" class="btn btn-secondary shrink-0 px-3" wire:click="generateSlug" title="Generate from title"><i class="icon icon-arrow-repeat" aria-hidden="true"></i><span class="sr-only">Generate from title</span></button>
                         </div>
                         <span class="field-hint">Lowercase letters, numbers and dashes. Generated from the title if left empty.</span>
                         @error('slug') <span class="field-error">{{ $message }}</span> @enderror
@@ -75,9 +75,9 @@
                 <textarea id="full_description" wire:model.blur="full_description" rows="14" class="field font-mono text-[0.8125rem] leading-relaxed"
                     placeholder="Overview paragraph…&#10;&#10;Key features&#10;- First feature&#10;- Second feature"></textarea>
                 <div class="mt-2 grid gap-1 text-xs text-subtle sm:grid-cols-3">
-                    <span><i class="bi bi-paragraph mr-1" aria-hidden="true"></i> Blank line starts a new paragraph</span>
-                    <span><i class="bi bi-list-ul mr-1" aria-hidden="true"></i> Lines starting with "- " become a list</span>
-                    <span><i class="bi bi-type-h3 mr-1" aria-hidden="true"></i> A line just above a list is its heading</span>
+                    <span><i class="icon icon-paragraph mr-1" aria-hidden="true"></i> Blank line starts a new paragraph</span>
+                    <span><i class="icon icon-list-ul mr-1" aria-hidden="true"></i> Lines starting with "- " become a list</span>
+                    <span><i class="icon icon-type-h3 mr-1" aria-hidden="true"></i> A line just above a list is its heading</span>
                 </div>
                 @error('full_description') <span class="field-error">{{ $message }}</span> @enderror
             </div>
@@ -90,12 +90,12 @@
             </header>
             <div class="grid gap-5 p-5 sm:p-6 md:grid-cols-3">
                 @foreach ([
-                    'live_url' => ['Live site', 'bi-globe2', 'https://example.com'],
-                    'github_url' => ['Source code', 'bi-github', 'https://github.com/…'],
-                    'video_url' => ['Demo video', 'bi-play-circle', 'https://youtube.com/…'],
+                    'live_url' => ['Live site', 'icon-globe2', 'https://example.com'],
+                    'github_url' => ['Source code', 'icon-github', 'https://github.com/…'],
+                    'video_url' => ['Demo video', 'icon-play-circle', 'https://youtube.com/…'],
                 ] as $field => [$label, $icon, $placeholder])
                     <div>
-                        <label class="field-label" for="{{ $field }}"><i class="bi {{ $icon }} mr-1 text-subtle" aria-hidden="true"></i> {{ $label }}</label>
+                        <label class="field-label" for="{{ $field }}"><i class="icon {{ $icon }} mr-1 text-subtle" aria-hidden="true"></i> {{ $label }}</label>
                         <input id="{{ $field }}" type="url" wire:model.blur="{{ $field }}" class="field" placeholder="{{ $placeholder }}">
                         @error($field) <span class="field-error">{{ $message }}</span> @enderror
                     </div>
@@ -110,7 +110,7 @@
                     <span class="block text-sm font-semibold text-fg">Advanced</span>
                     <span class="block text-xs text-subtle">Legacy accent colour and an optional guide.</span>
                 </span>
-                <i class="bi bi-chevron-down text-subtle transition-transform group-open:rotate-180" aria-hidden="true"></i>
+                <i class="icon icon-chevron-down text-subtle transition-transform group-open:rotate-180" aria-hidden="true"></i>
             </summary>
             <div class="space-y-5 border-t border-line p-5 sm:p-6">
                 <div>
@@ -156,8 +156,8 @@
             <div class="flex gap-2 rounded-b-xl border-t border-line bg-surface/60 p-4">
                 <a href="{{ route('admin.projects.index') }}" wire:navigate class="btn btn-secondary flex-1">Cancel</a>
                 <button type="submit" class="btn btn-primary flex-1" wire:loading.attr="disabled" wire:target="save, featured_image, {{ $galleryModel }}">
-                    <i class="bi bi-check2" wire:loading.remove wire:target="save" aria-hidden="true"></i>
-                    <i class="bi bi-arrow-repeat animate-spin" wire:loading wire:target="save" aria-hidden="true"></i>
+                    <i class="icon icon-check2" wire:loading.remove wire:target="save" aria-hidden="true"></i>
+                    <i class="icon icon-arrow-repeat animate-spin" wire:loading wire:target="save" aria-hidden="true"></i>
                     {{ $editing ? 'Save changes' : 'Create project' }}
                 </button>
             </div>
@@ -177,20 +177,20 @@
                     <div class="mt-3 flex flex-wrap items-center gap-2">
                         @if ($hasNewFeatured)
                             <span class="badge badge-accent">New image, saved on submit</span>
-                            <button type="button" class="btn btn-ghost btn-sm ml-auto" wire:click="{{ $editing ? 'clearNewFeaturedImage' : 'removeFeaturedImage' }}"><i class="bi bi-x-lg" aria-hidden="true"></i> Discard</button>
+                            <button type="button" class="btn btn-ghost btn-sm ml-auto" wire:click="{{ $editing ? 'clearNewFeaturedImage' : 'removeFeaturedImage' }}"><i class="icon icon-x-lg" aria-hidden="true"></i> Discard</button>
                         @else
                             <label class="btn btn-secondary btn-sm cursor-pointer">
-                                <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Replace
+                                <i class="icon icon-arrow-repeat" aria-hidden="true"></i> Replace
                                 <input type="file" wire:model="featured_image" accept="image/*" class="sr-only">
                             </label>
-                            <button type="button" class="btn btn-ghost btn-sm text-red-600 dark:text-red-400" wire:click="removeFeaturedImage" wire:confirm="Remove the preview image from this project?"><i class="bi bi-trash3" aria-hidden="true"></i> Remove</button>
+                            <button type="button" class="btn btn-ghost btn-sm text-red-600 dark:text-red-400" wire:click="removeFeaturedImage" wire:confirm="Remove the preview image from this project?"><i class="icon icon-trash3" aria-hidden="true"></i> Remove</button>
                         @endif
                     </div>
                 @else
                     <label class="flex aspect-[16/10] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-strong text-center text-sm text-muted transition-colors hover:border-accent hover:text-fg">
-                        <span wire:loading.remove wire:target="featured_image"><i class="bi bi-image text-2xl text-subtle" aria-hidden="true"></i></span>
+                        <span wire:loading.remove wire:target="featured_image"><i class="icon icon-image text-2xl text-subtle" aria-hidden="true"></i></span>
                         <span wire:loading.remove wire:target="featured_image">Choose an image</span>
-                        <span wire:loading wire:target="featured_image"><i class="bi bi-arrow-repeat animate-spin" aria-hidden="true"></i> Uploading…</span>
+                        <span wire:loading wire:target="featured_image"><i class="icon icon-arrow-repeat animate-spin" aria-hidden="true"></i> Uploading…</span>
                         <span class="text-xs text-subtle">JPG, PNG or WebP, up to 4 MB</span>
                         <input type="file" wire:model="featured_image" accept="image/*" class="sr-only">
                     </label>
@@ -216,9 +216,9 @@
                                 @endif
                                 <div class="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-ink/70 p-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                                     @unless ($image->is_primary)
-                                        <button type="button" class="flex size-6 items-center justify-center rounded text-xs text-white hover:bg-white/20" wire:click="setAsPrimary({{ $image->id }})" title="Set as primary"><i class="bi bi-star" aria-hidden="true"></i></button>
+                                        <button type="button" class="flex size-6 items-center justify-center rounded text-xs text-white hover:bg-white/20" wire:click="setAsPrimary({{ $image->id }})" title="Set as primary"><i class="icon icon-star" aria-hidden="true"></i></button>
                                     @endunless
-                                    <button type="button" class="flex size-6 items-center justify-center rounded text-xs text-white hover:bg-red-500/80" wire:click="removeExistingImage({{ $image->id }})" wire:confirm="Remove this image?" title="Remove"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                                    <button type="button" class="flex size-6 items-center justify-center rounded text-xs text-white hover:bg-red-500/80" wire:click="removeExistingImage({{ $image->id }})" wire:confirm="Remove this image?" title="Remove"><i class="icon icon-trash3" aria-hidden="true"></i></button>
                                 </div>
                             </div>
                         @endforeach
@@ -231,7 +231,7 @@
                             @if (method_exists($image, 'temporaryUrl'))
                                 <div class="relative overflow-hidden rounded-md border border-accent/40 bg-surface" wire:key="new-img-{{ $index }}">
                                     <img src="{{ $image->temporaryUrl() }}" alt="" class="aspect-square w-full object-cover">
-                                    <button type="button" class="absolute right-1 top-1 flex size-6 items-center justify-center rounded bg-ink/70 text-xs text-white hover:bg-red-500/80" wire:click="{{ $removeNewGallery }}({{ $index }})" title="Remove"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                                    <button type="button" class="absolute right-1 top-1 flex size-6 items-center justify-center rounded bg-ink/70 text-xs text-white hover:bg-red-500/80" wire:click="{{ $removeNewGallery }}({{ $index }})" title="Remove"><i class="icon icon-x-lg" aria-hidden="true"></i></button>
                                 </div>
                             @endif
                         @endforeach
@@ -239,8 +239,8 @@
                 @endif
 
                 <label class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong px-4 py-3 text-sm text-muted transition-colors hover:border-accent hover:text-fg">
-                    <span wire:loading.remove wire:target="{{ $galleryModel }}"><i class="bi bi-images" aria-hidden="true"></i> Add images</span>
-                    <span wire:loading wire:target="{{ $galleryModel }}"><i class="bi bi-arrow-repeat animate-spin" aria-hidden="true"></i> Uploading…</span>
+                    <span wire:loading.remove wire:target="{{ $galleryModel }}"><i class="icon icon-images" aria-hidden="true"></i> Add images</span>
+                    <span wire:loading wire:target="{{ $galleryModel }}"><i class="icon icon-arrow-repeat animate-spin" aria-hidden="true"></i> Uploading…</span>
                     <input type="file" wire:model="{{ $galleryModel }}" accept="image/*" multiple class="sr-only">
                 </label>
                 <span class="field-hint">Choosing files again replaces the new (unsaved) selection.</span>

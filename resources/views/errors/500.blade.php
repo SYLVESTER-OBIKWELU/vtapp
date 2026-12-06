@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '500')
-@section('icon', 'bi-tools')
+@section('icon', 'icon-tools')
 @section('title', 'Something went wrong')
 @section('message', 'An unexpected error occurred on our side. It has been logged and we are looking into it. Please try again shortly.')

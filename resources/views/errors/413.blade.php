@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '413')
-@section('icon', 'bi-file-earmark-arrow-up')
+@section('icon', 'icon-file-earmark-arrow-up')
 @section('title', 'Upload too large')
 @section('message', 'The file or form you submitted is larger than the server allows. Please reduce its size and try again.')

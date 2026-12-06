@@ -8,7 +8,7 @@
             <span class="block text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-white/45">{{ $current ? 'Mailbox' : 'Default mailbox' }}</span>
             <span class="block truncate text-sm font-medium text-white">{{ $current?->name ?: ($currentEmail ?: 'Not configured') }}</span>
         </span>
-        <i class="bi bi-chevron-expand text-white/50" aria-hidden="true"></i>
+        <i class="icon icon-chevron-expand text-white/50" aria-hidden="true"></i>
     </button>
 
     <div x-show="open" x-cloak x-transition.opacity.duration.120ms
@@ -18,28 +18,28 @@
             <li>
                 <button type="button" wire:click="select(null)" role="option" @if (! $current) aria-selected="true" @endif
                     class="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-surface">
-                    <i class="bi bi-house-door text-subtle" aria-hidden="true"></i>
+                    <i class="icon icon-house-door text-subtle" aria-hidden="true"></i>
                     <span class="min-w-0 flex-1">
                         <span class="block truncate text-sm font-medium">{{ $defaultEmail ?: 'Default mailbox' }}</span>
                         <span class="block text-xs text-subtle">Default (.env)</span>
                     </span>
-                    @if (! $current)<i class="bi bi-check2 text-accent" aria-hidden="true"></i>@endif
+                    @if (! $current)<i class="icon icon-check2 text-accent" aria-hidden="true"></i>@endif
                 </button>
             </li>
             @foreach ($mailboxes as $box)
                 <li wire:key="mbx-{{ $box->id }}" class="group flex items-center">
                     <button type="button" wire:click="select({{ $box->id }})" role="option" @if ($current?->id === $box->id) aria-selected="true" @endif
                         class="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-surface">
-                        <i class="bi bi-envelope text-subtle" aria-hidden="true"></i>
+                        <i class="icon icon-envelope text-subtle" aria-hidden="true"></i>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-sm font-medium">{{ $box->name ?: $box->email }}</span>
                             @if ($box->name)<span class="block truncate text-xs text-subtle">{{ $box->email }}</span>@endif
                         </span>
-                        @if ($current?->id === $box->id)<i class="bi bi-check2 text-accent" aria-hidden="true"></i>@endif
+                        @if ($current?->id === $box->id)<i class="icon icon-check2 text-accent" aria-hidden="true"></i>@endif
                     </button>
                     <button type="button" class="icon-btn icon-btn-danger mr-1 opacity-60 group-hover:opacity-100" title="Remove mailbox"
                         wire:click="remove({{ $box->id }})" wire:confirm="Remove {{ $box->email }} from the admin? Its synced copy is deleted here; nothing is deleted from Hostinger.">
-                        <i class="bi bi-x-lg text-xs" aria-hidden="true"></i>
+                        <i class="icon icon-x-lg text-xs" aria-hidden="true"></i>
                     </button>
                 </li>
             @endforeach
@@ -47,7 +47,7 @@
         <div class="border-t border-line p-1">
             <button type="button" wire:click="openAdd" x-on:click="open = false"
                 class="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left text-sm font-medium text-accent transition-colors hover:bg-surface">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add mailbox
+                <i class="icon icon-plus-lg" aria-hidden="true"></i> Add mailbox
             </button>
         </div>
     </div>
@@ -77,7 +77,7 @@
                 </form>
                 <x-slot:footer>
                     <button type="button" class="btn btn-secondary" wire:click="closeAdd">Cancel</button>
-                    <button type="submit" form="add-mailbox" class="btn btn-primary"><i class="bi bi-shield-check" aria-hidden="true"></i> Verify and add</button>
+                    <button type="submit" form="add-mailbox" class="btn btn-primary"><i class="icon icon-shield-check" aria-hidden="true"></i> Verify and add</button>
                 </x-slot:footer>
             </x-admin.modal>
         </div>

@@ -14,7 +14,7 @@
 
             @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! auth()->user()->hasVerifiedEmail())
                 <div class="mt-3 flex items-start gap-3 rounded-lg border border-amber-500/25 bg-amber-500/10 p-3.5 text-sm text-amber-800 dark:text-amber-300">
-                    <i class="bi bi-exclamation-triangle mt-0.5" aria-hidden="true"></i>
+                    <i class="icon icon-exclamation-triangle mt-0.5" aria-hidden="true"></i>
                     <div>
                         <p>Your email address is unverified.</p>
                         <button type="button" class="mt-1 font-medium underline underline-offset-4 hover:no-underline" wire:click.prevent="resendVerificationNotification">
@@ -30,7 +30,7 @@
 
         <div class="flex items-center gap-3 pt-1">
             <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="updateProfileInformation">
-                <i class="bi bi-arrow-repeat animate-spin" wire:loading wire:target="updateProfileInformation" aria-hidden="true"></i>
+                <i class="icon icon-arrow-repeat animate-spin" wire:loading wire:target="updateProfileInformation" aria-hidden="true"></i>
                 Save changes
             </button>
         </div>

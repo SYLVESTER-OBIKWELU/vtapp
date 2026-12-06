@@ -36,7 +36,7 @@
                 <details class="faq-item card group px-6 transition-colors open:border-line-strong" data-reveal>
                     <summary>
                         <span>{{ $faq['q'] }}</span>
-                        <span class="flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface"><i class="bi bi-plus-lg faq-icon !mt-0 text-sm" aria-hidden="true"></i></span>
+                        <span class="flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface"><i class="icon icon-plus-lg faq-icon !mt-0 text-sm" aria-hidden="true"></i></span>
                     </summary>
                     <p class="pb-6 pr-10 text-sm leading-relaxed text-muted">{{ $faq['a'] }}</p>
                 </details>

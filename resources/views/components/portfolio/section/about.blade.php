@@ -11,7 +11,7 @@
                         <p class="text-sm font-semibold">Based in Awka / Abuja, Nigeria</p>
                         <p class="text-xs text-white/60">Working with clients locally and remotely</p>
                     </div>
-                    <i class="bi bi-geo-alt text-lg text-[#8fa2ff]" aria-hidden="true"></i>
+                    <i class="icon icon-geo-alt text-lg text-[#8fa2ff]" aria-hidden="true"></i>
                 </div>
             </div>
         </div>
@@ -37,13 +37,13 @@
 
             <dl class="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2" data-reveal style="--reveal-delay:.08s">
                 @foreach ([
-                    ['bi-person', 'Name', 'Sylvester Obikwelu', null],
-                    ['bi-geo-alt', 'Location', 'Awka / Abuja, Nigeria', null],
-                    ['bi-envelope', 'Email', 'theopensly@gmail.com', 'mailto:theopensly@gmail.com'],
-                    ['bi-circle-fill', 'Availability', 'Open to new engagements', null],
+                    ['icon-person', 'Name', 'Sylvester Obikwelu', null],
+                    ['icon-geo-alt', 'Location', 'Awka / Abuja, Nigeria', null],
+                    ['icon-envelope', 'Email', 'theopensly@gmail.com', 'mailto:theopensly@gmail.com'],
+                    ['icon-circle-fill', 'Availability', 'Open to new engagements', null],
                 ] as [$icon, $label, $value, $href])
                     <div class="flex items-center gap-4 bg-raised px-5 py-4">
-                        <span class="icon-tile {{ $label === 'Availability' ? '!text-emerald-500 [&_i]:text-[8px]' : '' }}"><i class="bi {{ $icon }}" aria-hidden="true"></i></span>
+                        <span class="icon-tile {{ $label === 'Availability' ? '!text-emerald-500 [&_i]:text-[8px]' : '' }}"><i class="icon {{ $icon }}" aria-hidden="true"></i></span>
                         <div class="min-w-0">
                             <dt class="text-xs text-muted">{{ $label }}</dt>
                             <dd class="truncate text-sm font-medium text-fg">

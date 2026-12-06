@@ -18,7 +18,7 @@
             @error($field) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror>
         <button type="button" x-on:click="show = !show" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-subtle transition-colors hover:text-fg"
             x-bind:aria-label="show ? 'Hide password' : 'Show password'" x-bind:aria-pressed="show.toString()">
-            <i class="bi" x-bind:class="show ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+            <i class="icon" x-bind:class="show ? 'icon-eye-slash' : 'icon-eye'" aria-hidden="true"></i>
         </button>
     </div>
     @error($field) <span id="{{ $id }}-error" class="field-error">{{ $message }}</span> @enderror

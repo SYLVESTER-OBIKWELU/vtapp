@@ -1,16 +1,16 @@
 <div>
     <x-admin.page-header title="Welcome back, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}" subtitle="Here is what is happening across your website today.">
         <x-slot:actions>
-            <a href="{{ route('admin.projects.create') }}" wire:navigate class="btn btn-secondary"><i class="bi bi-plus-lg" aria-hidden="true"></i> New project</a>
-            <a href="{{ route('admin.compose') }}" wire:navigate class="btn btn-primary"><i class="bi bi-pencil-square" aria-hidden="true"></i> Compose email</a>
+            <a href="{{ route('admin.projects.create') }}" wire:navigate class="btn btn-secondary"><i class="icon icon-plus-lg" aria-hidden="true"></i> New project</a>
+            <a href="{{ route('admin.compose') }}" wire:navigate class="btn btn-primary"><i class="icon icon-pencil-square" aria-hidden="true"></i> Compose email</a>
         </x-slot:actions>
     </x-admin.page-header>
 
     {{-- Traffic --}}
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-admin.stat label="Visits today" :value="(int) $visits->today" icon="bi-eye" :href="route('visitors')" hint="Site visits since midnight" />
-        <x-admin.stat label="This week" :value="(int) $visits->week" icon="bi-calendar-week" tone="sky" :href="route('visitors')" hint="Since Monday" />
-        <x-admin.stat label="This month" :value="(int) $visits->month" icon="bi-graph-up-arrow" tone="violet" :href="route('visitors')">
+        <x-admin.stat label="Visits today" :value="(int) $visits->today" icon="icon-eye" :href="route('visitors')" hint="Site visits since midnight" />
+        <x-admin.stat label="This week" :value="(int) $visits->week" icon="icon-calendar-week" tone="sky" :href="route('visitors')" hint="Since Monday" />
+        <x-admin.stat label="This month" :value="(int) $visits->month" icon="icon-graph-up-arrow" tone="violet" :href="route('visitors')">
             <x-slot:footer>
                 @if (! is_null($monthChange))
                     <span @class(['font-medium', 'text-emerald-600 dark:text-emerald-400' => $monthChange >= 0, 'text-red-600 dark:text-red-400' => $monthChange < 0])>
@@ -21,7 +21,7 @@
                 @endif
             </x-slot:footer>
         </x-admin.stat>
-        <x-admin.stat label="All-time visits" :value="(int) $visits->total" icon="bi-globe2" tone="green" :href="route('visitors')" hint="Since tracking began" />
+        <x-admin.stat label="All-time visits" :value="(int) $visits->total" icon="icon-globe2" tone="green" :href="route('visitors')" hint="Since tracking began" />
     </div>
 
     <div class="mt-4 grid gap-4 lg:grid-cols-3">
@@ -54,15 +54,15 @@
         {{-- Totals --}}
         <section class="card divide-y divide-line" aria-label="Totals">
             @foreach ([
-                ['Unread messages', (int) $messages->unread, 'bi-chat-square-dots', route('messages'), (int) $messages->total . ' total'],
-                ['Portfolio views', (int) $portfolio->total, 'bi-person-badge', route('view_portfolio'), number_format((int) $portfolio->month) . ' this month'],
-                ['Subscribers', $counts['subscribers'], 'bi-envelope-paper', route('newsletter'), 'Newsletter list'],
-                ['Replies sent', $counts['responses'], 'bi-reply', route('responses'), 'To enquiries'],
-                ['Active projects', $counts['projects'], 'bi-kanban', route('admin.projects.index'), 'Published'],
-                ['Active reviews', $counts['reviews'], 'bi-star', route('admin.reviews.index'), 'Published'],
+                ['Unread messages', (int) $messages->unread, 'icon-chat-square-dots', route('messages'), (int) $messages->total . ' total'],
+                ['Portfolio views', (int) $portfolio->total, 'icon-person-badge', route('view_portfolio'), number_format((int) $portfolio->month) . ' this month'],
+                ['Subscribers', $counts['subscribers'], 'icon-envelope-paper', route('newsletter'), 'Newsletter list'],
+                ['Replies sent', $counts['responses'], 'icon-reply', route('responses'), 'To enquiries'],
+                ['Active projects', $counts['projects'], 'icon-kanban', route('admin.projects.index'), 'Published'],
+                ['Active reviews', $counts['reviews'], 'icon-star', route('admin.reviews.index'), 'Published'],
             ] as [$label, $value, $icon, $href, $hint])
                 <a href="{{ $href }}" wire:navigate class="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-surface/70 first:rounded-t-xl last:rounded-b-xl">
-                    <span class="icon-tile size-9 text-base"><i class="bi {{ $icon }}" aria-hidden="true"></i></span>
+                    <span class="icon-tile size-9 text-base"><i class="icon {{ $icon }}" aria-hidden="true"></i></span>
                     <span class="min-w-0 flex-1">
                         <span class="block text-sm font-medium text-fg">{{ $label }}</span>
                         <span class="block text-xs text-subtle">{{ $hint }}</span>
@@ -78,7 +78,7 @@
         <section class="card" aria-labelledby="recent-messages">
             <div class="flex items-center justify-between border-b border-line px-5 py-4">
                 <h2 id="recent-messages" class="text-sm font-semibold text-fg">Latest enquiries</h2>
-                <a href="{{ route('messages') }}" wire:navigate class="link">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <a href="{{ route('messages') }}" wire:navigate class="link">View all <i class="icon icon-arrow-right" aria-hidden="true"></i></a>
             </div>
             @forelse ($recentMessages as $message)
                 <a href="{{ route('messages') }}" wire:navigate class="flex items-center gap-3 border-b border-line px-5 py-3.5 transition-colors last:border-0 hover:bg-surface/70">
@@ -93,7 +93,7 @@
                     <span class="shrink-0 text-xs text-subtle">{{ $message->created_at?->diffForHumans(short: true) }}</span>
                 </a>
             @empty
-                <x-admin.empty icon="bi-chat-square-text" title="No enquiries yet" />
+                <x-admin.empty icon="icon-chat-square-text" title="No enquiries yet" />
             @endforelse
         </section>
 
@@ -101,11 +101,11 @@
         <section class="card" aria-labelledby="recent-emails">
             <div class="flex items-center justify-between border-b border-line px-5 py-4">
                 <h2 id="recent-emails" class="text-sm font-semibold text-fg">Recently sent</h2>
-                <a href="{{ route('admin.compose') }}" wire:navigate class="link">Compose <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <a href="{{ route('admin.compose') }}" wire:navigate class="link">Compose <i class="icon icon-arrow-right" aria-hidden="true"></i></a>
             </div>
             @forelse ($recentEmails as $email)
                 <div class="flex items-center gap-3 border-b border-line px-5 py-3.5 last:border-0">
-                    <span class="icon-tile size-9 text-base"><i class="bi {{ ['reply' => 'bi-reply', 'newsletter' => 'bi-envelope-paper'][$email->type] ?? 'bi-send' }}" aria-hidden="true"></i></span>
+                    <span class="icon-tile size-9 text-base"><i class="icon {{ ['reply' => 'icon-reply', 'newsletter' => 'icon-envelope-paper'][$email->type] ?? 'icon-send' }}" aria-hidden="true"></i></span>
                     <span class="min-w-0 flex-1">
                         <span class="block truncate text-sm font-medium text-fg">{{ $email->subject }}</span>
                         <span class="block text-xs text-muted">{{ ucfirst($email->type) }} · {{ $email->recipient_count }} {{ \Illuminate\Support\Str::plural('recipient', $email->recipient_count) }}</span>
@@ -113,7 +113,7 @@
                     @include('livewire.admin.partials.email-status', ['status' => $email->status])
                 </div>
             @empty
-                <x-admin.empty icon="bi-send" title="No emails sent from the panel yet" text="Replies, newsletters and composed emails will appear here." />
+                <x-admin.empty icon="icon-send" title="No emails sent from the panel yet" text="Replies, newsletters and composed emails will appear here." />
             @endforelse
         </section>
     </div>

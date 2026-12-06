@@ -22,7 +22,7 @@
                 @foreach ($links as $link)
                     <li><a href="{{ $link['href'] }}" class="nav-link">{{ $link['label'] }}</a></li>
                 @endforeach
-                <li><a href="{{ route('home') }}" class="nav-link inline-flex items-center gap-1.5">VTAPP <i class="bi bi-arrow-up-right text-xs" aria-hidden="true"></i></a></li>
+                <li><a href="{{ route('home') }}" class="nav-link inline-flex items-center gap-1.5">VTAPP <i class="icon icon-arrow-up-right text-xs" aria-hidden="true"></i></a></li>
             </ul>
         </nav>
 
@@ -32,8 +32,8 @@
 
             <button type="button" class="flex size-9 items-center justify-center rounded-md border border-line text-lg lg:hidden"
                 data-nav-toggle aria-expanded="false" aria-controls="mobile-nav">
-                <i class="bi bi-list" data-icon-open aria-hidden="true"></i>
-                <i class="bi bi-x-lg text-base" data-icon-close hidden aria-hidden="true"></i>
+                <i class="icon icon-list" data-icon-open aria-hidden="true"></i>
+                <i class="icon icon-x-lg text-base" data-icon-close hidden aria-hidden="true"></i>
                 <span class="sr-only">Toggle navigation</span>
             </button>
         </div>

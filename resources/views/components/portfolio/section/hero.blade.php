@@ -1,9 +1,9 @@
 @php
     $socials = [
-        ['bi-linkedin', 'LinkedIn', 'https://www.linkedin.com/in/sylvester-obikwelu-997aa9241/'],
-        ['bi-github', 'GitHub', 'https://github.com/SYLVESTER-OBIKWELU'],
-        ['bi-gitlab', 'GitLab', 'https://gitlab.com/SYLVESTER-OBIKWELU'],
-        ['bi-twitter-x', 'X', 'https://x.com/Donvestar'],
+        ['icon-linkedin', 'LinkedIn', 'https://www.linkedin.com/in/sylvester-obikwelu-997aa9241/'],
+        ['icon-github', 'GitHub', 'https://github.com/SYLVESTER-OBIKWELU'],
+        ['icon-gitlab', 'GitLab', 'https://gitlab.com/SYLVESTER-OBIKWELU'],
+        ['icon-twitter-x', 'X', 'https://x.com/Donvestar'],
     ];
 @endphp
 
@@ -36,15 +36,15 @@
 
             <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-reveal style="--reveal-delay:.15s">
                 <a href="#contact" class="btn bg-white px-6 py-3.5 text-[15px] text-[#0c0f17] shadow-lg shadow-black/20 hover:-translate-y-px hover:bg-white/90">
-                    Work with me <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    Work with me <i class="icon icon-arrow-right" aria-hidden="true"></i>
                 </a>
                 @if ($hasPortfolioWork ?? false)
                     <a href="#work" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
-                        <i class="bi bi-grid-1x2" aria-hidden="true"></i> View selected work
+                        <i class="icon icon-grid-1x2" aria-hidden="true"></i> View selected work
                     </a>
                 @else
                     <a href="#experience" class="btn border border-white/20 bg-white/5 px-6 py-3.5 text-[15px] text-white hover:bg-white/10">
-                        <i class="bi bi-briefcase" aria-hidden="true"></i> View experience
+                        <i class="icon icon-briefcase" aria-hidden="true"></i> View experience
                     </a>
                 @endif
             </div>
@@ -54,7 +54,7 @@
                     <li>
                         <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $label }}"
                             class="flex size-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/70 transition-colors hover:border-white/40 hover:text-white">
-                            <i class="bi {{ $icon }}" aria-hidden="true"></i>
+                            <i class="icon {{ $icon }}" aria-hidden="true"></i>
                         </a>
                     </li>
                 @endforeach
@@ -72,7 +72,7 @@
                 </div>
 
                 <div class="float-a absolute -left-6 top-10 flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-3 text-fg sm:-left-10" style="box-shadow: var(--shadow-xl)" aria-hidden="true">
-                    <span class="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent"><i class="bi bi-briefcase"></i></span>
+                    <span class="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent"><i class="icon icon-briefcase"></i></span>
                     <div>
                         <p class="text-lg font-semibold leading-none">5+ years</p>
                         <p class="mt-1 text-[11px] text-muted">Professional experience</p>
@@ -80,7 +80,7 @@
                 </div>
 
                 <div class="float-b absolute -right-4 bottom-24 flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-3 text-fg sm:-right-8" style="box-shadow: var(--shadow-xl)" aria-hidden="true">
-                    <span class="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent"><i class="bi bi-rocket-takeoff"></i></span>
+                    <span class="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent"><i class="icon icon-rocket-takeoff"></i></span>
                     <div>
                         <p class="text-lg font-semibold leading-none">50+</p>
                         <p class="mt-1 text-[11px] text-muted">Projects delivered</p>

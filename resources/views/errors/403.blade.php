@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '403')
-@section('icon', 'bi-shield-lock')
+@section('icon', 'icon-shield-lock')
 @section('title', 'Access denied')
 @section('message', 'You do not have permission to view this page. If you think you should have access, contact the site administrator.')
