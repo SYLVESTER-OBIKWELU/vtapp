@@ -7,41 +7,33 @@ use Livewire\Component;
 
 class Unsubscribe extends Component
 {
-    public $email;
+    public string $email = '';
 
-    public function unsubscribe(){
-        $this->validate([
-            'email' => 'required|email',
-        ]);
-        // Validate the email address
+    public bool $done = false;
 
-        $email = $this->email;
-        $check = NewsLetter::where('email', $email)->first();
+    public function mount(): void
+    {
+        // Newsletter links can pre-fill the address: /unsubscribe?email=...
+        $this->email = (string) request()->query('email', '');
+    }
 
-        if ($check) {
-            $check->delete();
-           $this->dispatch(
-                'alert',
-                title:'Successful',
-                text:'Email unsubscribed successfully',
-                icon:'success'
-            );
-            return;
-        } else {
-            $this->dispatch(
-                'alert',
-                title:'Error',
-                text:'Email not found in our records',
-                icon:'error'
-            );
+    public function unsubscribe(): void
+    {
+        $this->email = strtolower(trim($this->email));
+        $this->validate(['email' => 'required|email|max:190']);
+
+        $deleted = NewsLetter::where('email', $this->email)->delete();
+        if (! $deleted) {
+            $this->addError('email', 'This address is not on our newsletter list.');
+
             return;
         }
-        return;
+
+        $this->done = true;
     }
 
     public function render()
     {
-
         return view('livewire.auth.unsubscribe');
     }
 }

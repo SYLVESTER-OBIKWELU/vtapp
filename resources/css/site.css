@@ -16,6 +16,7 @@
 @source '../views/livewire/portfolio-contact-form.blade.php';
 @source '../views/mcp';
 @source '../views/errors';
+@source '../views/livewire/auth/unsubscribe.blade.php';
 @source './site.js';
 
 @import "./theme.css";
