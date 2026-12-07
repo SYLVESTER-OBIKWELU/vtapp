@@ -77,10 +77,12 @@
                         <i class="icon icon-chevron-down text-subtle transition-transform group-open:rotate-180" aria-hidden="true"></i>
                     </summary>
                     <div class="space-y-4 border-t border-line px-4 py-4">
-                        <label class="toggle">
-                            <input type="checkbox" wire:model="greeting"><span></span>
-                            Start with "Hello," above the message
-                        </label>
+                        @if ($useTemplate)
+                            <label class="toggle">
+                                <input type="checkbox" wire:model="greeting"><span></span>
+                                Start with "Hello," above the message
+                            </label>
+                        @endif
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
                                 <label class="field-label" for="ctaText">Button text</label>
@@ -98,7 +100,16 @@
             </div>
 
             <div class="flex flex-col-reverse gap-3 border-t border-line bg-surface/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 rounded-b-xl">
-                <p class="text-xs text-subtle">Sent from {{ $fromAddress }} with the VTAPP email design. Light and dark mode supported.</p>
+                <div class="min-w-0">
+                    <label class="toggle">
+                        <input type="checkbox" wire:model.live="useTemplate"><span></span>
+                        Use the VTAPP email template
+                    </label>
+                    <p class="mt-1 text-xs text-subtle">
+                        Sent from {{ $fromAddress }}
+                        {{ $useTemplate ? 'with the VTAPP email design. Light and dark mode supported.' : 'as a plain email, just your message, like any mail app.' }}
+                    </p>
+                </div>
                 <div class="flex flex-wrap justify-end gap-2">
                     <button type="button" class="btn btn-ghost" wire:click="saveDraft" title="Save to your mailbox's Drafts folder">
                         <i class="icon icon-pencil" aria-hidden="true"></i> {{ $draftId ? 'Update draft' : 'Save draft' }}

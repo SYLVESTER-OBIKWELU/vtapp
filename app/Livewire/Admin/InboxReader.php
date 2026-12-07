@@ -11,6 +11,7 @@ use App\Support\CurrentMailbox;
 use App\Support\EmailHtml;
 use Illuminate\Support\Str;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 
 /**
@@ -45,6 +46,10 @@ class InboxReader extends Component
     public string $mode = 'reply';
 
     public bool $withAttachments = true;
+
+    /** Send with the VTAPP email design, or as a plain message. Remembered for the session, shared by every composer. */
+    #[Session(key: 'admin.mail_use_template')]
+    public bool $useTemplate = true;
 
     /** The message in the open conversation that is being replied to or forwarded. */
     public ?int $targetId = null;
@@ -239,6 +244,7 @@ class InboxReader extends Component
                 'cc' => $this->cc,
                 'extra' => array_filter([
                     'greeting' => false,
+                    'template' => $this->useTemplate,
                     'forward_attachments_from' => $includeFiles ? $message->id : null,
                     'save_to_sent' => true,
                 ], fn ($v) => $v !== null),
@@ -269,6 +275,7 @@ class InboxReader extends Component
             'cc' => $this->cc,
             'extra' => array_filter([
                 'greeting' => false,
+                'template' => $this->useTemplate,
                 'in_reply_to' => $message->message_id,
                 'references' => $references ?: null,
                 'inbox_message_id' => $message->id,

@@ -113,6 +113,8 @@
                             </div>
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 @php $targetMsg = $conversation->firstWhere('id', $targetId) ?? $message; @endphp
+                                <div class="flex flex-col gap-2">
+                                <label class="toggle text-sm"><input type="checkbox" wire:model="useTemplate"><span></span> Use the VTAPP email template</label>
                                 @if ($mode === 'forward')
                                     @if ($targetMsg->attachments)
                                         <label class="toggle text-sm"><input type="checkbox" wire:model="withAttachments"><span></span> Include {{ count($targetMsg->attachments) }} {{ \Illuminate\Support\Str::plural('attachment', count($targetMsg->attachments)) }}</label>
@@ -122,6 +124,7 @@
                                 @else
                                     <label class="toggle text-sm"><input type="checkbox" wire:model="quote"><span></span> Include the original message</label>
                                 @endif
+                                </div>
                                 <div class="flex gap-2">
                                     <button type="button" class="btn btn-secondary" wire:click="closeReply">Discard</button>
                                     <button type="submit" class="btn btn-primary"><i class="icon icon-send" aria-hidden="true"></i> {{ $mode === 'forward' ? 'Forward' : 'Send reply' }}</button>

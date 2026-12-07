@@ -8,6 +8,7 @@ use App\Models\Response;
 use App\Services\AdminMailer;
 use App\Support\EmailHtml;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -31,6 +32,10 @@ class Messages extends Component
     public string $replySubject = '';
 
     public string $replyBody = '';
+
+    /** Send with the VTAPP email design, or as a plain message. Remembered for the session, shared by every composer. */
+    #[Session(key: 'admin.mail_use_template')]
+    public bool $useTemplate = true;
 
     public function updatingSearch(): void
     {
@@ -103,7 +108,7 @@ class Messages extends Component
             'subject' => $this->replySubject,
             'body' => $body,
             'to' => [$contact->email],
-            'extra' => ['recipient_name' => $contact->name],
+            'extra' => ['recipient_name' => $contact->name, 'template' => $this->useTemplate],
         ]);
 
         Response::create([

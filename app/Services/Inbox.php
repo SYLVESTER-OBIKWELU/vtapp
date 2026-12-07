@@ -56,9 +56,9 @@ class Inbox
             return [
                 'host' => $this->mailbox->imap_host,
                 'port' => $this->mailbox->imap_port,
-                'encryption' => 'ssl',
+                'encryption' => self::imapEncryption($this->mailbox->imap_encryption),
                 'validate_cert' => true,
-                'username' => $this->mailbox->email,
+                'username' => $this->mailbox->login,
                 'password' => $this->mailbox->password,
             ];
         }
@@ -87,14 +87,24 @@ class Inbox
     }
 
     /** Check that IMAP credentials work (used before saving a new mailbox). */
-    public static function testLogin(string $host, int $port, string $username, string $password): void
+    public static function testLogin(string $host, int $port, string $username, string $password, string $encryption = 'ssl'): void
     {
         $client = (new ClientManager(['options' => ['soft_fail' => false]]))->make([
-            'host' => $host, 'port' => $port, 'encryption' => 'ssl', 'validate_cert' => true,
+            'host' => $host, 'port' => $port, 'encryption' => self::imapEncryption($encryption), 'validate_cert' => true,
             'username' => $username, 'password' => $password, 'protocol' => 'imap', 'timeout' => 15,
         ]);
         $client->connect();
         $client->disconnect();
+    }
+
+    /** Stored encryption (ssl | starttls | none) as the IMAP client expects it. */
+    private static function imapEncryption(?string $encryption): string|false
+    {
+        return match ($encryption) {
+            'starttls' => 'starttls',
+            'none' => false,
+            default => 'ssl',
+        };
     }
 
     public function client(): Client
