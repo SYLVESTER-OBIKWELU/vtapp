@@ -123,8 +123,8 @@
                     <span class="field-label">Message</span>
                     <x-admin.editor wire:model="replyBody" uploads placeholder="Write your reply…" />
                     @error('replyBody') <span class="field-error">{{ $message }}</span> @enderror
-                    <span class="field-hint">Sent with "Hello {{ \Illuminate\Support\Str::of($replyTo->name)->before(' ')->ucfirst() }}," and the VTAPP email design.</span>
                 </div>
+                <label class="toggle text-sm"><input type="checkbox" wire:model="useTemplate"><span></span> Use the VTAPP email template</label>
             </form>
         @endif
         <x-slot:footer>
