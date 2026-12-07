@@ -137,22 +137,39 @@ class AdminMailer
         ]);
     }
 
-    /** SMTP mailer for a mailbox (its own Hostinger login), or the default mailer. */
+    /** SMTP mailer for a mailbox (its own server and login), or the default mailer. */
     public static function mailer(?\App\Models\Mailbox $mailbox): \Illuminate\Contracts\Mail\Mailer
     {
         if (! $mailbox) {
             return Mail::mailer();
         }
 
+        return self::smtp($mailbox->smtp_host, (int) $mailbox->smtp_port, $mailbox->smtp_encryption, $mailbox->login, $mailbox->password);
+    }
+
+    /**
+     * An SMTP mailer for the given server. ssl = implicit TLS (usually port 465);
+     * starttls / none = plain connection that upgrades to TLS when the server offers it (usually 587).
+     */
+    public static function smtp(string $host, int $port, ?string $encryption, string $username, string $password, int $timeout = 30): \Illuminate\Contracts\Mail\Mailer
+    {
         return Mail::build([
             'transport' => 'smtp',
-            'scheme' => 'smtps',
-            'host' => $mailbox->smtp_host,
-            'port' => $mailbox->smtp_port,
-            'username' => $mailbox->email,
-            'password' => $mailbox->password,
-            'timeout' => 30,
+            'scheme' => $encryption === 'ssl' || ! $encryption ? 'smtps' : 'smtp',
+            'host' => $host,
+            'port' => $port,
+            'username' => $username,
+            'password' => $password,
+            'timeout' => $timeout,
         ]);
+    }
+
+    /** Sign in to an SMTP server without sending anything; throws when it fails. */
+    public static function testSmtp(string $host, int $port, ?string $encryption, string $username, string $password): void
+    {
+        $transport = self::smtp($host, $port, $encryption, $username, $password, 15)->getSymfonyTransport();
+        $transport->start();
+        $transport->stop();
     }
 
     /** Lower-case, trim, de-duplicate and keep only valid addresses. */
