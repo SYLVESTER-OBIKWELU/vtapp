@@ -28,7 +28,7 @@ class Message extends Mailable
     {
         $mail = $this->from($this->data['from_address'] ?? config('mail.from.address'), $this->data['name'])
             ->subject($this->data['subject'])
-            ->view('mail.template')
+            ->view(($this->data['template'] ?? true) ? 'mail.template' : 'mail.plain')
             ->with('data', $this->data);
 
         // Forwarded attachments (fetched from the mailbox just before sending).

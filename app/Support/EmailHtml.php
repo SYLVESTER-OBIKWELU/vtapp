@@ -107,6 +107,38 @@ class EmailHtml
         return self::inner($root);
     }
 
+    /**
+     * HTML for an email sent without the VTAPP template: cleaned, absolute image URLs and
+     * only the bare minimum of inline styling, so it reads like a message from any mail app
+     * (the recipient's client picks the fonts and colours, including dark mode).
+     */
+    public static function forPlainEmail(?string $value): string
+    {
+        if (! self::isHtml($value)) {
+            $paragraphs = preg_split('/\R{2,}/', trim((string) $value)) ?: [];
+
+            return collect($paragraphs)->filter()->map(fn ($p) => '<p>' . nl2br(e(trim($p))) . '</p>')->implode('');
+        }
+
+        $doc = self::load(self::clean($value));
+        $root = $doc->getElementById('__root');
+
+        foreach (iterator_to_array($root->getElementsByTagName('*')) as $el) {
+            /** @var DOMElement $el */
+            match (strtolower($el->tagName)) {
+                'img' => (function () use ($el) {
+                    $el->setAttribute('src', self::absoluteUrl($el->getAttribute('src')));
+                    $el->setAttribute('style', 'max-width:100%; height:auto;');
+                })(),
+                'a' => $el->setAttribute('target', '_blank'),
+                'blockquote' => $el->setAttribute('style', 'margin:0 0 0 0.8ex; padding-left:1ex; border-left:1px solid #ccc;'),
+                default => null,
+            };
+        }
+
+        return self::inner($root);
+    }
+
     private static function load(string $html): DOMDocument
     {
         $doc = new DOMDocument('1.0', 'UTF-8');
