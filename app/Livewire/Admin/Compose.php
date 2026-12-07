@@ -15,6 +15,7 @@ use App\Support\EmailHtml;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -43,6 +44,10 @@ class Compose extends Component
     public string $body = '';
 
     public bool $greeting = false;
+
+    /** Send with the VTAPP email design, or as a plain message. Remembered for the session, shared by every composer. */
+    #[Session(key: 'admin.mail_use_template')]
+    public bool $useTemplate = true;
 
     public string $ctaText = '';
 
@@ -182,7 +187,8 @@ class Compose extends Component
     private function mailData(): array
     {
         return array_filter([
-            'greeting' => $this->greeting,
+            'template' => $this->useTemplate,
+            'greeting' => $this->useTemplate && $this->greeting,
             'cta_text' => $this->ctaText ?: null,
             'cta_link' => $this->ctaLink ?: null,
         ], fn ($v) => $v !== null);
@@ -193,10 +199,11 @@ class Compose extends Component
         $this->validateOnly('subject');
         $this->validateOnly('body');
 
-        $this->previewHtml = view('mail.template', ['data' => array_merge([
+        $this->previewHtml = view($this->useTemplate ? 'mail.template' : 'mail.plain', ['data' => array_merge([
             'name' => config('app.name'),
             'subject' => $this->subject,
             'body' => EmailHtml::clean($this->body),
+            'preview' => true, // the admin preview frame is white: show the plain email in light mode
         ], $this->mailData())])->render();
     }
 
